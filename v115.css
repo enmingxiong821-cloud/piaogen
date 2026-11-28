@@ -516,6 +516,10 @@ body.elder .page-head h1{font-size:clamp(38px,11.8vw,50px)}
   .card:hover,.panel:hover,.case-card:hover,.asset-card:hover,.tool-card:hover{transform:none!important}
 }
 
+/* ---------- 14.12 空状态竖排（V16.14） ---------- */
+.empty.empty-stack{flex-direction:column!important;align-items:flex-start!important;gap:0!important;max-width:420px}
+.empty.empty-stack .empty-hint{margin:10px 0 0;font-size:12.5px;color:var(--ink-3)}
+
 /* ---------- 14.7 材料包打印（V16.4） ---------- */
 #printPack{display:none}
 @media print{
@@ -532,6 +536,9 @@ body.elder .page-head h1{font-size:clamp(38px,11.8vw,50px)}
   body.print-pack #printPack h1{font-family:var(--sans);font-size:19px;font-weight:800;margin:0 0 10px}
   body.print-pack #printPack pre{white-space:pre-wrap;word-break:break-word;font-family:var(--sans);
     font-size:12.5px;line-height:1.75;color:#111;margin:0;background:none;border:0;padding:0}
+  body.print-pack #printPack .print-foot{margin:14px 0 0;padding-top:8px;border-top:1px solid #ddd;
+    font-size:10.5px;color:#666;font-family:var(--sans)}
+  body.print-pack #printPack .print-foot::after{content:" · 金额与期限按本机规则计算，未作任何保证"}' 
 }
 
 /* ---------- 14.11 案卷排序 / 数据自检（V16.9） ---------- */

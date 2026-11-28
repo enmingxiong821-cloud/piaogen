@@ -1038,13 +1038,34 @@
       <label class="field"><span>提醒什么</span><input id="tbRemTitle" value="${esc(r.title || "")}" placeholder="如：宽带到期 / 车险续保 / 取快递" /></label>
       <label class="field"><span>日期</span><input id="tbRemDate" type="date" value="${esc(r.date || fmtDate(addDays(new Date(), 7)))}" /></label>
       <label class="field"><span>备注（可选）</span><input id="tbRemNote" value="${esc(r.note || "")}" placeholder="带什么、找谁、号码" /></label>
+      <p class="sheet-hint" id="tbRemHint"></p>
       <p class="tb-hint">只存本机；会出现在「还能退」、家庭体检单和导出的日历里。到期日以你填的为准。</p>
     </div><div class="sheet-actions">
       ${item ? `<button class="btn ghost" id="tbRemDel" type="button">删除</button>` : ""}
       <button class="btn primary" id="tbRemSave" type="button">保存</button>
+      ${r.id ? '<button class="btn ghost" id="tbRemSnooze" type="button">延后 7 天</button>' : ""}
       <button class="btn ghost" id="tbRemCancel" type="button">取消</button>
     </div>`, () => {
+      const hint = () => {
+        const el = $("#tbRemDate");
+        const box = $("#tbRemHint");
+        if (!el || !box) return;
+        if (!el.value) { box.textContent = "选一个日期，会算出还有几天"; return; }
+        const picked = parseDate(el.value);
+        const d = picked ? daysLeft(picked) : null;
+        if (d === null) { box.textContent = "选一个日期，会算出还有几天"; return; }
+        box.textContent = d === 0 ? "就是今天，记得带齐材料" : d > 0 ? `还有 ${d} 天` : `已经过去 ${-d} 天，可以点「延后 7 天」`;
+      };
+      hint();
+      if ($("#tbRemDate")) $("#tbRemDate").addEventListener("input", hint);
       $("#tbRemCancel").onclick = A.closeSheet;
+      if ($("#tbRemSnooze")) $("#tbRemSnooze").onclick = () => {
+        const base = r.date ? new Date(r.date) : new Date();
+        base.setDate(base.getDate() + 7);
+        const next = `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, "0")}-${String(base.getDate()).padStart(2, "0")}`;
+        db.reminders = db.reminders.map((x) => x.id === r.id ? { ...x, date: next } : x);
+        saveDb(); A.closeSheet(); A.toast(`已延到 ${next}`); render();
+      };
       if ($("#tbRemDel")) $("#tbRemDel").onclick = () => {
         db.reminders = db.reminders.filter((x) => x.id !== r.id);
         saveDb(); A.closeSheet(); A.toast("已删除"); render();

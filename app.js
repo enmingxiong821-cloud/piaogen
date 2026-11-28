@@ -1,7 +1,7 @@
 (function () {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const APP_VER = "V16.12";
+  const APP_VER = "V16.14";
   const STORE_KEY = "piaogen.v0.tickets";
 const COUPON_KEY = "piaogen.v0.coupons";
 const POINT_KEY = "piaogen.v0.points";
@@ -4944,6 +4944,7 @@ const POINT_KEY = "piaogen.v0.points";
 
       <div class="case-footer">
         ${nearest ? `<button class="btn ghost" id="caseRecord" type="button">记录结果</button>` : ""}
+        <button class="btn ghost" id="caseCopySummary" type="button">复制摘要</button>
         <button class="btn ghost" id="caseBack" type="button">回到今天</button>
         <button class="btn text" id="caseAskFamily" type="button">问一句家人</button>
         <button class="btn text" id="caseResult" type="button">看这张票的完整结果</button>
@@ -5064,6 +5065,11 @@ const POINT_KEY = "piaogen.v0.points";
         renderCase(ticket);
         toast(sameInMinute ? "这分钟内记过同样的结果，已更新为最新一次" : "结果已写回案卷");
       });
+    });
+    const caseCopy = $("#caseCopySummary");
+    if (caseCopy) caseCopy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(caseSummaryLine(ticket, nearest)); toast("摘要已复制，可直接发群里"); }
+      catch (err) { toast("复制失败，改用材料包"); }
     });
     $("#caseBack").addEventListener("click", () => show("today"));
     $("#caseResult").addEventListener("click", () => openResult(ticket, PG.priority(ticket)));
@@ -6913,7 +6919,7 @@ const POINT_KEY = "piaogen.v0.points";
     const tickets = caseTickets();
     if (!tickets.length) {
       host.innerHTML = `
-        <div class="empty" style="min-height:60dvh">
+        <div class="empty empty-stack" style="min-height:60dvh">
           <div class="empty-icon" aria-hidden="true">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6V3Z"/><path d="M14 3v5h5"/><path d="M9 12h6M9 16h4"/></svg>
           </div>
@@ -6921,8 +6927,12 @@ const POINT_KEY = "piaogen.v0.points";
           <h1>拍一张票，<br />或者直接说一句。</h1>
           <p class="lede">每宗案卷会把证据、期限、动作和结果放在一起，办到哪一步一眼能看到。</p>
           <button class="btn primary" id="casesImport" type="button">去立案</button>
+          <button class="btn ghost" id="casesDemo" type="button">看一个示例案卷</button>
+          <p class="empty-hint">示例只在本机，用来看看完整流程。</p>
         </div>`;
       $("#casesImport").addEventListener("click", () => show("import"));
+      const demoBtn = $("#casesDemo");
+      if (demoBtn) demoBtn.addEventListener("click", () => { addDemo(); show("cases"); });
       return;
     }
     host.innerHTML = `
@@ -7608,6 +7618,7 @@ const POINT_KEY = "piaogen.v0.points";
       <button class="btn primary" id="goAction" type="button">${nearest ? `去办：${escapeHtml(nearest.label)}` : "补充证据"}</button>
       <button class="btn ghost" id="materialPack" type="button">材料包</button>
       <button class="btn ghost" id="copyPack" type="button">复制全文</button>
+      <button class="btn ghost" id="copySummary" type="button">复制摘要一行</button>
       <button class="btn ghost" id="exportCaseJson" type="button">导出这宗 JSON</button>
       <button class="btn ghost" id="printPackBtn" type="button">打印 / 存 PDF</button>
       ${nearest && nearest.end ? `<button class="btn ghost" id="toCalendar" type="button">加到日历</button>` : ""}
@@ -7639,6 +7650,10 @@ const POINT_KEY = "piaogen.v0.points";
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       toast("已导出这一宗");
+    });
+    if ($("#copySummary")) $("#copySummary").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(caseSummaryLine(ticket, nearest)); toast("摘要已复制，可直接发群里"); }
+      catch (err) { toast("复制失败，试试复制全文"); }
     });
     if ($("#copyPack")) $("#copyPack").addEventListener("click", async () => {
       const text = packLines(ticket, nearest).join("\n");
@@ -8223,10 +8238,18 @@ const POINT_KEY = "piaogen.v0.points";
     });
   }
 
+  function defaultEvType(ticket) {
+    const c = String(ticket && ticket.category || "");
+    if (c === "appliance" || c === "digital" || c === "furniture" || c === "auto") return "故障照片";
+    if (c === "service") return "聊天记录";
+    if (c === "food") return "订单截图";
+    return "订单截图";
+  }
+
   function openEvidenceSheet(ticket, hint) {
     const body = `
       <p class="sheet-hint">${hint ? `<b>要补：${escapeHtml(hint)}</b> · ` : ""}补一张真正能用的证据：故障、包装、聊天、保修卡都可以。手机号、地址、二维码可以先抹掉再入档；图片只存本机；这次没处理成功不计失败，换一张或重试就行。</p>
-      ${field("证据类型", "evType", "故障照片", "select", [["故障照片", "故障照片/视频截图"], ["订单截图", "订单/支付截图"], ["聊天记录", "聊天记录"], ["包装/吊牌", "包装/吊牌/赠品"], ["保修卡", "保修卡/发票"], ["其他", "其他"]])}
+      ${field("证据类型", "evType", defaultEvType(ticket), "select", [["故障照片", "故障照片/视频截图"], ["订单截图", "订单/支付截图"], ["聊天记录", "聊天记录"], ["包装/吊牌", "包装/吊牌/赠品"], ["保修卡", "保修卡/发票"], ["其他", "其他"]])}
       ${fileRow("选择图片", "evFile")}
       <div class="ev-preview" id="evPreviewBox" hidden>
         <img id="evPreview" alt="待入档的截图" />
@@ -8903,6 +8926,17 @@ const POINT_KEY = "piaogen.v0.points";
     }, "image/png");
   }
 
+  function caseSummaryLine(ticket, win) {
+    const w = win || PG.priority(ticket);
+    let left = "暂无截止日";
+    if (w) {
+      left = w.daysLeft === null ? "截止日待确认"
+        : w.daysLeft >= 0 ? `还剩 ${w.daysLeft} 天` : `已过 ${-w.daysLeft} 天`;
+    }
+    return [ticket.merchant || "商家待确认", ticket.product || "商品待确认", ticket.date || "日期待确认",
+      money(ticket.amount), w ? w.label : "待补证据", left].join(" · ");
+  }
+
   function packLines(ticket, win) {
     const w = win || PG.priority(ticket);
     const portal = w ? PG.portalFor(w, ticket) : { label: "官方入口待补", path: [] };
@@ -8947,14 +8981,15 @@ const POINT_KEY = "piaogen.v0.points";
     ].filter((x) => x !== "");
   }
 
-  function printDoc(title, lines) {
+  function printDoc(title, lines, foot) {
     let box = document.getElementById("printPack");
     if (!box) {
       box = document.createElement("div");
       box.id = "printPack";
       document.body.appendChild(box);
     }
-    box.innerHTML = `<h1>${escapeHtml(title)}</h1><pre>${escapeHtml(lines.join("\n"))}</pre>`;
+    const stamp = foot || `生成于 ${new Date().toISOString().slice(0, 10)} · 票根 ${APP_VER} · 本机生成，未上传服务器`;
+    box.innerHTML = `<h1>${escapeHtml(title)}</h1><pre>${escapeHtml(lines.join("\n"))}</pre><p class="print-foot">${escapeHtml(stamp)}</p>`;
     document.body.classList.add("print-pack");
     const done = () => {
       document.body.classList.remove("print-pack");
@@ -10591,6 +10626,12 @@ curl -s -X POST …/piaogen-mcp -H "Content-Type: application/json" \\
         if (event.key === "Escape") { closeImageZoom(); return; }
         if (event.key === "ArrowLeft") { stepZoom(-1); return; }
         if (event.key === "ArrowRight") { stepZoom(1); return; }
+      }
+      if (event.key === "/" && $("#sheetOverlay").hidden) {
+        const tag = String((event.target && event.target.tagName) || "").toLowerCase();
+        const typing = tag === "input" || tag === "textarea" || tag === "select" || (event.target && event.target.isContentEditable);
+        const casesOn = document.querySelector('[data-screen="cases"].on');
+        if (!typing && casesOn && $("#caseSearch")) { event.preventDefault(); $("#caseSearch").focus(); return; }
       }
       if (event.key === "Escape" && !$("#sheetOverlay").hidden) closeSheet();
       if (event.key === "Tab" && !$("#sheetOverlay").hidden) {

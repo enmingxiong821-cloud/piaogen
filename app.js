@@ -1,7 +1,7 @@
 (function () {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const APP_VER = "V16.6";
+  const APP_VER = "V16.12";
   const STORE_KEY = "piaogen.v0.tickets";
 const COUPON_KEY = "piaogen.v0.coupons";
 const POINT_KEY = "piaogen.v0.points";
@@ -953,9 +953,26 @@ const POINT_KEY = "piaogen.v0.points";
     });
   }
 
+  function toastUndo(message, onUndo, ms = 8000) {
+    const el = $("#toast");
+    if (!el) { toast(message); return; }
+    el.innerHTML = `<span>${escapeHtml(message)}</span><button class="toast-undo" type="button">撤销</button>`;
+    el.classList.add("show", "has-action");
+    clearTimeout(toast.timer);
+    const done = () => {
+      clearTimeout(toast.timer);
+      el.classList.remove("show", "has-action");
+      el.textContent = "";
+    };
+    const btn = el.querySelector(".toast-undo");
+    if (btn) btn.addEventListener("click", () => { done(); onUndo(); });
+    toast.timer = setTimeout(done, ms);
+  }
+
   function toast(message) {
     const el = $("#toast");
     el.textContent = message;
+    el.classList.remove("has-action");
     el.classList.add("show");
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => el.classList.remove("show"), 2200);
@@ -1009,7 +1026,7 @@ const POINT_KEY = "piaogen.v0.points";
     openIntake: intakeSheet, showRights: () => show("rights"), showHealth: () => show("health"),
     aiVisionFallback, // 测试钩子：vision_smoke.py 直接调用，验证多模态兜底
     triState, triChip, // 测试钩子：v162_smoke.py 校验三态口径
-    evStamp, evFingerprint, APP_VER, // 测试钩子：v163_smoke.py 校验取证凭证
+    evStamp, evFingerprint, APP_VER, openImageZoom, closeImageZoom, // 测试钩子：v163/v167
     promiseAudit, packLines, openFinanceCase, speak // 测试钩子：v164_smoke.py 校验承诺兑现与材料包打印
   };
 
@@ -1102,6 +1119,12 @@ const POINT_KEY = "piaogen.v0.points";
       });
       $("#sheetSave").addEventListener("click", () => {
         const data = Object.fromEntries(new FormData($("#sheetForm")).entries());
+        const amt = Number(data.amount || 0);
+        const when = String(data.date || "");
+        const dayEnd = new Date();
+        dayEnd.setHours(23, 59, 59, 999);
+        if (!Number.isFinite(amt) || amt < 0) { toast("金额填 0 或正数，不知道就先写 0"); return; }
+        if (when && new Date(when).getTime() > dayEnd.getTime()) { toast("购买日期不能晚于今天，改一下日期"); return; }
         const next = {
           ...ticket,
           merchant: String(data.merchant || "").trim(),
@@ -1120,6 +1143,21 @@ const POINT_KEY = "piaogen.v0.points";
         onSave(next);
         closeSheet();
       });
+      const mInput = $("#f-merchant");
+      if (mInput) {
+        const names = Array.from(new Set((state.tickets || [])
+          .map((x) => String(x.merchant || "").trim())
+          .filter((x) => x && x !== String(ticket.merchant || "").trim())));
+        if (names.length) {
+          const dl = document.createElement("datalist");
+          dl.id = "merchantList";
+          dl.innerHTML = names.slice(0, 20).map((n) => `<option value="${escapeHtml(n)}"></option>`).join("");
+          const body = $("#sheetBody");
+          if (body) body.appendChild(dl);
+          mInput.setAttribute("list", "merchantList");
+          mInput.setAttribute("placeholder", "开始输入会提示用过的商家");
+        }
+      }
       $("#sheetCancel").addEventListener("click", closeSheet);
     });
   }
@@ -4731,7 +4769,7 @@ const POINT_KEY = "piaogen.v0.points";
       <div class="case-ev-row">
         <span class="case-ev-type">${escapeHtml(e.type)}</span>
         <span class="case-ev-date">${escapeHtml(String(e.date || ticket.date || "").slice(0, 10))}</span>
-        <span class="case-ev-main"><b>${escapeHtml(e.label)}</b>${maskTag(e)}<small>${escapeHtml(e.detail || "")} ${confTag(evConfLevel(e), e.type ? escapeHtml(e.type) : "")}${evStamp(e) ? ` <em class="ev-stamp">${escapeHtml(evStamp(e))}</em>` : ""}</small></span>
+        <span class="case-ev-main"><b>${escapeHtml(e.label)}</b>${maskTag(e)}<small>${escapeHtml(e.detail || "")} ${confTag(evConfLevel(e), e.type ? escapeHtml(e.type) : "")}${evStamp(e) ? ` <em class="ev-stamp">${escapeHtml(evStamp(e))}</em>` : ""} <button class="ev-del" type="button" data-del-ev="${escapeHtml(e.id || "")}">删除这条</button></small>${e.dataUrl ? `<img class="ev-thumb" src="${escapeHtml(e.dataUrl)}" alt="${escapeHtml(e.label)}" />` : ""}</span>
         <span class="case-ev-state ${e.status === "needs" || (Number(e.confidence) && Number(e.confidence) < 70) ? "warn" : "ok"}">${e.status === "needs" || (Number(e.confidence) && Number(e.confidence) < 70) ? "待确认" : e.confidence ? `${escapeHtml(e.confidence)}%` : "已识别"}</span>
       </div>`).join("") + missing.map((m) => `
       <div class="case-ev-row missing">
@@ -4916,6 +4954,8 @@ const POINT_KEY = "piaogen.v0.points";
     const evBox = document.querySelector(".case-evidence");
     if (evBox) {
       evBox.addEventListener("click", (ev) => {
+        const del = ev.target.closest("[data-del-ev]");
+        if (del) { openDeleteEvidenceSheet(ticket, del.getAttribute("data-del-ev") || "", () => openCase(ticket)); return; }
         const btn = ev.target.closest("[data-fill]");
         if (!btn) return;
         openEvidenceSheet(ticket, btn.getAttribute("data-fill") || "");
@@ -6853,6 +6893,21 @@ const POINT_KEY = "piaogen.v0.points";
     }
   }
 
+  let caseQuery = "";
+  let caseSort = (() => { try { return localStorage.getItem("pg.caseSort") || "due"; } catch (err) { return "due"; } })();
+
+  function sortCaseList(tickets) {
+    const due = (t) => {
+      const n = PG.priority(t);
+      return n && Number.isFinite(n.daysLeft) ? n.daysLeft : 9999;
+    };
+    return tickets.slice().sort(caseSort === "amount"
+      ? (a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0)
+      : caseSort === "recent"
+        ? (a, b) => String(b.date || "").localeCompare(String(a.date || ""))
+        : (a, b) => due(a) - due(b));
+  }
+
   function renderCases() {
     const host = $("#casesBody");
     const tickets = caseTickets();
@@ -6870,14 +6925,23 @@ const POINT_KEY = "piaogen.v0.points";
       $("#casesImport").addEventListener("click", () => show("import"));
       return;
     }
-    host.innerHTML = tickets.map((ticket) => {
+    host.innerHTML = `
+      <div class="case-search">
+        <input id="caseSearch" type="search" value="${escapeHtml(caseQuery)}" placeholder="搜商家、商品、日期或单号" aria-label="搜索案卷" />
+        <button class="case-search-clear" id="caseSearchClear" type="button" aria-label="清空搜索" ${caseQuery ? "" : "hidden"}>×</button>
+        <span id="caseSearchCount">${tickets.length} 宗</span>
+      </div>
+      <div class="case-sort" role="group" aria-label="案卷排序">
+        ${[["due", "按截止"], ["amount", "按金额"], ["recent", "按最近"]].map(([id, label]) =>
+          `<button class="case-sort-chip ${caseSort === id ? "on" : ""}" type="button" data-sort="${id}" aria-pressed="${caseSort === id}">${label}</button>`).join("")}
+      </div>` + sortCaseList(tickets).map((ticket) => {
       const result = PG.agents.run(ticket, { tickets: state.tickets, coupons: state.coupons, points: state.points });
       const nearest = PG.priority(ticket);
       const abstain = result.findings.filter((f) => f.status === "abstain").length;
       const stateClass = result.status === "已办结" ? "done" : result.status === "进行中" ? "live" : "wait";
       return `<button class="case-list-item" type="button" data-case="${ticket.id}">
         <div class="case-list-top"><b>${escapeHtml(ticket.merchant || "商家待确认")}</b><span>${money(ticket.amount)}</span></div>
-        <div class="case-list-sub">${escapeHtml(ticket.product || "商品待确认")} · ${escapeHtml(ticket.date || "日期待确认")} · 证据 ${(ticket.evidence || []).length} 件</div>
+        <div class="case-list-sub">${escapeHtml(ticket.product || "商品待确认")} · ${escapeHtml(ticket.date || "日期待确认")} · 证据 ${(ticket.evidence || []).length} 件${(ticket.evidence || []).some((e) => Number(e.masked) > 0) ? " · 含已抹" : ""}</div>
         <div class="case-list-foot">
           <span class="case-list-state ${stateClass}">${escapeHtml(result.status)}</span>
           <span>${nearest ? `${escapeHtml(nearest.label)} ${nearest.daysLeft} 天` : "暂无截止日"}</span>
@@ -6893,7 +6957,129 @@ const POINT_KEY = "piaogen.v0.points";
         else openCase(ticket);
       });
     });
+    $$("[data-sort]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        caseSort = chip.dataset.sort || "due";
+        try { localStorage.setItem("pg.caseSort", caseSort); } catch (err) { /* 无痕模式忽略 */ }
+        renderCases();
+      });
+    });
+    const search = $("#caseSearch");
+    if (search) {
+      const apply = () => {
+        caseQuery = String(search.value || "").trim();
+        const q = caseQuery.toLowerCase();
+        let hit = 0;
+        $$("[data-case]", host).forEach((btn) => {
+          const t = state.tickets.find((x) => x.id === btn.dataset.case) || {};
+          const hay = [t.merchant, t.product, t.date, t.orderNo, (t.evidence || []).map((e) => `${e.type || ""} ${e.label || ""}`).join(" ")]
+            .filter(Boolean).join(" ").toLowerCase();
+          const show = !q || hay.includes(q);
+          btn.hidden = !show;
+          if (show) hit += 1;
+        });
+        const count = $("#caseSearchCount");
+        if (count) count.textContent = q ? `${hit} 宗匹配` : `${tickets.length} 宗`;
+        const clearBtn = $("#caseSearchClear");
+        if (clearBtn) clearBtn.hidden = !q;
+        let empty = $("#caseSearchEmpty");
+        if (q && !hit) {
+          if (!empty) {
+            empty = document.createElement("p");
+            empty.id = "caseSearchEmpty";
+            empty.className = "case-search-empty";
+            empty.textContent = "没有匹配的案卷。换个词试试，或者清空搜索。";
+            host.appendChild(empty);
+          }
+        } else if (empty) {
+          empty.remove();
+        }
+      };
+      search.addEventListener("input", apply);
+      const clear = $("#caseSearchClear");
+      if (clear) clear.addEventListener("click", () => { search.value = ""; apply(); search.focus(); });
+      search.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && search.value) {
+          ev.stopPropagation();
+          search.value = "";
+          apply();
+        }
+      });
+      apply();
+    }
   }
+
+  let zoomList = [];
+  let zoomIndex = 0;
+
+  function closeImageZoom() {
+    const layer = $("#imgZoom");
+    if (!layer) return;
+    layer.hidden = true;
+    document.body.classList.remove("zoomed");
+  }
+
+  function paintZoom() {
+    const layer = $("#imgZoom");
+    if (!layer) return;
+    const im = layer.querySelector("img");
+    const src = zoomList[zoomIndex];
+    if (im && src) { im.src = src; im.alt = `证据大图 ${zoomIndex + 1}/${zoomList.length}`; }
+    const prev = layer.querySelector(".img-zoom-prev");
+    const next = layer.querySelector(".img-zoom-next");
+    const many = zoomList.length > 1;
+    if (prev) prev.hidden = !many;
+    if (next) next.hidden = !many;
+    const tag = layer.querySelector(".img-zoom-num");
+    if (tag) tag.textContent = many ? `${zoomIndex + 1} / ${zoomList.length}` : "";
+  }
+
+  function stepZoom(delta) {
+    if (zoomList.length < 2) return;
+    zoomIndex = (zoomIndex + delta + zoomList.length) % zoomList.length;
+    paintZoom();
+  }
+
+  function openImageZoom(src, alt, list, index) {
+    let layer = $("#imgZoom");
+    if (!layer) {
+      layer = document.createElement("div");
+      layer.id = "imgZoom";
+      layer.className = "img-zoom";
+      layer.hidden = true;
+      layer.innerHTML = `
+        <img alt="" />
+        <span class="img-zoom-num"></span>
+        <button class="img-zoom-x" type="button" aria-label="关闭大图">×</button>
+        <button class="img-zoom-prev" type="button" aria-label="上一张">‹</button>
+        <button class="img-zoom-next" type="button" aria-label="下一张">›</button>`;
+      document.body.appendChild(layer);
+      layer.addEventListener("click", (ev) => {
+        if (ev.target === layer || (ev.target.classList && ev.target.classList.contains("img-zoom-x"))) closeImageZoom();
+        if (ev.target.classList && ev.target.classList.contains("img-zoom-prev")) stepZoom(-1);
+        if (ev.target.classList && ev.target.classList.contains("img-zoom-next")) stepZoom(1);
+      });
+    }
+    const sources = Array.isArray(list) && list.length ? list : [src];
+    zoomList = sources;
+    zoomIndex = Math.min(Math.max(Number(index) || 0, 0), sources.length - 1);
+    const im = layer.querySelector("img");
+    if (im) im.alt = alt || "证据大图";
+    layer.hidden = false;
+    document.body.classList.add("zoomed");
+    paintZoom();
+  }
+
+  document.addEventListener("click", (ev) => {
+    const thumb = ev.target && ev.target.closest ? ev.target.closest(".ev-thumb") : null;
+    if (!thumb) return;
+    const src = thumb.getAttribute("src");
+    if (!src) return;
+    const scope = thumb.closest("#resultEvidence, .case-evidence") || document;
+    const list = Array.from(scope.querySelectorAll(".ev-thumb")).map((x) => x.getAttribute("src")).filter(Boolean);
+    const index = Math.max(0, list.indexOf(src));
+    openImageZoom(src, thumb.getAttribute("alt") || "证据大图", list, index);
+  });
 
   function detectSupplies(tickets) {
     const groups = new Map();
@@ -7414,13 +7600,15 @@ const POINT_KEY = "piaogen.v0.points";
     $("#resultEvidence").innerHTML = `<h2>证据 <span class="ev-meter">完整度 ${evReady}/${Math.max(evItems.length, evReady)}${evMissing.length ? ` · 还缺 ${evMissing.length} 项` : ""}</span></h2>` + (ticket.evidence || []).map((e) => `
       <div class="evidence-item">
         <span class="ev-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7V3Z"/><path d="M14 3v5h5"/></svg></span>
-        <div class="ev-main"><b>${escapeHtml(e.type)} · ${escapeHtml(e.label)}</b>${maskTag(e)}<small>${escapeHtml(e.detail || "")}${evStamp(e) ? ` <em class="ev-stamp">${escapeHtml(evStamp(e))}</em>` : ""}</small>${e.dataUrl ? `<img class="ev-thumb" src="${escapeHtml(e.dataUrl)}" alt="${escapeHtml(e.label)}" />` : ""}</div>
+        <div class="ev-main"><b>${escapeHtml(e.type)} · ${escapeHtml(e.label)}</b>${maskTag(e)}<small>${escapeHtml(e.detail || "")}${evStamp(e) ? ` <em class="ev-stamp">${escapeHtml(evStamp(e))}</em>` : ""} <button class="ev-del" type="button" data-del-ev="${escapeHtml(e.id || "")}">删除这条</button></small>${e.dataUrl ? `<img class="ev-thumb" src="${escapeHtml(e.dataUrl)}" alt="${escapeHtml(e.label)}" />` : ""}</div>
         <span class="${e.status === "needs" ? "ev-need" : "ev-ok"}">${e.status === "needs" ? "需确认" : e.confidence ? `${e.confidence}%` : "已记录"}</span>
       </div>`).join("") + (ticket.missing || []).map((m) => `<div class="evidence-item"><span class="ev-ico">+</span><div class="ev-main"><b>还缺 ${escapeHtml(m)}</b><small>补上后重算保修/承诺 <button class="case-ev-fill" type="button" data-fill="${escapeHtml(m)}">去补</button></small></div><span class="ev-need">待补</span></div>`).join("") + tlHtml;
 
     $("#resultActions").innerHTML = `
       <button class="btn primary" id="goAction" type="button">${nearest ? `去办：${escapeHtml(nearest.label)}` : "补充证据"}</button>
       <button class="btn ghost" id="materialPack" type="button">材料包</button>
+      <button class="btn ghost" id="copyPack" type="button">复制全文</button>
+      <button class="btn ghost" id="exportCaseJson" type="button">导出这宗 JSON</button>
       <button class="btn ghost" id="printPackBtn" type="button">打印 / 存 PDF</button>
       ${nearest && nearest.end ? `<button class="btn ghost" id="toCalendar" type="button">加到日历</button>` : ""}
       ${nearest ? `<button class="btn ghost" id="writeComplaint" type="button">写投诉</button>` : ""}
@@ -7435,12 +7623,36 @@ const POINT_KEY = "piaogen.v0.points";
       <button class="link-btn" id="deleteTicket" type="button">删除这张票</button>`;
     if ($("#toCalendar")) $("#toCalendar").addEventListener("click", () => addToCalendar(ticket, nearest));
     if ($("#materialPack")) $("#materialPack").addEventListener("click", () => exportMaterialPack(ticket, nearest));
+    if ($("#exportCaseJson")) $("#exportCaseJson").addEventListener("click", () => {
+      const payload = {
+        app: "票根",
+        version: APP_VER,
+        exportedAt: new Date().toISOString(),
+        note: "证据图片按需另外导出；这里只有字段与材料包文本。",
+        ticket,
+        pack: packLines(ticket, nearest)
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `票根-${(ticket.merchant || "案卷").slice(0, 12)}-${ticket.id}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast("已导出这一宗");
+    });
+    if ($("#copyPack")) $("#copyPack").addEventListener("click", async () => {
+      const text = packLines(ticket, nearest).join("\n");
+      try { await navigator.clipboard.writeText(text); toast("材料包全文已复制"); }
+      catch (err) { toast("复制失败，改用「材料包」下载"); }
+    });
     if ($("#printPackBtn")) $("#printPackBtn").addEventListener("click", () => printDoc("票根 · 办理材料包", packLines(ticket, nearest)));
     if ($("#capturePrice")) $("#capturePrice").addEventListener("click", () => captureCurrentPrice(ticket));
     if ($("#addEvidence")) $("#addEvidence").addEventListener("click", () => openEvidenceSheet(ticket));
     const resEvBox = $("#resultEvidence");
     if (resEvBox) {
       resEvBox.addEventListener("click", (ev) => {
+        const del = ev.target.closest("[data-del-ev]");
+        if (del) { openDeleteEvidenceSheet(ticket, del.getAttribute("data-del-ev") || ""); return; }
         const btn = ev.target.closest("[data-fill]");
         if (!btn) return;
         openEvidenceSheet(ticket, btn.getAttribute("data-fill") || "");
@@ -7468,10 +7680,18 @@ const POINT_KEY = "piaogen.v0.points";
     });
     $("#backToday").addEventListener("click", () => show("today"));
     $("#deleteTicket").addEventListener("click", () => {
+      const removed = ticket;
+      const idx = state.tickets.findIndex((t) => t.id === ticket.id);
       state.tickets = state.tickets.filter((t) => t.id !== ticket.id);
       save();
-      toast("已删除");
       show("today");
+      toastUndo("这张票已删除", () => {
+        const list = state.tickets || [];
+        state.tickets = list.slice(0, Math.max(0, idx)).concat([removed], list.slice(Math.max(0, idx)));
+        save();
+        show("today");
+        toast("已恢复这张票");
+      });
     });
 
     renderHelper(ticket);
@@ -7971,6 +8191,38 @@ const POINT_KEY = "piaogen.v0.points";
     群里: "遮订单号、二维码、手机号、地址、头像昵称；只留商品与金额",
     留档: "不用遮，但别外发；原图只在本机保存"
   };
+  function openDeleteEvidenceSheet(ticket, evId, after) {
+    const repaint = typeof after === "function" ? after : () => renderResult(ticket);
+    const ev = (ticket.evidence || []).find((e) => e.id === evId);
+    if (!ev) { toast("这条证据已经不在了"); return; }
+    openSheet("删除这条证据？", `
+      <p class="sheet-hint">要删的是「${escapeHtml(ev.type)} · ${escapeHtml(ev.label)}」${ev.dataUrl ? "和它的图片" : ""}。删掉后本机不再保留，材料包与打印也不会再列出。</p>
+      <div class="sheet-actions">
+        <button class="btn primary" id="evDelYes" type="button">确认删除</button>
+        <button class="btn ghost" id="evDelNo" type="button">先留着</button>
+      </div>`, () => {
+      $("#evDelNo").addEventListener("click", closeSheet);
+      $("#evDelYes").addEventListener("click", () => {
+        const idx = (ticket.evidence || []).findIndex((e) => e.id === evId);
+        const removed = (ticket.evidence || [])[idx];
+        ticket.evidence = (ticket.evidence || []).filter((e) => e.id !== evId);
+        ticket.windows = PG.buildWindows(ticket).map((w) => ({ ...w, id: uid() }));
+        save();
+        closeSheet();
+        repaint();
+        toastUndo("这条证据已删除", () => {
+          if (!removed) return;
+          const list = ticket.evidence || [];
+          ticket.evidence = list.slice(0, idx).concat([removed], list.slice(idx));
+          ticket.windows = PG.buildWindows(ticket).map((w) => ({ ...w, id: uid() }));
+          save();
+          repaint();
+          toast("已恢复这条证据");
+        });
+      });
+    });
+  }
+
   function openEvidenceSheet(ticket, hint) {
     const body = `
       <p class="sheet-hint">${hint ? `<b>要补：${escapeHtml(hint)}</b> · ` : ""}补一张真正能用的证据：故障、包装、聊天、保修卡都可以。手机号、地址、二维码可以先抹掉再入档；图片只存本机；这次没处理成功不计失败，换一张或重试就行。</p>
@@ -8670,6 +8922,11 @@ const POINT_KEY = "piaogen.v0.points";
       ),
       "",
       "二、证据",
+      ...(() => {
+        const list = ticket.evidence || [];
+        const masked = list.filter((e) => Number(e.masked) > 0).length;
+        return list.length ? [`共 ${list.length} 件${masked ? `，其中 ${masked} 件已抹敏感信息` : ""}`] : [];
+      })(),
       ...(ticket.evidence || []).map((e, i) => `${i + 1}. ${e.type} · ${e.label}：${e.detail || ""}${evStamp(e) ? `（${evStamp(e)}）` : ""}`),
       ...(ticket.missing || []).map((m) => `- 还缺：${m}`),
       "",
@@ -9858,6 +10115,10 @@ const POINT_KEY = "piaogen.v0.points";
         row("代为提交", "不代提交", "只生成材料包、路径与回执记录"),
         row("扣费提醒", "依赖日历", "预计日期按历史间隔推算，以平台账单为准")
       ])}
+      <div class="evidence-sec"><h3>本机数据</h3>
+        <p class="sheet-hint">案卷、证据、已抹与占用都在这一台设备上算，不上传。</p>
+        <button class="btn ghost" id="selfCheckFromVerify" type="button">看本机数据自检</button>
+      </div>
       <p class="annual-note">金额三口径分开：争议金额、预计可追回、确认解决。只有你确认到账或解决，才计入“已确认解决”；不承诺保证退回或拒付成功。</p>
       <div class="sheet-actions">
         <button class="btn ghost" id="evidenceRules" type="button">打开规则库</button>
@@ -9869,6 +10130,8 @@ const POINT_KEY = "piaogen.v0.points";
       $("#evidenceRules").addEventListener("click", () => { closeSheet(); openRulesSheet(); });
       $("#evidencePublic").addEventListener("click", () => window.open("evidence.html", "_blank", "noopener"));
     });
+    const sc = $("#selfCheckFromVerify");
+    if (sc) sc.addEventListener("click", openSelfCheckSheet);
   }
 
   function openDevCallSheet() {
@@ -9924,6 +10187,32 @@ curl -s -X POST …/piaogen-mcp -H "Content-Type: application/json" \\
         try { await navigator.clipboard.writeText(config); toast("MCP 配置已复制"); }
         catch { toast("浏览器不允许复制，请手动选中"); }
       });
+    });
+  }
+
+  function openSelfCheckSheet() {
+    let bytes = 0;
+    try {
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const k = localStorage.key(i);
+        bytes += (String(k).length + String(localStorage.getItem(k) || "").length) * 2;
+      }
+    } catch (err) { bytes = 0; }
+    const evs = (state.tickets || []).reduce((sum, t) => sum + (t.evidence || []).length, 0);
+    const masked = (state.tickets || []).reduce((sum, t) => sum + (t.evidence || []).filter((e) => Number(e.masked) > 0).length, 0);
+    const reminders = (window.PGToolbox && PGToolbox._db) ? (PGToolbox._db().reminders || []).length : 0;
+    openSheet("本机数据自检", `
+      <p class="sheet-hint">这些数字只在本机算，不上传。占用按浏览器里存下的文本估算。</p>
+      <div class="self-check">
+        <div><b>${(state.tickets || []).length}</b><span>案卷</span></div>
+        <div><b>${evs}</b><span>证据</span></div>
+        <div><b>${masked}</b><span>已抹敏感信息</span></div>
+        <div><b>${reminders}</b><span>提醒</span></div>
+        <div><b>${(bytes / 1024).toFixed(0)} KB</b><span>本机占用</span></div>
+      </div>
+      <p class="mask-tip">想缩小占用：删掉不需要的案卷（证据一起删），或者先导出备份再清空。</p>
+      <div class="sheet-actions"><button class="btn ghost" id="selfCheckClose" type="button">知道了</button></div>`, () => {
+      $("#selfCheckClose").addEventListener("click", closeSheet);
     });
   }
 
@@ -10297,6 +10586,12 @@ curl -s -X POST …/piaogen-mcp -H "Content-Type: application/json" \\
     $("#sheetClose").addEventListener("click", closeSheet);
     $("#sheetOverlay").addEventListener("click", (event) => { if (event.target === $("#sheetOverlay")) closeSheet(); });
     document.addEventListener("keydown", (event) => {
+      const zoom = $("#imgZoom");
+      if (zoom && !zoom.hidden) {
+        if (event.key === "Escape") { closeImageZoom(); return; }
+        if (event.key === "ArrowLeft") { stepZoom(-1); return; }
+        if (event.key === "ArrowRight") { stepZoom(1); return; }
+      }
       if (event.key === "Escape" && !$("#sheetOverlay").hidden) closeSheet();
       if (event.key === "Tab" && !$("#sheetOverlay").hidden) {
         const items = sheetFocusables();

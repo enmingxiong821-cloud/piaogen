@@ -838,6 +838,10 @@
     const shown = deadlineFilter === "7" ? all.filter((item) => item.days <= 7)
       : deadlineFilter === "30" ? all.filter((item) => item.days <= 30) : all;
     const kindLabel = { right: "权利", coupon: "券", point: "积分", card: "储值卡", sub: "续费", warranty: "保修", reminder: "提醒" };
+    const pastReminders = (db.reminders || []).filter((r) => {
+      const d = r.date ? daysLeft(parseDate(r.date)) : null;
+      return d !== null && d < 0;
+    }).length;
     return `${head("还能退", "按截止日排成一张单。", "权利、券、积分、卡、续费、保修，只列有明确日期的；没有依据的项目不倒计时。", "back")}
       <div class="tb-stats">
         <div><b>${today.length}</b><span>今天截止</span></div>
@@ -854,6 +858,7 @@
         <button class="btn primary" type="button" data-tb="reminder-add">+ 加一条提醒</button>
         <button class="btn ghost" type="button" data-tb="deadline-ics">导出日历 .ics</button>
         <button class="btn ghost" type="button" data-tb="deadline-copy">复制清单</button>
+        ${pastReminders ? `<button class="btn ghost" type="button" data-tb="reminder-clear-past">清掉 ${pastReminders} 条过期提醒</button>` : ""}
       </div>
       <p class="note">日历只写日期，不写金额；到期日以票据、券面、卡面与平台规则为准。${later.length ? `另有 ${later.length} 项在 30 天以后。` : ""}</p>`;
   }
@@ -2658,6 +2663,17 @@ ${mats}
     }
     if (action === "deadline-ics") { exportDeadlineIcs(); return; }
     if (action === "deadline-copy") { copyText(deadlineText()); return; }
+    if (action === "reminder-clear-past") {
+      const before = (db.reminders || []).length;
+      db.reminders = (db.reminders || []).filter((r) => {
+        const d = r.date ? daysLeft(parseDate(r.date)) : null;
+        return !(d !== null && d < 0);
+      });
+      saveDb();
+      A.toast(`清掉 ${before - db.reminders.length} 条过期提醒，案卷与证据没动`);
+      render();
+      return;
+    }
     if (action === "buy-calc") { calcBuy(); return; }
     if (action === "price-add") { openPriceSheet(button.dataset.item || ""); return; }
     if (action === "price-copy") { copyText(priceText()); return; }

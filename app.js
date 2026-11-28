@@ -1153,7 +1153,8 @@ const POINT_KEY = "piaogen.v0.points";
         if (parsed.intent === "reject") $("#f-status").value = "rejected";
         else if (parsed.intent === "agree_refund") $("#f-status").value = "acknowledged";
         else $("#f-status").value = "acknowledged";
-        const bits = [parsed.nextAction, parsed.deadline ? `商家给的时间：${parsed.deadline}` : "", parsed.confidence ? `识别置信：${parsed.confidence}` : ""].filter(Boolean);
+        const gap = promiseGap(ticket, parsed.deadline);
+        const bits = [parsed.nextAction, parsed.deadline && !gap ? `商家给的时间：${parsed.deadline}` : "", gap, parsed.confidence ? `识别置信：${parsed.confidence}` : ""].filter(Boolean);
         $("#f-note").value = bits.join("；");
         toast("已识别，请核对金额和时间");
       });
@@ -1182,7 +1183,7 @@ const POINT_KEY = "piaogen.v0.points";
               triChip("金额", parsed && parsed.amount != null ? `¥${parsed.amount}` : "", extracted.confidence, extracted.ai),
               triChip("期限", replyDeadline, extracted.confidence, extracted.ai),
               triChip("承诺动作", parsed && parsed.nextAction ? parsed.nextAction : "", extracted.confidence, extracted.ai)
-            ]);
+            ], promiseGap(ticket, replyDeadline));
           }
           replyImage = await new Promise((resolve) => {
             shrinkImage(file, 900, 0.6).then((blob) => {
@@ -4585,6 +4586,20 @@ const POINT_KEY = "piaogen.v0.points";
   }
   function triBlock(chips, warn) {
     return `<div class="tri-state">${chips.join("")}</div>${warn ? `<p class="tri-warn">${escapeHtml(warn)}</p>` : ""}`;
+  }
+  /* 商家承诺的时间晚于你的权利窗口时，先按窗口办：AI 只负责读懂“30 天内到账”，
+     晚不晚由脚本拿本地日期比。 */
+  function promiseGap(ticket, deadline) {
+    if (!deadline) return "";
+    const end = (ticket.windows || [])
+      .filter((w) => w.applicability === "applicable" && w.end)
+      .sort((a, b) => String(a.end).localeCompare(String(b.end)))[0];
+    if (!end) return "";
+    const norm = (v) => String(v || "").replace(/\D/g, "").slice(0, 8);
+    if (norm(deadline) && norm(end.end) && norm(deadline) > norm(end.end)) {
+      return `商家给的时间（${deadline}）晚于「${end.label}」截止 ${end.end}：先按权利窗口办，别等到承诺日。`;
+    }
+    return "";
   }
 
   /* 案卷三色结论：红 = 别拖，黄 = 先补证据，绿 = 可以按顺序办。

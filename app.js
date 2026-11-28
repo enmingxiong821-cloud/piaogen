@@ -1006,7 +1006,8 @@ const POINT_KEY = "piaogen.v0.points";
     assetSummary, memberNameOf, couponDays,
     decodeBillBuffer, parseCsvTable, openCouponSheet, openPointsSheet,
     openIntake: intakeSheet, showRights: () => show("rights"), showHealth: () => show("health"),
-    aiVisionFallback // 测试钩子：vision_smoke.py 直接调用，验证多模态兜底
+    aiVisionFallback, // 测试钩子：vision_smoke.py 直接调用，验证多模态兜底
+    triState, triChip // 测试钩子：v162_smoke.py 校验三态口径
   };
 
   let sheetReturnFocus = null;
@@ -1134,8 +1135,10 @@ const POINT_KEY = "piaogen.v0.points";
         <button class="btn ghost" id="parseReply" type="button">识别商家回复</button>
         ${fileRow("商家回复截图（可选）", "replyShot")}
         <button class="btn ghost" id="ocrReplyShot" type="button">识别回复截图</button>
+        <div class="tri-state" id="replyTri" hidden></div>
         ${fileRow("到账截图（可选）", "proofShot")}
         <button class="btn ghost" id="ocrProofShot" type="button">识别到账截图</button>
+        <div class="tri-state" id="proofTri" hidden></div>
         <label class="check-item"><input id="f-confirmed" type="checkbox" /><span>我确认已到账/已完成（有到账截图或账单记录）</span></label>
         <div class="sheet-actions">
           <button class="btn primary" id="outcomeSave" type="button">记录结果</button>
@@ -1161,7 +1164,7 @@ const POINT_KEY = "piaogen.v0.points";
           let extracted = await ocrQuick(file);
           if ((!extracted.text.trim() || extracted.confidence < 55)) {
             const ai = await aiVisionFallback(file, "这是商家/客服回复截图。提取回复原文、承诺金额与期限。");
-            if (ai && (ai.text || ai.amount !== null)) extracted = { text: ai.text || extracted.text, confidence: ai.confidence, ai: true };
+            if (ai && (ai.text || ai.amount !== null)) extracted = { text: ai.text || extracted.text, confidence: ai.confidence, ai: true, aiMerchant: ai.merchant, aiDeadline: ai.deadline };
           }
           replyText = extracted.text || "";
           const parsed = PG.parseMerchantReply(replyText);
@@ -1170,6 +1173,17 @@ const POINT_KEY = "piaogen.v0.points";
           else if (parsed) $("#f-status").value = "acknowledged";
           if (parsed) $("#f-note").value = [parsed.nextAction, parsed.deadline ? `商家给的时间：${parsed.deadline}` : ""].filter(Boolean).join("；");
           $("#f-merchantReply").value = replyText.slice(0, 500);
+          const replyTri = $("#replyTri");
+          if (replyTri) {
+            replyTri.hidden = false;
+            const replyDeadline = (parsed && parsed.deadline) || extracted.aiDeadline || "";
+            replyTri.innerHTML = triBlock([
+              triChip("商家", extracted.aiMerchant || "", extracted.confidence, extracted.ai),
+              triChip("金额", parsed && parsed.amount != null ? `¥${parsed.amount}` : "", extracted.confidence, extracted.ai),
+              triChip("期限", replyDeadline, extracted.confidence, extracted.ai),
+              triChip("承诺动作", parsed && parsed.nextAction ? parsed.nextAction : "", extracted.confidence, extracted.ai)
+            ]);
+          }
           replyImage = await new Promise((resolve) => {
             shrinkImage(file, 900, 0.6).then((blob) => {
               const fr = new FileReader();
@@ -1177,9 +1191,9 @@ const POINT_KEY = "piaogen.v0.points";
               fr.readAsDataURL(blob);
             }).catch(() => resolve(""));
           });
-          toast(parsed ? (extracted.ai ? "AI 识图完成，请逐字核对" : "回复已识别，请核对") : "没认出回复，可手动粘贴");
+          toast(parsed ? (extracted.ai ? "AI 识图完成，请逐字核对" : "回复已识别，请核对") : "没认出回复，不计失败，可重试或手动粘贴");
         } catch (e) {
-          toast("回复截图识别失败");
+          toast("这次没认出来，不计失败；可重试或手动粘贴");
         }
       });
       $("#ocrProofShot").addEventListener("click", async () => {
@@ -1196,6 +1210,18 @@ const POINT_KEY = "piaogen.v0.points";
           const date = parseDate(proofText) || (extracted.aiDate || "");
           if (amount) $("#f-amount").value = amount;
           if (date) $("#f-note").value = [String($("#f-note").value || ""), `到账日期：${date}`].filter(Boolean).join("；");
+          const proved = Number(ticket.amount) || 0;
+          const mismatch = amount && proved && Math.abs(amount - proved) > 0.01
+            ? `截图金额 ¥${amount.toFixed(2)} 与案卷 ¥${proved.toFixed(2)} 不一致，先核对是不是同一笔，再记录。`
+            : "";
+          const proofTri = $("#proofTri");
+          if (proofTri) {
+            proofTri.hidden = false;
+            proofTri.innerHTML = triBlock([
+              triChip("到账金额", amount ? `¥${amount.toFixed(2)}` : "", extracted.confidence, extracted.ai),
+              triChip("到账日期", date || "", extracted.confidence, extracted.ai)
+            ], mismatch);
+          }
           proofImage = await new Promise((resolve) => {
             shrinkImage(file, 900, 0.6).then((blob) => {
               const fr = new FileReader();
@@ -1203,9 +1229,9 @@ const POINT_KEY = "piaogen.v0.points";
               fr.readAsDataURL(blob);
             }).catch(() => resolve(""));
           });
-          toast(amount ? (extracted.ai ? `AI 识到账 ¥${amount.toFixed(2)}，请核对` : `识别到账 ¥${amount.toFixed(2)}，请确认`) : "没认出金额，请手动填");
+          toast(amount ? (extracted.ai ? `AI 识到账 ¥${amount.toFixed(2)}，请核对` : `识别到账 ¥${amount.toFixed(2)}，请确认`) : "没认出金额，不计失败，可重试或手动填");
         } catch (e) {
-          toast("到账截图识别失败");
+          toast("这次没认出来，不计失败；可重试或手动填");
         }
       });
       $("#outcomeSave").addEventListener("click", () => {
@@ -1659,7 +1685,7 @@ const POINT_KEY = "piaogen.v0.points";
           temperature: 0.1,
           max_tokens: 500,
           messages: [
-            { role: "system", content: "你是截图字段提取助手。从图里提取文字与数字，只输出 JSON：{\"text\":\"整图文字\",\"amount\":数字或null,\"date\":\"YYYY-MM-DD\"或null,\"confidence\":0到100}。看不清就填 null，不编造。" },
+            { role: "system", content: "你是截图字段提取助手。从图里提取文字与数字，只输出 JSON：{\"text\":\"整图文字\",\"merchant\":\"商家/机构名或null\",\"amount\":数字或null,\"date\":\"YYYY-MM-DD\"或null,\"deadline\":\"YYYY-MM-DD\"或null,\"confidence\":0到100}。看不清就填 null，不编造。" },
             { role: "user", content: [
               { type: "text", text: hint || "提取这张截图里的商家、金额、日期。" },
               { type: "image_url", image_url: { url: dataUrl } }
@@ -1675,8 +1701,10 @@ const POINT_KEY = "piaogen.v0.points";
       const parsed = JSON.parse(match[0]);
       return {
         text: String(parsed.text || ""),
+        merchant: typeof parsed.merchant === "string" ? parsed.merchant : null,
         amount: typeof parsed.amount === "number" ? parsed.amount : null,
         date: typeof parsed.date === "string" ? parsed.date : null,
+        deadline: typeof parsed.deadline === "string" ? parsed.deadline : null,
         confidence: Math.max(0, Math.min(100, Math.round(Number(parsed.confidence) || 0))),
         source: "ai-vision"
       };
@@ -2190,7 +2218,7 @@ const POINT_KEY = "piaogen.v0.points";
         if (!file) return;
         try {
           const lines = billCsvToLines(decodeBillBuffer(await file.arrayBuffer()));
-          if (!lines.length) { toast("没认出 CSV 行，换一个文件或直接粘贴"); return; }
+          if (!lines.length) { toast("没认出 CSV 行，不计失败；换一个文件或直接粘贴"); return; }
           $("#billText").value = lines.join("\n");
           const channel = $("#f-billChannel");
           if (channel && /支付宝/.test(file.name)) channel.value = "alipay";
@@ -2203,7 +2231,7 @@ const POINT_KEY = "piaogen.v0.points";
     }
     $("#billParse").addEventListener("click", () => {
       const rows = parseBillText($("#billText").value);
-      if (!rows.length) { toast("没认出账单行，检查一下日期和金额"); return; }
+      if (!rows.length) { toast("没认出账单行，不计失败；检查一下日期和金额"); return; }
       const chosenChannel = $("#f-billChannel") ? $("#f-billChannel").value : "other";
       rows.forEach((row) => { if (chosenChannel !== "other") row.channel = chosenChannel; });
       state.pending = rows.map((row) => defaultWindows({
@@ -3511,7 +3539,7 @@ const POINT_KEY = "piaogen.v0.points";
           if (!file) return;
           try {
             const lines = billCsvToLines(decodeBillBuffer(await file.arrayBuffer()));
-            if (!lines.length) { toast("没认出 CSV 行，换一个文件或直接粘贴"); return; }
+            if (!lines.length) { toast("没认出 CSV 行，不计失败；换一个文件或直接粘贴"); return; }
             $("#financeBillText").value = lines.join("\n");
             $("#financeBillCsvHint").textContent = `已读 ${lines.length} 行；点“开始体检”继续。只在本机读，不上传。`;
             toast(`已读 ${lines.length} 行`);
@@ -3523,7 +3551,7 @@ const POINT_KEY = "piaogen.v0.points";
       $("#financeBillParse").addEventListener("click", () => {
         const source = $("#f-financeBillChannel").value;
         const rows = parseBillText($("#financeBillText").value);
-        if (!rows.length) { toast("没认出账单行，检查日期和金额"); return; }
+        if (!rows.length) { toast("没认出账单行，不计失败；检查日期和金额"); return; }
         openFinanceAnomalySheet(rows, source);
       });
     });
@@ -4541,6 +4569,24 @@ const POINT_KEY = "piaogen.v0.points";
     return "low";
   }
 
+  /* 识别三态：已识别 = 图里有且可信；待确认 = 有值但没把握（含 AI 识图）；
+     未提供 = 图里确实没有。目的是让用户分清「没认出来」和「本来就没有」，不把缺项当 bug。 */
+  function triState(value, confidence, ai) {
+    const has = value !== null && value !== undefined && String(value).trim() !== "" && String(value) !== "0";
+    if (!has) return { key: "none", word: "未提供" };
+    const n = Number(confidence);
+    if (ai || !Number.isFinite(n) || n < 80) return { key: "check", word: "待确认" };
+    return { key: "ok", word: "已识别" };
+  }
+  function triChip(label, value, confidence, ai) {
+    const s = triState(value, confidence, ai);
+    const val = s.key === "none" ? "" : `<small>${escapeHtml(String(value).slice(0, 24))}</small>`;
+    return `<span class="tri-chip ${s.key}" data-tri="${s.key}"><b>${escapeHtml(label)}</b><em>${s.word}</em>${val}</span>`;
+  }
+  function triBlock(chips, warn) {
+    return `<div class="tri-state">${chips.join("")}</div>${warn ? `<p class="tri-warn">${escapeHtml(warn)}</p>` : ""}`;
+  }
+
   /* 案卷三色结论：红 = 别拖，黄 = 先补证据，绿 = 可以按顺序办。
      和收件箱的红黄绿同一套语言，用户不用学第二遍。 */
   function caseSignal(ticket, result, nearest, missing) {
@@ -4589,7 +4635,7 @@ const POINT_KEY = "piaogen.v0.points";
         <span class="case-ev-type">${escapeHtml(e.type)}</span>
         <span class="case-ev-date">${escapeHtml(String(e.date || ticket.date || "").slice(0, 10))}</span>
         <span class="case-ev-main"><b>${escapeHtml(e.label)}</b><small>${escapeHtml(e.detail || "")} ${confTag(evConfLevel(e), e.type ? escapeHtml(e.type) : "")}</small></span>
-        <span class="case-ev-state ${e.status === "needs" ? "warn" : "ok"}">${e.status === "needs" ? "需确认" : e.confidence ? `${escapeHtml(e.confidence)}%` : "已记录"}</span>
+        <span class="case-ev-state ${e.status === "needs" || (Number(e.confidence) && Number(e.confidence) < 70) ? "warn" : "ok"}">${e.status === "needs" || (Number(e.confidence) && Number(e.confidence) < 70) ? "待确认" : e.confidence ? `${escapeHtml(e.confidence)}%` : "已识别"}</span>
       </div>`).join("") + missing.map((m) => `
       <div class="case-ev-row missing">
         <span class="case-ev-type">${escapeHtml(m)}</span>
@@ -4723,6 +4769,7 @@ const POINT_KEY = "piaogen.v0.points";
       <aside class="case-col case-col-side">
       <div class="case-block">
         <div class="case-block-head"><h2>证据</h2><span>${evidence.length} 件${missing.length ? ` · 还缺 ${missing.length} 件` : ""}</span></div>
+        <p class="ev-division">AI 只做识图与整理；金额、剩余天数、期限由本地脚本按规则现算，改一个字段就重算。没认出来的不计失败，可重试或手填。</p>
         <div class="case-evidence">${evidenceRows || `<p class="case-empty">还没有证据。拍一张小票，或手动补三项。</p>`}</div>
       </div>
 
@@ -7686,7 +7733,7 @@ const POINT_KEY = "piaogen.v0.points";
           if (price) $("#f-priceValue").value = price;
           $("#priceOcrNote").textContent = price
             ? `识别到 ¥${price.toFixed(2)}；请确认同款后再保存。`
-            : "没认出价格，请手动填。原图会留在证据里。";
+            : "没认出价格，不计失败；手动填一下，原图会留在证据里。";
           image = await new Promise((resolve) => {
             shrinkImage(file, 900, 0.6).then((blob) => {
               const fr = new FileReader();
@@ -7729,17 +7776,33 @@ const POINT_KEY = "piaogen.v0.points";
     });
   }
 
+  /* 同一张截图，发给不同的人要遮不同的东西：发客服要保留订单号，发群里连订单号都得遮。
+     这里只给建议、不自动涂改，原图始终留在本机。 */
+  const REDACT_TIPS = {
+    客服: "保留商品、金额、日期、订单号；遮手机号、地址、验证码",
+    平台: "保留商家、金额、日期、订单号；遮手机号、地址、身份证、银行卡",
+    群里: "遮订单号、二维码、手机号、地址、头像昵称；只留商品与金额",
+    留档: "不用遮，但别外发；原图只在本机保存"
+  };
   function openEvidenceSheet(ticket) {
     const body = `
-      <p class="sheet-hint">补一张真正能用的证据：故障、包装、聊天、保修卡都可以。图片只存本机。</p>
+      <p class="sheet-hint">补一张真正能用的证据：故障、包装、聊天、保修卡都可以。图片只存本机；这次没处理成功不计失败，换一张或重试就行。</p>
       ${field("证据类型", "evType", "故障照片", "select", [["故障照片", "故障照片/视频截图"], ["订单截图", "订单/支付截图"], ["聊天记录", "聊天记录"], ["包装/吊牌", "包装/吊牌/赠品"], ["保修卡", "保修卡/发票"], ["其他", "其他"]])}
       ${fileRow("选择图片", "evFile")}
+      ${field("这张图给谁看", "evAudience", "客服", "select", [["客服", "发客服（要留住订单号）"], ["平台", "发平台投诉（遮联系方式）"], ["群里", "发群里求助（遮得更多）"], ["留档", "只留作证据（不遮）"]])}
+      <div class="redact-hint" id="evRedactHint"><b>发客服</b><span>${REDACT_TIPS["客服"]}</span></div>
       ${field("备注（可选）", "evNote", "", "text", "例如：开机 10 分钟仍不制冷")}
       <div class="sheet-actions">
         <button class="btn primary" id="evSave" type="button">保存证据</button>
         <button class="btn ghost" id="evCancel" type="button">取消</button>
       </div>`;
     openSheet("加一条证据", body, () => {
+      const paintTip = () => {
+        const who = $("#f-evAudience") ? $("#f-evAudience").value : "客服";
+        const box = $("#evRedactHint");
+        if (box) box.innerHTML = `<b>给${escapeHtml(who)}看</b><span>${escapeHtml(REDACT_TIPS[who] || REDACT_TIPS["客服"])}</span>`;
+      };
+      if ($("#f-evAudience")) $("#f-evAudience").addEventListener("change", paintTip);
       $("#evCancel").addEventListener("click", closeSheet);
       $("#evSave").addEventListener("click", async () => {
         const file = $("#evFile").files && $("#evFile").files[0];
@@ -7752,11 +7815,15 @@ const POINT_KEY = "piaogen.v0.points";
             fr.readAsDataURL(blob);
           });
           const type = $("#f-evType").value;
+          const audience = $("#f-evAudience") ? $("#f-evAudience").value : "";
+          const note = String($("#f-evNote").value || "").trim();
           ticket.evidence = (ticket.evidence || []).concat([{
             id: uid(),
             type,
             label: file.name || type,
-            detail: String($("#f-evNote").value || "").trim(),
+            detail: [note, audience ? `给${audience}看 · ${REDACT_TIPS[audience] || ""}` : ""].filter(Boolean).join(" · "),
+            audience,
+            redact: REDACT_TIPS[audience] || "",
             confidence: 90,
             status: "active",
             dataUrl
@@ -7767,7 +7834,7 @@ const POINT_KEY = "piaogen.v0.points";
           renderResult(ticket);
           toast("证据已保存");
         } catch (e) {
-          toast("图片处理失败，换一张试试");
+          toast("这次没处理成功，不计失败；换一张或重试");
         }
       });
     });
@@ -9364,7 +9431,7 @@ const POINT_KEY = "piaogen.v0.points";
     });
   }
 
-  function openEvidenceSheet() {
+  function openVerifySheet() {
     const real = PG.REAL || {};
     const meta = PG.RULES_META || {};
     const sanbao = real.sanbao && Array.isArray(real.sanbao.items) ? real.sanbao.items.length : 0;
@@ -9411,7 +9478,10 @@ const POINT_KEY = "piaogen.v0.points";
         row("上传", "无", "OCR、PDF、规则与金额计算都在本机完成"),
         row("大模型调用", "可选", "默认关闭；端点与 Key 由你填写，发送前预览内容"),
         row("智能工具", "7 个只读", "到期、搜案卷、读案卷、资金规则、材料、查规则、算截止日"),
-        row("AI 建议", "仅建议", "不改金额、日期、状态、证据；与规则结论分开标注")
+        row("AI 建议", "仅建议", "不改金额、日期、状态、证据；与规则结论分开标注"),
+        row("AI 与脚本分工", "各管一段", "AI 识图、拆诉求、重排步骤；金额、天数、期限由本地脚本按规则现算"),
+        row("识别三态", "已识别/待确认/未提供", "有值但没把握标待确认；图里确实没有才标未提供"),
+        row("识别失败", "不计失败", "可重试或手动填，不影响任何记录")
       ])}
       ${sec("已知局限", [
         row("真人可用性测试", "未执行", "当前测试用户是合成夹具，不是访谈样本", true),
@@ -9502,7 +9572,7 @@ curl -s -X POST …/piaogen-mcp -H "Content-Type: application/json" \\
     const aiConfigBtn = $("#openAiConfig");
     if (aiConfigBtn) aiConfigBtn.onclick = openAiConfigSheet;
     const evidence = $("#openEvidence");
-    if (evidence) evidence.onclick = openEvidenceSheet;
+    if (evidence) evidence.onclick = openVerifySheet;
     const testkit = $("#openTestkit");
     if (testkit) testkit.onclick = () => { if (window.PGTestkit) window.PGTestkit.open(); };
     const devCall = $("#openDevCall");

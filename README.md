@@ -1,14 +1,14 @@
 # 票根 V0
 ### 付款之后的消费权利 OS · 可运行 Web 版
 
-> 2026-11-28 V16.1（本地已构建，未部署）：**支付宝沙箱协议端到端 + 多模态识图兜底 + 小程序 30 分钟清单**。
+> 2026-11-28 V16.1（已部署 GitHub Pages `ae26731` / CloudBase 105 文件）：**支付宝沙箱协议端到端 + 多模态识图兜底 + 小程序 30 分钟清单**。
 > 新增 `cloudfunctions/piaogen-alipay/demo/sandbox-demo.js`：本地模拟网关与官方沙箱同协议，签名→HTTP→验签→裁剪 8/8，含篡改响应拒绝；
 > 换真实沙箱只需 `ALIPAY_GATEWAY=https://openapi-sandbox.dl.alipaydev.com/gateway.do` + 沙箱 APPID + 密钥。
 > 新增 `PGApp.aiVisionFallback`：Tesseract 无文本或置信度 <55 时，用用户自配兼容端点做视觉提取（回复/到账/商品价三处），
 > 结果须人工逐字核对；未配置或失败静默回退手动填写。本机 gemma3:12b 实测 `vision_smoke.py` 12/12。
 > `alipay-mini/README.md` 重写为 30 分钟导入清单（导入→白名单→订阅→体验版二维码→真机自检，每步带验收与报错对照）。
 > 适配层 `selftest.js` 13/13（新增转义节点/手机号掩码/缺失节点）。ZIP 105 文件 / 34.9MB / sw `piaogen-v16-1` / 资源 `?v=135`。
-> 线上仍为 V16.0（GitHub Pages `5447783` / CloudBase 104 文件，sw `piaogen-v16-0` / `?v=134`）。
+> 线上已与源码同版（两站 `live_check` 各 35/35）；公网 MCP `0.5.0` / `site:"V16.1"`。
 >
 > 2026-11-28 V16.0（已部署 GitHub Pages `5447783` / CloudBase 104 文件）：字体与材质全面升级。
 > 暖象牙底 `#F7F6F1`、卡片无描边靠三层阴影分层、中文 `--sans` + 数字 `--num`（Bahnschrift/DIN）拆分、

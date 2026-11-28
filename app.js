@@ -1,6 +1,7 @@
 (function () {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const APP_VER = "V16.3";
   const STORE_KEY = "piaogen.v0.tickets";
 const COUPON_KEY = "piaogen.v0.coupons";
 const POINT_KEY = "piaogen.v0.points";
@@ -1007,7 +1008,8 @@ const POINT_KEY = "piaogen.v0.points";
     decodeBillBuffer, parseCsvTable, openCouponSheet, openPointsSheet,
     openIntake: intakeSheet, showRights: () => show("rights"), showHealth: () => show("health"),
     aiVisionFallback, // 测试钩子：vision_smoke.py 直接调用，验证多模态兜底
-    triState, triChip // 测试钩子：v162_smoke.py 校验三态口径
+    triState, triChip, // 测试钩子：v162_smoke.py 校验三态口径
+    evStamp, evFingerprint, APP_VER // 测试钩子：v163_smoke.py 校验取证凭证
   };
 
   let sheetReturnFocus = null;
@@ -3271,6 +3273,7 @@ const POINT_KEY = "piaogen.v0.points";
     const lines = [
       "票根 · 资金售后材料包",
       "=====================",
+      `由票根 ${APP_VER} 生成 · 金额与期限在本机按规则算 · 证据指纹未上传服务器`,
       `案卷号：${c.id}`,
       `类型：${def.label}`,
       `帮谁办：${financeMemberText(c)}`,
@@ -4569,6 +4572,30 @@ const POINT_KEY = "piaogen.v0.points";
     if (n >= 60) return "mid";
     return "low";
   }
+  /* 取证凭证：每张证据入档时记本地时间 + 内容指纹（SHA-256 前 8 位，浏览器不给就退回 FNV-1a）。
+     指纹只在本机算、存在本机，用来证明「这张图是什么时候、什么内容」，不上传。 */
+  async function evFingerprint(blob) {
+    try {
+      const buf = await blob.arrayBuffer();
+      if (window.crypto && crypto.subtle) {
+        const digest = await crypto.subtle.digest("SHA-256", buf);
+        return Array.from(new Uint8Array(digest)).slice(0, 4).map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+      let h = 2166136261;
+      const arr = new Uint8Array(buf);
+      for (let i = 0; i < arr.length; i += 1) { h ^= arr[i]; h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(16).padStart(8, "0");
+    } catch (err) {
+      return "";
+    }
+  }
+  function evStamp(e) {
+    if (!e || (!e.capturedAt && !e.fingerprint)) return "";
+    const d = e.capturedAt ? new Date(e.capturedAt) : null;
+    const okTime = d && !Number.isNaN(d.getTime());
+    const when = okTime ? `${d.getMonth() + 1}.${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` : "";
+    return [when ? `取证 ${when}` : "", e.fingerprint ? `指纹 ${e.fingerprint}` : ""].filter(Boolean).join(" · ");
+  }
 
   /* 识别三态：已识别 = 图里有且可信；待确认 = 有值但没把握（含 AI 识图）；
      未提供 = 图里确实没有。目的是让用户分清「没认出来」和「本来就没有」，不把缺项当 bug。 */
@@ -4649,13 +4676,13 @@ const POINT_KEY = "piaogen.v0.points";
       <div class="case-ev-row">
         <span class="case-ev-type">${escapeHtml(e.type)}</span>
         <span class="case-ev-date">${escapeHtml(String(e.date || ticket.date || "").slice(0, 10))}</span>
-        <span class="case-ev-main"><b>${escapeHtml(e.label)}</b><small>${escapeHtml(e.detail || "")} ${confTag(evConfLevel(e), e.type ? escapeHtml(e.type) : "")}</small></span>
+        <span class="case-ev-main"><b>${escapeHtml(e.label)}</b><small>${escapeHtml(e.detail || "")} ${confTag(evConfLevel(e), e.type ? escapeHtml(e.type) : "")}${evStamp(e) ? ` <em class="ev-stamp">${escapeHtml(evStamp(e))}</em>` : ""}</small></span>
         <span class="case-ev-state ${e.status === "needs" || (Number(e.confidence) && Number(e.confidence) < 70) ? "warn" : "ok"}">${e.status === "needs" || (Number(e.confidence) && Number(e.confidence) < 70) ? "待确认" : e.confidence ? `${escapeHtml(e.confidence)}%` : "已识别"}</span>
       </div>`).join("") + missing.map((m) => `
       <div class="case-ev-row missing">
         <span class="case-ev-type">${escapeHtml(m)}</span>
         <span class="case-ev-date">—</span>
-        <span class="case-ev-main"><b>还缺</b><small>补上后重算期限</small></span>
+        <span class="case-ev-main"><b>还缺</b><small>补上后重算期限 <button class="case-ev-fill" type="button" data-fill="${escapeHtml(m)}">去补</button></small></span>
         <span class="case-ev-state warn">待补</span>
       </div>`).join("");
 
@@ -4816,6 +4843,15 @@ const POINT_KEY = "piaogen.v0.points";
       </div>
       </div>
       </div>`;
+
+    const evBox = document.querySelector(".case-evidence");
+    if (evBox) {
+      evBox.addEventListener("click", (ev) => {
+        const btn = ev.target.closest("[data-fill]");
+        if (!btn) return;
+        openEvidenceSheet(ticket, btn.getAttribute("data-fill") || "");
+      });
+    }
 
     $("#caseDo").addEventListener("click", () => {
       if (result.primary.action === "edit") return openCaseEdit(ticket);
@@ -7260,9 +7296,9 @@ const POINT_KEY = "piaogen.v0.points";
     $("#resultEvidence").innerHTML = `<h2>证据 <span class="ev-meter">完整度 ${evReady}/${Math.max(evItems.length, evReady)}${evMissing.length ? ` · 还缺 ${evMissing.length} 项` : ""}</span></h2>` + (ticket.evidence || []).map((e) => `
       <div class="evidence-item">
         <span class="ev-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7V3Z"/><path d="M14 3v5h5"/></svg></span>
-        <div class="ev-main"><b>${escapeHtml(e.type)} · ${escapeHtml(e.label)}</b><small>${escapeHtml(e.detail || "")}</small>${e.dataUrl ? `<img class="ev-thumb" src="${escapeHtml(e.dataUrl)}" alt="${escapeHtml(e.label)}" />` : ""}</div>
+        <div class="ev-main"><b>${escapeHtml(e.type)} · ${escapeHtml(e.label)}</b><small>${escapeHtml(e.detail || "")}${evStamp(e) ? ` <em class="ev-stamp">${escapeHtml(evStamp(e))}</em>` : ""}</small>${e.dataUrl ? `<img class="ev-thumb" src="${escapeHtml(e.dataUrl)}" alt="${escapeHtml(e.label)}" />` : ""}</div>
         <span class="${e.status === "needs" ? "ev-need" : "ev-ok"}">${e.status === "needs" ? "需确认" : e.confidence ? `${e.confidence}%` : "已记录"}</span>
-      </div>`).join("") + (ticket.missing || []).map((m) => `<div class="evidence-item"><span class="ev-ico">+</span><div class="ev-main"><b>还缺 ${escapeHtml(m)}</b><small>补上后重算保修/承诺</small></div><span class="ev-need">待补</span></div>`).join("") + tlHtml;
+      </div>`).join("") + (ticket.missing || []).map((m) => `<div class="evidence-item"><span class="ev-ico">+</span><div class="ev-main"><b>还缺 ${escapeHtml(m)}</b><small>补上后重算保修/承诺 <button class="case-ev-fill" type="button" data-fill="${escapeHtml(m)}">去补</button></small></div><span class="ev-need">待补</span></div>`).join("") + tlHtml;
 
     $("#resultActions").innerHTML = `
       <button class="btn primary" id="goAction" type="button">${nearest ? `去办：${escapeHtml(nearest.label)}` : "补充证据"}</button>
@@ -7282,6 +7318,14 @@ const POINT_KEY = "piaogen.v0.points";
     if ($("#materialPack")) $("#materialPack").addEventListener("click", () => exportMaterialPack(ticket, nearest));
     if ($("#capturePrice")) $("#capturePrice").addEventListener("click", () => captureCurrentPrice(ticket));
     if ($("#addEvidence")) $("#addEvidence").addEventListener("click", () => openEvidenceSheet(ticket));
+    const resEvBox = $("#resultEvidence");
+    if (resEvBox) {
+      resEvBox.addEventListener("click", (ev) => {
+        const btn = ev.target.closest("[data-fill]");
+        if (!btn) return;
+        openEvidenceSheet(ticket, btn.getAttribute("data-fill") || "");
+      });
+    }
     if ($("#toShareCard")) $("#toShareCard").addEventListener("click", () => shareCard(ticket));
     if ($("#writeComplaint")) $("#writeComplaint").addEventListener("click", () => openComplaintSheet(ticket, nearest));
     if ($("#editWarranty")) $("#editWarranty").addEventListener("click", () => openWarrantySheet(ticket));
@@ -7799,9 +7843,9 @@ const POINT_KEY = "piaogen.v0.points";
     群里: "遮订单号、二维码、手机号、地址、头像昵称；只留商品与金额",
     留档: "不用遮，但别外发；原图只在本机保存"
   };
-  function openEvidenceSheet(ticket) {
+  function openEvidenceSheet(ticket, hint) {
     const body = `
-      <p class="sheet-hint">补一张真正能用的证据：故障、包装、聊天、保修卡都可以。图片只存本机；这次没处理成功不计失败，换一张或重试就行。</p>
+      <p class="sheet-hint">${hint ? `<b>要补：${escapeHtml(hint)}</b> · ` : ""}补一张真正能用的证据：故障、包装、聊天、保修卡都可以。图片只存本机；这次没处理成功不计失败，换一张或重试就行。</p>
       ${field("证据类型", "evType", "故障照片", "select", [["故障照片", "故障照片/视频截图"], ["订单截图", "订单/支付截图"], ["聊天记录", "聊天记录"], ["包装/吊牌", "包装/吊牌/赠品"], ["保修卡", "保修卡/发票"], ["其他", "其他"]])}
       ${fileRow("选择图片", "evFile")}
       ${field("这张图给谁看", "evAudience", "客服", "select", [["客服", "发客服（要留住订单号）"], ["平台", "发平台投诉（遮联系方式）"], ["群里", "发群里求助（遮得更多）"], ["留档", "只留作证据（不遮）"]])}
@@ -7832,6 +7876,7 @@ const POINT_KEY = "piaogen.v0.points";
           const type = $("#f-evType").value;
           const audience = $("#f-evAudience") ? $("#f-evAudience").value : "";
           const note = String($("#f-evNote").value || "").trim();
+          const fingerprint = await evFingerprint(blob);
           ticket.evidence = (ticket.evidence || []).concat([{
             id: uid(),
             type,
@@ -7841,6 +7886,8 @@ const POINT_KEY = "piaogen.v0.points";
             redact: REDACT_TIPS[audience] || "",
             confidence: 90,
             status: "active",
+            capturedAt: new Date().toISOString(),
+            fingerprint,
             dataUrl
           }]);
           ticket.windows = PG.buildWindows(ticket).map((w) => ({ ...w, id: uid() }));
@@ -8330,6 +8377,7 @@ const POINT_KEY = "piaogen.v0.points";
     const lines = [
       "票根 · 办理材料包",
       "==================",
+      `由票根 ${APP_VER} 生成 · 金额与期限在本机按规则算 · 证据指纹未上传服务器`,
       `商家：${ticket.merchant || "待确认"}`,
       `商品：${ticket.product || "待确认"}`,
       `金额：${money(ticket.amount)}`,
@@ -8342,7 +8390,7 @@ const POINT_KEY = "piaogen.v0.points";
       ),
       "",
       "二、证据",
-      ...(ticket.evidence || []).map((e, i) => `${i + 1}. ${e.type} · ${e.label}：${e.detail || ""}`),
+      ...(ticket.evidence || []).map((e, i) => `${i + 1}. ${e.type} · ${e.label}：${e.detail || ""}${evStamp(e) ? `（${evStamp(e)}）` : ""}`),
       ...(ticket.missing || []).map((m) => `- 还缺：${m}`),
       "",
       "三、下一步",

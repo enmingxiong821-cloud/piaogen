@@ -490,6 +490,20 @@ body.elder .page-head h1{font-size:clamp(38px,11.8vw,50px)}
 .redact-hint span{font-size:11.5px;line-height:1.55;color:var(--text-2)}
 .ev-division{margin:0 0 10px;font-size:11.5px;line-height:1.6;color:var(--text-3)}
 
+/* ---------- 14.6 取证凭证 / 缺口去补（V16.3） ---------- */
+.ev-stamp{font-style:normal;font-size:11px;font-weight:500;color:var(--text-3);
+  font-variant-numeric:tabular-nums;letter-spacing:.01em;white-space:nowrap}
+.ev-stamp::before{content:"· ";color:var(--line)}
+.case-ev-fill{align-self:center;margin-left:6px;vertical-align:middle;padding:5px 11px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:#fff;color:var(--accent-deep,#276B46);
+  font-family:var(--sans);font-size:11.5px;font-weight:600;line-height:1;white-space:nowrap}
+.case-ev-fill:hover{background:#F1F7F3;border-color:rgba(62,155,99,.35)}
+.case-ev-fill:focus-visible{outline:2px solid rgba(62,155,99,.45);outline-offset:2px}
+@media (max-width:520px){
+  .ev-stamp{display:block;margin-top:2px}
+  .case-ev-fill{padding:5px 9px;font-size:11px}
+}
+
 /* ---------- 15. 减少动效 ---------- */
 @media (prefers-reduced-motion:reduce){
   .rv,.rv-l,.rv-s{opacity:1!important;transform:none!important;transition:none!important}

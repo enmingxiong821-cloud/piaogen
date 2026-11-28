@@ -1,6 +1,13 @@
 # 票根 V0
 ### 付款之后的消费权利 OS · 可运行 Web 版
 
+> 2026-11-28 V16.2（已部署 GitHub Pages `f59df82` / CloudBase 105 文件）：**识别三态 + 分受众脱敏 + AI/脚本分工 + 失败不计失败**。
+> 记录结果与案卷证据条按「已识别 / 待确认 / 未提供」标注；加证据先选「给客服 / 平台 / 群里 / 留档」，给出该遮该留（只建议，不自动涂改）。
+> 案卷页与公开核验页写明：AI 只做识图与整理，金额/天数/期限由本地脚本按规则现算。
+> 修掉真实 bug：`openEvidenceSheet` 定义撞名，「加一条证据」一直误开「核验与边界」弹层。
+> 新增 `v162_smoke.py` 19/19；`v109_smoke` 基线 49→51。ZIP 105 文件 / 34.9MB / sw `piaogen-v16-2` / 资源 `?v=136`。
+> 两站 `live_check` 各 35/35；公网 MCP `0.5.0` / `site:"V16.2"`。
+>
 > 2026-11-28 V16.1（已部署 GitHub Pages `ae26731` / CloudBase 105 文件）：**支付宝沙箱协议端到端 + 多模态识图兜底 + 小程序 30 分钟清单**。
 > 新增 `cloudfunctions/piaogen-alipay/demo/sandbox-demo.js`：本地模拟网关与官方沙箱同协议，签名→HTTP→验签→裁剪 8/8，含篡改响应拒绝；
 > 换真实沙箱只需 `ALIPAY_GATEWAY=https://openapi-sandbox.dl.alipaydev.com/gateway.do` + 沙箱 APPID + 密钥。

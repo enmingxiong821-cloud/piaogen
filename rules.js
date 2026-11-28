@@ -739,10 +739,10 @@
     const claim = (CLAIM_TEXT[win && win.type] || CLAIM_TEXT.return)(f);
     const ev = (ticket.evidence || []).map((e, i) => `${i + 1}. ${e.label || e.type || "证据"}`).join("\n") || "1. （待补充）";
     const checks = [
-      { label: "有明确事实（商家 / 日期 / 金额）", ok: !!(ticket.merchant && ticket.date && amount) },
-      { label: "有法律依据（条款号）", ok: !!(win && win.basis) },
-      { label: "有明确诉求", ok: !!claim },
-      { label: "有证据清单", ok: (ticket.evidence || []).length > 0 }
+      { label: "有明确事实（商家 / 日期 / 金额）", ok: !!(ticket.merchant && ticket.date && amount), fix: "edit", hint: "缺哪项就补哪项：商家、购买日期、金额。" },
+      { label: "有法律依据（条款号）", ok: !!(win && win.basis), fix: "window", hint: "先在案卷页确认这条权利窗口，依据和诉求口径才定得住。" },
+      { label: "有明确诉求", ok: !!claim, fix: "window", hint: "诉求跟着权利窗口走：退货、换修、退款、价保差额。" },
+      { label: "有证据清单", ok: (ticket.evidence || []).length > 0, fix: "evidence", hint: "订单、支付、聊天、故障照片，有几张算几张。" }
     ];
     if (variant === "platform") {
       return { checks, title: `${f.merchant} · 申请平台介入`, body: `订单号：${f.orderNo}

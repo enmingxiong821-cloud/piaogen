@@ -1,7 +1,7 @@
 (function () {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const APP_VER = "V16.3";
+  const APP_VER = "V16.4";
   const STORE_KEY = "piaogen.v0.tickets";
 const COUPON_KEY = "piaogen.v0.coupons";
 const POINT_KEY = "piaogen.v0.points";
@@ -1009,7 +1009,8 @@ const POINT_KEY = "piaogen.v0.points";
     openIntake: intakeSheet, showRights: () => show("rights"), showHealth: () => show("health"),
     aiVisionFallback, // 测试钩子：vision_smoke.py 直接调用，验证多模态兜底
     triState, triChip, // 测试钩子：v162_smoke.py 校验三态口径
-    evStamp, evFingerprint, APP_VER // 测试钩子：v163_smoke.py 校验取证凭证
+    evStamp, evFingerprint, APP_VER, // 测试钩子：v163_smoke.py 校验取证凭证
+    promiseAudit, packLines, openFinanceCase // 测试钩子：v164_smoke.py 校验承诺兑现与材料包打印
   };
 
   let sheetReturnFocus = null;
@@ -3011,6 +3012,7 @@ const POINT_KEY = "piaogen.v0.points";
         <button class="btn primary" id="financeStatus" type="button">更新进度</button>
         <button class="btn ghost" id="financeReply" type="button">解析对方回复</button>
         <button class="btn ghost" id="financeExport" type="button">导出材料包</button>
+        <button class="btn ghost" id="financePrint" type="button">打印 / 存 PDF</button>
         <button class="btn ghost" id="financeShare" type="button">分享回执</button>
         ${c.linkedTicketId ? `<button class="btn ghost" id="financeLinkedTicket" type="button">看关联票据</button>` : ""}
         <button class="link-btn" id="financeDelete" type="button">删除这宗案卷</button>
@@ -3080,6 +3082,7 @@ const POINT_KEY = "piaogen.v0.points";
     });
     $("#financeReply").addEventListener("click", () => openFinanceReplySheet(c));
     $("#financeExport").addEventListener("click", () => exportFinancePack(c));
+    if ($("#financePrint")) $("#financePrint").addEventListener("click", () => printDoc("票根 · 资金售后材料包", financePackLines(c)));
     $("#financeShare").addEventListener("click", () => shareFinanceCard(c));
     bindAiActions(c);
     if ($("#financeLinkedTicket")) $("#financeLinkedTicket").addEventListener("click", () => {
@@ -3267,10 +3270,10 @@ const POINT_KEY = "piaogen.v0.points";
     });
   }
 
-  function exportFinancePack(c) {
+  function financePackLines(c) {
     const def = FINANCE_TYPES[c.type] || FINANCE_TYPES.payment;
     const due = financeDeadline(c);
-    const lines = [
+    return [
       "票根 · 资金售后材料包",
       "=====================",
       `由票根 ${APP_VER} 生成 · 金额与期限在本机按规则算 · 证据指纹未上传服务器`,
@@ -3313,11 +3316,15 @@ const POINT_KEY = "piaogen.v0.points";
       "",
       `生成时间：${new Date().toLocaleString("zh-CN")}`
     ].filter(Boolean);
+  }
+
+  function exportFinancePack(c) {
+    const lines = financePackLines(c);
     const blob = new Blob([lines.join("\r\n")], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `piaogen-finance-${c.id}.txt`;
+    a.download = `piaogen-finance-pack-${c.id}.txt`;
     a.click();
     URL.revokeObjectURL(url);
     toast("资金材料包已导出");
@@ -4629,6 +4636,35 @@ const POINT_KEY = "piaogen.v0.points";
     return "";
   }
 
+  /* 承诺兑现核对：商家答应的事到底兑现没有。
+     三态与识别三态同形——已兑现 / 疑似未兑现 / 证据不足，判断只走脚本（结果状态 + 凭证有无），
+     AI 只负责把承诺原文读出来。依据与缺什么分开写，用户能自己复核。 */
+  function promiseAudit(ticket) {
+    const promise = String((ticket && ticket.promise) || "").trim();
+    const acts = ((ticket && ticket.actions) || []).filter((a) => a && a.confirmed !== false);
+    const latest = acts.slice().sort((a, b) => String(b.at || b.date || "").localeCompare(String(a.at || a.date || "")))[0] || null;
+    const proof = ((ticket && ticket.evidence) || []).some((e) =>
+      /到账|退款|流水|回执|发票/.test(`${e.type || ""}${e.label || ""}${e.detail || ""}`));
+    if (!promise && !latest) return null;
+    const when = latest ? (latest.date || latest.at || "") : "";
+    if (latest && ["refunded", "repaired", "promise"].includes(latest.status)) {
+      return { key: "ok", word: "已兑现", why: `已回填「${latest.label || latest.status}」${when ? " · " + when : ""}`, need: "", next: "不用再跑；把这次结果留档，家里其他人也看得到。" };
+    }
+    if (latest && latest.status === "rejected") {
+      return { key: "miss", word: "疑似未兑现", why: `对方已拒绝${when ? " · " + when : ""}，承诺没有履行。`, need: "拒绝理由的书面或聊天截图", next: "先要书面理由，再走平台二次申诉，最后 12315。" };
+    }
+    if (latest && latest.status === "acknowledged") {
+      return {
+        key: proof ? "check" : "miss",
+        word: "疑似未兑现",
+        why: `只记录到「已受理」${when ? " · " + when : ""}，之后没有到账或兑现记录。`,
+        need: proof ? "" : "到账 / 退款凭证",
+        next: proof ? "凭证已齐，可直接走平台介入。" : "先补一张到账截图，再决定要不要升级。"
+      };
+    }
+    return { key: "check", word: "证据不足", why: "有条目但没回填结果，判断不了兑现没有。", need: "商家回复截图或到账凭证", next: "补一张凭证，或回填结果后再判断。" };
+  }
+
   /* 案卷三色结论：红 = 别拖，黄 = 先补证据，绿 = 可以按顺序办。
      和收件箱的红黄绿同一套语言，用户不用学第二遍。 */
   function caseSignal(ticket, result, nearest, missing) {
@@ -4815,6 +4851,18 @@ const POINT_KEY = "piaogen.v0.points";
         <div class="case-evidence">${evidenceRows || `<p class="case-empty">还没有证据。拍一张小票，或手动补三项。</p>`}</div>
       </div>
 
+      ${(() => {
+        const audit = promiseAudit(ticket);
+        if (!audit) return "";
+        return `<div class="case-block">
+        <div class="case-block-head"><h2>承诺兑现</h2><span class="audit-chip ${audit.key}">${escapeHtml(audit.word)}</span></div>
+        ${ticket.promise ? `<p class="audit-quote">承诺原文：${escapeHtml(ticket.promise)}</p>` : ""}
+        <p class="audit-why">${escapeHtml(audit.why)}</p>
+        ${audit.need ? `<p class="audit-need">还缺：${escapeHtml(audit.need)} <button class="case-ev-fill" type="button" data-proof="1">去补</button></p>` : ""}
+        <p class="audit-next">下一步：${escapeHtml(audit.next)}</p>
+      </div>`;
+      })()}
+
       <div class="case-block">
         <div class="case-block-head"><h2>3+1 怎么说</h2><span>点一行展开依据</span></div>
         <div class="case-findings">${findingRows}</div>
@@ -4851,6 +4899,13 @@ const POINT_KEY = "piaogen.v0.points";
         if (!btn) return;
         openEvidenceSheet(ticket, btn.getAttribute("data-fill") || "");
       });
+      const proofBtn = document.querySelector("[data-proof]");
+      if (proofBtn) {
+        proofBtn.addEventListener("click", () => {
+          const audit = promiseAudit(ticket);
+          openEvidenceSheet(ticket, (audit && audit.need) || "到账 / 退款凭证");
+        });
+      }
     }
 
     $("#caseDo").addEventListener("click", () => {
@@ -7303,6 +7358,7 @@ const POINT_KEY = "piaogen.v0.points";
     $("#resultActions").innerHTML = `
       <button class="btn primary" id="goAction" type="button">${nearest ? `去办：${escapeHtml(nearest.label)}` : "补充证据"}</button>
       <button class="btn ghost" id="materialPack" type="button">材料包</button>
+      <button class="btn ghost" id="printPackBtn" type="button">打印 / 存 PDF</button>
       ${nearest && nearest.end ? `<button class="btn ghost" id="toCalendar" type="button">加到日历</button>` : ""}
       ${nearest ? `<button class="btn ghost" id="writeComplaint" type="button">写投诉</button>` : ""}
       ${(ticket.windows || []).some((w) => w.type === "price") ? `<button class="btn ghost" id="capturePrice" type="button">拍当前价</button>` : ""}
@@ -7316,6 +7372,7 @@ const POINT_KEY = "piaogen.v0.points";
       <button class="link-btn" id="deleteTicket" type="button">删除这张票</button>`;
     if ($("#toCalendar")) $("#toCalendar").addEventListener("click", () => addToCalendar(ticket, nearest));
     if ($("#materialPack")) $("#materialPack").addEventListener("click", () => exportMaterialPack(ticket, nearest));
+    if ($("#printPackBtn")) $("#printPackBtn").addEventListener("click", () => printDoc("票根 · 办理材料包", packLines(ticket, nearest)));
     if ($("#capturePrice")) $("#capturePrice").addEventListener("click", () => captureCurrentPrice(ticket));
     if ($("#addEvidence")) $("#addEvidence").addEventListener("click", () => openEvidenceSheet(ticket));
     const resEvBox = $("#resultEvidence");
@@ -8108,7 +8165,10 @@ const POINT_KEY = "piaogen.v0.points";
           <button type="button" data-v="lawsuit" class="${variant === "lawsuit" ? "on" : ""}">诉讼准备</button>
         </div>
         <div class="checks">
-          ${c.checks.map((x) => `<span class="${x.ok ? "ok" : "no"}">${x.ok ? "✓" : "○"} ${escapeHtml(x.label)}</span>`).join("")}
+          ${c.checks.map((x) => `<div class="check-row ${x.ok ? "ok" : "no"}">
+            <span>${x.ok ? "✓" : "○"} ${escapeHtml(x.label)}</span>
+            ${x.ok ? "" : `<small>${escapeHtml(x.hint || "")}</small><button class="case-ev-fill" type="button" data-fix="${escapeHtml(x.fix || "")}">去补</button>`}
+          </div>`).join("")}
         </div>
         <details class="escalation">
           <summary>被拒了，怎么升级</summary>
@@ -8127,6 +8187,15 @@ const POINT_KEY = "piaogen.v0.points";
         </div>`;
       $("#sheetBody").querySelectorAll("[data-v]").forEach((btn) => {
         btn.onclick = () => { variant = btn.dataset.v; render(); };
+      });
+      $("#sheetBody").querySelectorAll("[data-fix]").forEach((btn) => {
+        btn.onclick = () => {
+          const fix = btn.dataset.fix;
+          closeSheet();
+          if (fix === "edit") return openCaseEdit(ticket);
+          if (fix === "evidence") return openEvidenceSheet(ticket, "投诉用证据");
+          return openCase(ticket);
+        };
       });
       $("#copyComplaint").onclick = async () => {
         const text = $("#complaintBody").textContent;
@@ -8371,10 +8440,10 @@ const POINT_KEY = "piaogen.v0.points";
     }, "image/png");
   }
 
-  function exportMaterialPack(ticket, win) {
+  function packLines(ticket, win) {
     const w = win || PG.priority(ticket);
     const portal = w ? PG.portalFor(w, ticket) : { label: "官方入口待补", path: [] };
-    const lines = [
+    return [
       "票根 · 办理材料包",
       "==================",
       `由票根 ${APP_VER} 生成 · 金额与期限在本机按规则算 · 证据指纹未上传服务器`,
@@ -8408,6 +8477,30 @@ const POINT_KEY = "piaogen.v0.points";
       "",
       `生成时间：${new Date().toLocaleString("zh-CN")}`
     ].filter((x) => x !== "");
+  }
+
+  function printDoc(title, lines) {
+    let box = document.getElementById("printPack");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "printPack";
+      document.body.appendChild(box);
+    }
+    box.innerHTML = `<h1>${escapeHtml(title)}</h1><pre>${escapeHtml(lines.join("\n"))}</pre>`;
+    document.body.classList.add("print-pack");
+    const done = () => {
+      document.body.classList.remove("print-pack");
+      box.innerHTML = "";
+    };
+    window.addEventListener("afterprint", done, { once: true });
+    toast("已打开打印：选「另存为 PDF」就能存成文件");
+    setTimeout(() => {
+      try { window.print(); } catch (e) { done(); }
+    }, 800);
+  }
+
+  function exportMaterialPack(ticket, win) {
+    const lines = packLines(ticket, win);
     const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

@@ -515,3 +515,39 @@ body.elder .page-head h1{font-size:clamp(38px,11.8vw,50px)}
   .swipe-btn.swipe-done{animation:none!important}
   .card:hover,.panel:hover,.case-card:hover,.asset-card:hover,.tool-card:hover{transform:none!important}
 }
+
+/* ---------- 14.7 材料包打印（V16.4） ---------- */
+#printPack{display:none}
+@media print{
+  body.print-pack{background:#fff!important}
+  body.print-pack .topbar,
+  body.print-pack .tabbar,
+  body.print-pack .shell,
+  body.print-pack .toast,
+  body.print-pack .sheet-overlay,
+  body.print-pack .buddy,
+  body.print-pack .fab,
+  body.print-pack .toast-host{display:none!important}
+  body.print-pack #printPack{display:block!important;padding:22px 26px;color:#111;background:#fff}
+  body.print-pack #printPack h1{font-family:var(--sans);font-size:19px;font-weight:800;margin:0 0 10px}
+  body.print-pack #printPack pre{white-space:pre-wrap;word-break:break-word;font-family:var(--sans);
+    font-size:12.5px;line-height:1.75;color:#111;margin:0;background:none;border:0;padding:0}
+}
+
+/* ---------- 14.8 承诺兑现 / 投诉缺口（V16.4） ---------- */
+.audit-chip{display:inline-flex;align-items:center;flex:none;padding:4px 9px;border-radius:999px;
+  font-size:11px;font-weight:600;line-height:1;white-space:nowrap}
+.audit-chip.ok{background:rgba(62,155,99,.12);color:#276B46}
+.audit-chip.check{background:rgba(168,121,47,.14);color:#A8792F}
+.audit-chip.miss{background:rgba(180,85,47,.14);color:#B4552F}
+.audit-quote{margin:0 0 6px;font-size:12px;line-height:1.6;color:var(--text)}
+.audit-why{margin:0 0 6px;font-size:11.5px;line-height:1.65;color:var(--text-2)}
+.audit-need{margin:0 0 6px;font-size:11.5px;line-height:1.6;color:var(--coral,#B4552F)}
+.audit-next{margin:0;font-size:11.5px;line-height:1.65;color:var(--text-3)}
+.checks{display:grid;gap:2px}
+.check-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--line-2)}
+.check-row:last-child{border-bottom:0}
+.check-row span{font-size:12px;color:var(--text-2)}
+.check-row.ok span{color:var(--accent-deep,#276B46)}
+.check-row small{flex:1 1 100%;font-size:11px;line-height:1.55;color:var(--text-3)}
+.case-block-head .audit-chip{width:max-content;min-width:max-content;max-width:none;flex:0 0 auto}

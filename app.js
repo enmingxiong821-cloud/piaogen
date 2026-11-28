@@ -1,7 +1,7 @@
 (function () {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const APP_VER = "V16.4";
+  const APP_VER = "V16.5";
   const STORE_KEY = "piaogen.v0.tickets";
 const COUPON_KEY = "piaogen.v0.coupons";
 const POINT_KEY = "piaogen.v0.points";
@@ -1010,7 +1010,7 @@ const POINT_KEY = "piaogen.v0.points";
     aiVisionFallback, // 测试钩子：vision_smoke.py 直接调用，验证多模态兜底
     triState, triChip, // 测试钩子：v162_smoke.py 校验三态口径
     evStamp, evFingerprint, APP_VER, // 测试钩子：v163_smoke.py 校验取证凭证
-    promiseAudit, packLines, openFinanceCase // 测试钩子：v164_smoke.py 校验承诺兑现与材料包打印
+    promiseAudit, packLines, openFinanceCase, speak // 测试钩子：v164_smoke.py 校验承诺兑现与材料包打印
   };
 
   let sheetReturnFocus = null;
@@ -4636,6 +4636,20 @@ const POINT_KEY = "piaogen.v0.points";
     return "";
   }
 
+  /* 朗读：长辈模式下也能听完一整页结论。只读屏幕上的文字，不额外生成内容。 */
+  function speak(text, label) {
+    if (!("speechSynthesis" in window)) { toast("这台浏览器不支持朗读"); return false; }
+    const clean = String(text || "").replace(/\s+/g, " ").trim().slice(0, 600);
+    if (!clean) { toast("这一页没有可读的内容"); return false; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = "zh-CN";
+    u.rate = 0.92;
+    speechSynthesis.speak(u);
+    toast(label || "开始朗读");
+    return true;
+  }
+
   /* 承诺兑现核对：商家答应的事到底兑现没有。
      三态与识别三态同形——已兑现 / 疑似未兑现 / 证据不足，判断只走脚本（结果状态 + 凭证有无），
      AI 只负责把承诺原文读出来。依据与缺什么分开写，用户能自己复核。 */
@@ -4840,6 +4854,7 @@ const POINT_KEY = "piaogen.v0.points";
         <div class="case-primary-actions">
           <button class="btn primary" id="caseDo" type="button">${result.primary.action === "edit" ? "去核对字段" : result.primary.action === "import" ? "去补一张票" : "去办这件事"}</button>
           <button class="btn ghost" id="caseEdit" type="button">改字段</button>
+          <button class="btn ghost" id="caseRead" type="button">念给我听</button>
         </div>
       </div>
       </div>
@@ -4860,6 +4875,7 @@ const POINT_KEY = "piaogen.v0.points";
         <p class="audit-why">${escapeHtml(audit.why)}</p>
         ${audit.need ? `<p class="audit-need">还缺：${escapeHtml(audit.need)} <button class="case-ev-fill" type="button" data-proof="1">去补</button></p>` : ""}
         <p class="audit-next">下一步：${escapeHtml(audit.next)}</p>
+        ${audit.key === "ok" ? "" : `<button class="case-ev-fill" type="button" data-audit-remind="1">3 天后提醒我复查</button>`}
       </div>`;
       })()}
 
@@ -4906,12 +4922,37 @@ const POINT_KEY = "piaogen.v0.points";
           openEvidenceSheet(ticket, (audit && audit.need) || "到账 / 退款凭证");
         });
       }
+      const remindBtn = document.querySelector("[data-audit-remind]");
+      if (remindBtn) {
+        remindBtn.addEventListener("click", () => {
+          if (!window.PGToolbox || !PGToolbox.addReminder) { toast("这台设备不支持本地提醒"); return; }
+          const d = new Date();
+          d.setDate(d.getDate() + 3);
+          const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+          const added = PGToolbox.addReminder({
+            title: `${ticket.merchant || "这笔"} · 核对承诺`,
+            date,
+            note: "看承诺兑现没有；没兑现就按拒绝处理，要书面理由再往上走一级。"
+          });
+          toast(added ? `已排 ${date} 的复查提醒` : "同一天已有提醒，没重复加");
+        });
+      }
     }
 
     $("#caseDo").addEventListener("click", () => {
       if (result.primary.action === "edit") return openCaseEdit(ticket);
       if (result.primary.action === "import") return show("import");
       openAction(ticket, PG.priority(ticket) || open[0]);
+    });
+    if ($("#caseRead")) $("#caseRead").addEventListener("click", () => {
+      const audit = promiseAudit(ticket);
+      const text = [
+        result.headline,
+        nearest ? `最急：${nearest.label}，${nearest.daysLeft === null ? "天数待确认" : "还剩 " + nearest.daysLeft + " 天"}${nearest.end ? "，截止 " + nearest.end : ""}。` : "",
+        audit ? `承诺兑现：${audit.word}。${audit.why}${audit.next ? "下一步：" + audit.next : ""}` : "",
+        result.primary && result.primary.detail ? result.primary.detail : ""
+      ].filter(Boolean).join(" ");
+      speak(text, "开始朗读这张案卷");
     });
     $("#caseEdit").addEventListener("click", () => openCaseEdit(ticket));
     const askFamily = $("#caseAskFamily");
@@ -4931,6 +4972,12 @@ const POINT_KEY = "piaogen.v0.points";
     if ($("#caseConflictEdit")) $("#caseConflictEdit").addEventListener("click", () => openCaseEdit(ticket));
     if ($("#caseRecord")) $("#caseRecord").addEventListener("click", () => {
       outcomeSheet(ticket, nearest, "acknowledged", (outcome) => {
+        if (outcome.replyImage && (ticket.evidence || []).some((e) => e.dataUrl === outcome.replyImage)) {
+          outcome.replyImage = "";
+        }
+        if (outcome.proofImage && (ticket.evidence || []).some((e) => e.dataUrl === outcome.proofImage)) {
+          outcome.proofImage = "";
+        }
         if (outcome.replyImage) {
           ticket.evidence = (ticket.evidence || []).concat([{
             id: uid(), type: "商家回复", label: "回复截图",
@@ -4945,21 +4992,32 @@ const POINT_KEY = "piaogen.v0.points";
             confidence: 90, status: "active", dataUrl: outcome.proofImage
           }]);
         }
-        ticket.actions = (ticket.actions || []).concat({
-          id: uid(),
-          type: nearest.type,
-          label: nearest.label,
-          status: outcome.status,
-          amount: outcome.amount,
-          note: outcome.note,
-          merchantReply: outcome.merchantReply || "",
-          confirmed: outcome.confirmed === true,
-          createdAt: new Date().toISOString()
-        });
+        const lastAct = (ticket.actions || []).slice(-1)[0];
+        const sameInMinute = lastAct && lastAct.status === outcome.status
+          && Date.now() - new Date(lastAct.createdAt || 0).getTime() < 60000;
+        if (sameInMinute) {
+          lastAct.amount = outcome.amount != null ? outcome.amount : lastAct.amount;
+          lastAct.note = outcome.note || lastAct.note;
+          lastAct.merchantReply = outcome.merchantReply || lastAct.merchantReply;
+          lastAct.confirmed = outcome.confirmed === true;
+          lastAct.createdAt = new Date().toISOString();
+        } else {
+          ticket.actions = (ticket.actions || []).concat({
+            id: uid(),
+            type: nearest.type,
+            label: nearest.label,
+            status: outcome.status,
+            amount: outcome.amount,
+            note: outcome.note,
+            merchantReply: outcome.merchantReply || "",
+            confirmed: outcome.confirmed === true,
+            createdAt: new Date().toISOString()
+          });
+        }
         if (outcome.confirmed === true && ["refunded", "repaired", "promise"].includes(outcome.status)) nearest.status = "closed";
         save();
         renderCase(ticket);
-        toast("结果已写回案卷");
+        toast(sameInMinute ? "这分钟内记过同样的结果，已更新为最新一次" : "结果已写回案卷");
       });
     });
     $("#caseBack").addEventListener("click", () => show("today"));
@@ -7934,6 +7992,13 @@ const POINT_KEY = "piaogen.v0.points";
           const audience = $("#f-evAudience") ? $("#f-evAudience").value : "";
           const note = String($("#f-evNote").value || "").trim();
           const fingerprint = await evFingerprint(blob);
+          const dup = fingerprint && (ticket.evidence || []).some((e) =>
+            e.fingerprint === fingerprint && e.capturedAt && Date.now() - new Date(e.capturedAt).getTime() < 10 * 60 * 1000);
+          if (dup) {
+            closeSheet();
+            toast("这张已经加过了，不重复入档");
+            return;
+          }
           ticket.evidence = (ticket.evidence || []).concat([{
             id: uid(),
             type,
@@ -9983,13 +10048,7 @@ curl -s -X POST …/piaogen-mcp -H "Content-Type: application/json" \\
     if ($("#readToday")) $("#readToday").addEventListener("click", () => {
       if (!("speechSynthesis" in window)) { toast("这台浏览器不支持朗读"); return; }
       const host = $("#todayContent").classList.contains("hidden") ? $("#todayEmpty") : $("#todayContent");
-      const text = host.innerText.replace(/\s+/g, " ").slice(0, 600);
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "zh-CN";
-      u.rate = 0.92;
-      speechSynthesis.speak(u);
-      toast("开始朗读今天");
+      speak(host.innerText, "开始朗读今天");
     });
     $("#emptyBill").addEventListener("click", openBill);
     if ($("#todayBill")) $("#todayBill").addEventListener("click", openBill);

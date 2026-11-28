@@ -17,9 +17,9 @@
     <span class="doc-mark">票根</span>
   </nav>
 
-  <p class="doc-kicker">票根 · V10.9</p>
+  <p class="doc-kicker">票根 · V16.1</p>
   <h1>支付宝接入面</h1>
-  <p class="doc-meta">核对日期：2026-11-25　·　只写已经能验证的接入面，不把“设计”写成“已接入”</p>
+  <p class="doc-meta">核对日期：2026-11-28　·　只写已经能验证的接入面，不把“设计”写成“已接入”</p>
 
   <p class="lede">票根不是一个孤立的网页。它把“付款之后”的五个入口都留成了可接入的接口：支付完成页跳转、小程序 web-view、支付宝账单 CSV、只读交易查询适配层、以及可被 Agent 调用的 MCP 工具。下面每一项都标明现在有什么、还缺什么、评委怎么验。</p>
 
@@ -49,9 +49,9 @@
       </tr>
       <tr>
         <td><strong>小程序 web-view</strong></td>
-        <td>可编译源码 <code>alipay-mini/</code>：app.json、页面、<code>web-view</code>、只接受 https 的 URL 校验。</td>
+        <td>可编译源码 <code>alipay-mini/</code>：<code>web-view</code>、只接受 https 的 URL 校验、<code>?test=1</code> 直达测试台、壳层分享、老基础库升级提示；配套 <strong>30 分钟导入清单</strong>（0–5 导入 / 5–15 域名白名单 / 15–20 订阅模板 / 20–27 体验版二维码 / 27–30 真机自检）。</td>
         <td>AppID、审核、域名白名单；没有这三项不能发布。</td>
-        <td><a href="alipay-mini/README.md">alipay-mini/README.md</a> 有开发者工具步骤与上线前清单。</td>
+        <td><a href="alipay-mini/README.md">alipay-mini/README.md</a> 按分钟分段，每步带验收标准与常见报错对照。</td>
       </tr>
       <tr>
         <td><strong>支付宝账单 CSV</strong></td>
@@ -61,9 +61,9 @@
       </tr>
       <tr>
         <td><strong>只读交易查询</strong></td>
-        <td>适配层源码 <code>cloudfunctions/piaogen-alipay/</code>：RSA2 签名调 <code>alipay.trade.query</code>，响应验签后只回白名单字段，买家账号脱敏；只接受订单号、只读、不落库。离线自检 10 项通过。</td>
+        <td>适配层源码 <code>cloudfunctions/piaogen-alipay/</code>：RSA2 签名调 <code>alipay.trade.query</code>，响应验签后只回白名单字段，买家账号脱敏；只接受订单号、只读、不落库。离线自检 <strong>13 项</strong>通过；另附本地模拟沙箱网关端到端 <strong>8 项</strong>（签名 → HTTP → 网关验签 → 响应签名 → 适配层验签 → 字段裁剪，含篡改响应被拒）。</td>
         <td>未部署；需要 AppID、应用私钥、支付宝公钥与一个函数域名；没有凭据时返回 <code>not_configured</code>。</td>
-        <td><code>node selftest.js</code> 可离线验证签名与裁剪；真实查询需自行部署并用自己的商户订单号。</td>
+        <td><code>node selftest.js</code>（13 项）与 <code>node demo/sandbox-demo.js</code>（8 项端到端）均可离线跑；切真实沙箱只需换网关地址与三件凭据。</td>
       </tr>
       <tr>
         <td><strong>MCP 工具</strong></td>
@@ -85,7 +85,8 @@
       <tr><td>响应</td><td>先验签，再只保留 <code>trade_status / total_amount / receipt_amount / refund_fee / subject / send_pay_date</code> 等白名单字段；不返回 <code>buyer_user_id</code>、资金明细、券明细</td></tr>
       <tr><td>隐私</td><td>买家账号只回脱敏值；不落库、不写请求/响应日志；不读也不存手机号、身份证、卡号</td></tr>
       <tr><td>限流</td><td>单 IP 每分钟 30 次（可配置）；请求体解析失败直接 400</td></tr>
-      <tr><td>状态</td><td><strong>代码完成，未部署，未用真实凭据跑通</strong>；<code>selftest.js</code> 10 项离线通过</td></tr>
+      <tr><td>状态</td><td><strong>代码完成，未部署，未用真实凭据跑通</strong>；<code>selftest.js</code> 13 项离线通过</td></tr>
+      <tr><td>沙箱联调</td><td><code>demo/sandbox-demo.js</code> 在 127.0.0.1 起同协议模拟网关，真实 HTTP 往返 8 项全过；换官方沙箱仅需 <code>ALIPAY_GATEWAY=https://openapi-sandbox.dl.alipaydev.com/gateway.do</code> + 沙箱 APPID + 密钥（开放平台免费获取）</td></tr>
     </tbody>
   </table>
   <pre><code>POST /piaogen-alipay
@@ -123,7 +124,15 @@
     <li>这样评审核验时，能看到“接进去要改哪四个地方”，而不是看到一张无法运行的截图。</li>
   </ul>
 
-  <h2>6. 相关页面</h2>
+  <h2>6. 本轮新增（V16.1，2026-11-28）</h2>
+  <ul>
+    <li><strong>支付宝沙箱协议端到端</strong>：本地模拟网关与官方沙箱同协议，签名 → 请求 → 验签 → 裁剪全链路 8/8；不碰真实资金、不需要凭据。</li>
+    <li><strong>识图兜底（多模态）</strong>：Tesseract 识别为空或置信度低于 55 时，用用户自己配置的兼容端点做一次视觉提取（回复/到账/商品价三处），结果需人工逐字核对；未配置或失败时静默回到手动填写。本机 gemma3:12b 实测通过（<code>vision_smoke.py</code> 12/12）。</li>
+    <li><strong>小程序 30 分钟清单</strong>：从导入项目到体验版二维码，按分钟分段，每步有验收标准与常见报错对照。</li>
+    <li><strong>适配层自检扩展</strong>：13 项，新增转义引号/花括号节点截取、手机号掩码、节点缺失返回 null。</li>
+  </ul>
+
+  <h2>7. 相关页面</h2>
   <ul>
     <li><a href="afterpay.html">支付后入口</a>：URL 契约与“未接入”声明。</li>
     <li><a href="miniapp.html">小程序壳原型</a>：胶囊、四栏、四个缺口。</li>

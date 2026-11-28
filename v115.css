@@ -96,6 +96,17 @@ h1,.screen-head h1,.today-head h1,.page-head h1{
   h1,.screen-head h1,.today-head h1,.page-head h1{font-size:54px;letter-spacing:-.04em}
 }
 .today-head h1{max-width:340px}
+/* 长辈模式：在 V16 新字号之上再放大一档；旧层 body.elder …{34px} 会反向缩小 */
+body.elder h1,
+body.elder .screen-head h1,
+body.elder .today-head h1,
+body.elder .page-head h1{font-size:clamp(38px,11.8vw,50px)}
+@media (min-width:1024px){
+  body.elder h1,
+  body.elder .screen-head h1,
+  body.elder .today-head h1,
+  body.elder .page-head h1{font-size:58px}
+}
 .eyebrow{
   font-family:var(--sans);font-size:11px;line-height:1.2;font-weight:600;
   letter-spacing:.14em;color:var(--text-3);text-transform:none;

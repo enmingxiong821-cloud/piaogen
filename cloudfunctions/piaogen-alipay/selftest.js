@@ -65,6 +65,18 @@ await ok("从响应文本中精确截取节点", () => {
   assert.strictEqual(I.extractResponseNode(text, "alipay.trade.query"), node);
 });
 
+await ok("节点含转义引号与花括号也能正确截取", () => {
+  const node = '{"code":"10000","msg":"Success \\"ok\\"","subject":"A {B} C","x":2}';
+  const text = `{"alipay_trade_query_response":${node},"sign":"abc"}`;
+  assert.strictEqual(I.extractResponseNode(text, "alipay.trade.query"), node);
+});
+
+await ok("节点缺失或签名缺失时返回 null", () => {
+  assert.strictEqual(I.extractResponseNode('{"alipay_trade_query_response":{"code":"10000"}}', "alipay.trade.query"), '{"code":"10000"}');
+  assert.strictEqual(I.extractResponseNode('{"other_response":{"code":"1"},"sign":"a"}', "alipay.trade.query"), null);
+  assert.strictEqual(I.extractResponseNode("not json", "alipay.trade.query"), null);
+});
+
 await ok("裁剪响应只保留白名单字段", () => {
   const out = I.sanitizeTrade({
     code: "10000", msg: "Success", trade_no: "2026", out_trade_no: "PG1",
@@ -76,6 +88,12 @@ await ok("裁剪响应只保留白名单字段", () => {
   assert.strictEqual(out.fund_bill_list, undefined);
   assert.strictEqual(out.buyer_logon_id, undefined);
   assert.strictEqual(out.buyer_logon_id_masked, "ab****om");
+});
+
+await ok("手机号登录号按首尾保留掩码", () => {
+  const out = I.sanitizeTrade({ code: "10000", buyer_logon_id: "13812340000" });
+  assert.strictEqual(out.buyer_logon_id_masked, "13****00");
+  assert.strictEqual(out.buyer_logon_id, undefined);
 });
 
 await ok("错误响应只保留 code/msg/sub_code/sub_msg", () => {

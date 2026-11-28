@@ -1005,7 +1005,8 @@ const POINT_KEY = "piaogen.v0.points";
     save, caseTickets, openCase, openResult, openFinanceBuilder,
     assetSummary, memberNameOf, couponDays,
     decodeBillBuffer, parseCsvTable, openCouponSheet, openPointsSheet,
-    openIntake: intakeSheet, showRights: () => show("rights"), showHealth: () => show("health")
+    openIntake: intakeSheet, showRights: () => show("rights"), showHealth: () => show("health"),
+    aiVisionFallback // 测试钩子：vision_smoke.py 直接调用，验证多模态兜底
   };
 
   let sheetReturnFocus = null;
@@ -1157,7 +1158,11 @@ const POINT_KEY = "piaogen.v0.points";
         const file = $("#replyShot").files && $("#replyShot").files[0];
         if (!file) { toast("先选一张商家回复截图"); return; }
         try {
-          const extracted = await ocrQuick(file);
+          let extracted = await ocrQuick(file);
+          if ((!extracted.text.trim() || extracted.confidence < 55)) {
+            const ai = await aiVisionFallback(file, "这是商家/客服回复截图。提取回复原文、承诺金额与期限。");
+            if (ai && (ai.text || ai.amount !== null)) extracted = { text: ai.text || extracted.text, confidence: ai.confidence, ai: true };
+          }
           replyText = extracted.text || "";
           const parsed = PG.parseMerchantReply(replyText);
           if (parsed && parsed.amount !== null) $("#f-amount").value = parsed.amount;
@@ -1172,7 +1177,7 @@ const POINT_KEY = "piaogen.v0.points";
               fr.readAsDataURL(blob);
             }).catch(() => resolve(""));
           });
-          toast(parsed ? "回复已识别，请核对" : "没认出回复，可手动粘贴");
+          toast(parsed ? (extracted.ai ? "AI 识图完成，请逐字核对" : "回复已识别，请核对") : "没认出回复，可手动粘贴");
         } catch (e) {
           toast("回复截图识别失败");
         }
@@ -1181,10 +1186,14 @@ const POINT_KEY = "piaogen.v0.points";
         const file = $("#proofShot").files && $("#proofShot").files[0];
         if (!file) { toast("先选一张到账截图"); return; }
         try {
-          const extracted = await ocrQuick(file);
+          let extracted = await ocrQuick(file);
+          if ((!extracted.text.trim() || extracted.confidence < 55)) {
+            const ai = await aiVisionFallback(file, "这是到账/退款截图。提取到账金额与到账日期。");
+            if (ai && (ai.text || ai.amount !== null)) extracted = { text: ai.text || extracted.text, confidence: ai.confidence, ai: true, aiAmount: ai.amount, aiDate: ai.date };
+          }
           proofText = extracted.text || "";
-          const amount = parseAmount(proofText);
-          const date = parseDate(proofText);
+          const amount = parseAmount(proofText) || (extracted.aiAmount != null ? extracted.aiAmount : null);
+          const date = parseDate(proofText) || (extracted.aiDate || "");
           if (amount) $("#f-amount").value = amount;
           if (date) $("#f-note").value = [String($("#f-note").value || ""), `到账日期：${date}`].filter(Boolean).join("；");
           proofImage = await new Promise((resolve) => {
@@ -1194,7 +1203,7 @@ const POINT_KEY = "piaogen.v0.points";
               fr.readAsDataURL(blob);
             }).catch(() => resolve(""));
           });
-          toast(amount ? `识别到账 ¥${amount.toFixed(2)}，请确认` : "没认出金额，请手动填");
+          toast(amount ? (extracted.ai ? `AI 识到账 ¥${amount.toFixed(2)}，请核对` : `识别到账 ¥${amount.toFixed(2)}，请确认`) : "没认出金额，请手动填");
         } catch (e) {
           toast("到账截图识别失败");
         }
@@ -1622,6 +1631,58 @@ const POINT_KEY = "piaogen.v0.points";
       tessedit_pageseg_mode: "6"
     });
     return { text: result.data.text || "", confidence: Math.round(result.data.confidence || 60), lines: result.data.lines || [], input };
+  }
+
+  /* AI 识图兜底：Tesseract 读不出或置信低时，若用户已接大模型（本机 Ollama 的
+     gemma3/qwen-vl 等视觉模型，或云端多模态端点），把压缩后的截图走 OpenAI 兼容
+     images 接口再识别一次。只回填表单草稿，标注来源与置信；模型没配/失败时静默
+     退回人工填，不阻塞流程，也不把 AI 结果写成已核实。 */
+  async function aiVisionFallback(file, hint) {
+    const cfg = aiConfig();
+    if (!cfg.enabled || !cfg.endpoint || !cfg.model) return null;
+    let dataUrl = "";
+    try {
+      const blob = await shrinkImage(file, 1100, 0.7);
+      dataUrl = await new Promise((resolve) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(String(fr.result || ""));
+        fr.readAsDataURL(blob);
+      });
+    } catch (e) { return null; }
+    if (!dataUrl) return null;
+    try {
+      const response = await fetch(cfg.endpoint, {
+        method: "POST",
+        headers: Object.assign({ "Content-Type": "application/json" }, cfg.key ? { Authorization: `Bearer ${cfg.key}` } : {}),
+        body: JSON.stringify({
+          model: cfg.model,
+          temperature: 0.1,
+          max_tokens: 500,
+          messages: [
+            { role: "system", content: "你是截图字段提取助手。从图里提取文字与数字，只输出 JSON：{\"text\":\"整图文字\",\"amount\":数字或null,\"date\":\"YYYY-MM-DD\"或null,\"confidence\":0到100}。看不清就填 null，不编造。" },
+            { role: "user", content: [
+              { type: "text", text: hint || "提取这张截图里的商家、金额、日期。" },
+              { type: "image_url", image_url: { url: dataUrl } }
+            ] }
+          ]
+        })
+      });
+      if (!response.ok) return null;
+      const data = await response.json();
+      const raw = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || "";
+      const match = /\{[\s\S]*\}/.exec(raw);
+      if (!match) return null;
+      const parsed = JSON.parse(match[0]);
+      return {
+        text: String(parsed.text || ""),
+        amount: typeof parsed.amount === "number" ? parsed.amount : null,
+        date: typeof parsed.date === "string" ? parsed.date : null,
+        confidence: Math.max(0, Math.min(100, Math.round(Number(parsed.confidence) || 0))),
+        source: "ai-vision"
+      };
+    } catch (e) {
+      return null;
+    }
   }
 
   function parsePriceText(text) {
@@ -7613,8 +7674,15 @@ const POINT_KEY = "piaogen.v0.points";
         const file = $("#priceShot").files && $("#priceShot").files[0];
         if (!file) { toast("先选一张当前商品页截图"); return; }
         try {
-          const extracted = await ocrQuick(file);
-          const price = parsePriceText(extracted.text);
+          let extracted = await ocrQuick(file);
+          let price = parsePriceText(extracted.text);
+          if ((!price || !extracted.text.trim() || extracted.confidence < 55)) {
+            const ai = await aiVisionFallback(file, "这是商品页截图。提取当前售价（到手价/现价/券后价），只取数字。");
+            if (ai) {
+              if (!price && ai.amount !== null) price = ai.amount;
+              if (ai.text && !extracted.text.trim()) extracted.text = ai.text;
+            }
+          }
           if (price) $("#f-priceValue").value = price;
           $("#priceOcrNote").textContent = price
             ? `识别到 ¥${price.toFixed(2)}；请确认同款后再保存。`

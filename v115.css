@@ -534,6 +534,19 @@ body.elder .page-head h1{font-size:clamp(38px,11.8vw,50px)}
     font-size:12.5px;line-height:1.75;color:#111;margin:0;background:none;border:0;padding:0}
 }
 
+/* ---------- 14.9 本地涂抹（V16.6） ---------- */
+.ev-preview{margin:10px 0 2px}
+.ev-preview img{display:block;width:100%;max-height:240px;object-fit:contain;background:var(--bg-2);border-radius:16px}
+.ev-mask-row{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.ev-mask-state{font-size:12.5px;color:var(--text-3)}
+.ev-mask-chip{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(20,20,20,.07);color:var(--text-2);font-size:11px;font-style:normal;vertical-align:1px}
+.mask-stage{margin:10px 0 4px}
+.mask-stage canvas{display:block;width:100%;height:auto;background:#111;border-radius:16px;touch-action:none;cursor:crosshair}
+.ev-mask-row .btn{width:auto}
+.mask-tools{display:flex;gap:8px;margin-top:8px;flex-wrap:nowrap}
+.mask-tools .btn{width:auto;flex:1 1 0;min-width:0;padding-left:8px;padding-right:8px}
+.mask-tip{margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--text-3)}
+
 /* ---------- 14.8 承诺兑现 / 投诉缺口（V16.4） ---------- */
 .audit-chip{display:inline-flex;align-items:center;flex:none;padding:4px 9px;border-radius:999px;
   font-size:11px;font-weight:600;line-height:1;white-space:nowrap}

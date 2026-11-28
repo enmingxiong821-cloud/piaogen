@@ -1,7 +1,7 @@
 (function () {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const APP_VER = "V16.5";
+  const APP_VER = "V16.6";
   const STORE_KEY = "piaogen.v0.tickets";
 const COUPON_KEY = "piaogen.v0.coupons";
 const POINT_KEY = "piaogen.v0.points";
@@ -4596,6 +4596,11 @@ const POINT_KEY = "piaogen.v0.points";
       return "";
     }
   }
+  function maskTag(e) {
+    const n = Number(e && e.masked) || 0;
+    return n > 0 ? `<em class="ev-mask-chip">已抹 ${n} 处</em>` : "";
+  }
+
   function evStamp(e) {
     if (!e || (!e.capturedAt && !e.fingerprint)) return "";
     const d = e.capturedAt ? new Date(e.capturedAt) : null;
@@ -4726,7 +4731,7 @@ const POINT_KEY = "piaogen.v0.points";
       <div class="case-ev-row">
         <span class="case-ev-type">${escapeHtml(e.type)}</span>
         <span class="case-ev-date">${escapeHtml(String(e.date || ticket.date || "").slice(0, 10))}</span>
-        <span class="case-ev-main"><b>${escapeHtml(e.label)}</b><small>${escapeHtml(e.detail || "")} ${confTag(evConfLevel(e), e.type ? escapeHtml(e.type) : "")}${evStamp(e) ? ` <em class="ev-stamp">${escapeHtml(evStamp(e))}</em>` : ""}</small></span>
+        <span class="case-ev-main"><b>${escapeHtml(e.label)}</b>${maskTag(e)}<small>${escapeHtml(e.detail || "")} ${confTag(evConfLevel(e), e.type ? escapeHtml(e.type) : "")}${evStamp(e) ? ` <em class="ev-stamp">${escapeHtml(evStamp(e))}</em>` : ""}</small></span>
         <span class="case-ev-state ${e.status === "needs" || (Number(e.confidence) && Number(e.confidence) < 70) ? "warn" : "ok"}">${e.status === "needs" || (Number(e.confidence) && Number(e.confidence) < 70) ? "待确认" : e.confidence ? `${escapeHtml(e.confidence)}%` : "已识别"}</span>
       </div>`).join("") + missing.map((m) => `
       <div class="case-ev-row missing">
@@ -7409,7 +7414,7 @@ const POINT_KEY = "piaogen.v0.points";
     $("#resultEvidence").innerHTML = `<h2>证据 <span class="ev-meter">完整度 ${evReady}/${Math.max(evItems.length, evReady)}${evMissing.length ? ` · 还缺 ${evMissing.length} 项` : ""}</span></h2>` + (ticket.evidence || []).map((e) => `
       <div class="evidence-item">
         <span class="ev-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7V3Z"/><path d="M14 3v5h5"/></svg></span>
-        <div class="ev-main"><b>${escapeHtml(e.type)} · ${escapeHtml(e.label)}</b><small>${escapeHtml(e.detail || "")}${evStamp(e) ? ` <em class="ev-stamp">${escapeHtml(evStamp(e))}</em>` : ""}</small>${e.dataUrl ? `<img class="ev-thumb" src="${escapeHtml(e.dataUrl)}" alt="${escapeHtml(e.label)}" />` : ""}</div>
+        <div class="ev-main"><b>${escapeHtml(e.type)} · ${escapeHtml(e.label)}</b>${maskTag(e)}<small>${escapeHtml(e.detail || "")}${evStamp(e) ? ` <em class="ev-stamp">${escapeHtml(evStamp(e))}</em>` : ""}</small>${e.dataUrl ? `<img class="ev-thumb" src="${escapeHtml(e.dataUrl)}" alt="${escapeHtml(e.label)}" />` : ""}</div>
         <span class="${e.status === "needs" ? "ev-need" : "ev-ok"}">${e.status === "needs" ? "需确认" : e.confidence ? `${e.confidence}%` : "已记录"}</span>
       </div>`).join("") + (ticket.missing || []).map((m) => `<div class="evidence-item"><span class="ev-ico">+</span><div class="ev-main"><b>还缺 ${escapeHtml(m)}</b><small>补上后重算保修/承诺 <button class="case-ev-fill" type="button" data-fill="${escapeHtml(m)}">去补</button></small></div><span class="ev-need">待补</span></div>`).join("") + tlHtml;
 
@@ -7735,6 +7740,14 @@ const POINT_KEY = "piaogen.v0.points";
     return await new Promise((res) => cv.toBlob((b) => res(b), "image/jpeg", quality));
   }
 
+  function blobToDataUrl(blob) {
+    return new Promise((resolve) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(String(fr.result || ""));
+      fr.readAsDataURL(blob);
+    });
+  }
+
   function openWarrantySheet(ticket) {
     const w = ticket.warranty || {};
     $("#sheetTitle").textContent = "保修卡";
@@ -7951,7 +7964,7 @@ const POINT_KEY = "piaogen.v0.points";
   }
 
   /* 同一张截图，发给不同的人要遮不同的东西：发客服要保留订单号，发群里连订单号都得遮。
-     这里只给建议、不自动涂改，原图始终留在本机。 */
+     先给建议，再让用户自己在图上抹：抹完只存抹过的那份，原图不入档、不上传。 */
   const REDACT_TIPS = {
     客服: "保留商品、金额、日期、订单号；遮手机号、地址、验证码",
     平台: "保留商家、金额、日期、订单号；遮手机号、地址、身份证、银行卡",
@@ -7960,9 +7973,25 @@ const POINT_KEY = "piaogen.v0.points";
   };
   function openEvidenceSheet(ticket, hint) {
     const body = `
-      <p class="sheet-hint">${hint ? `<b>要补：${escapeHtml(hint)}</b> · ` : ""}补一张真正能用的证据：故障、包装、聊天、保修卡都可以。图片只存本机；这次没处理成功不计失败，换一张或重试就行。</p>
+      <p class="sheet-hint">${hint ? `<b>要补：${escapeHtml(hint)}</b> · ` : ""}补一张真正能用的证据：故障、包装、聊天、保修卡都可以。手机号、地址、二维码可以先抹掉再入档；图片只存本机；这次没处理成功不计失败，换一张或重试就行。</p>
       ${field("证据类型", "evType", "故障照片", "select", [["故障照片", "故障照片/视频截图"], ["订单截图", "订单/支付截图"], ["聊天记录", "聊天记录"], ["包装/吊牌", "包装/吊牌/赠品"], ["保修卡", "保修卡/发票"], ["其他", "其他"]])}
       ${fileRow("选择图片", "evFile")}
+      <div class="ev-preview" id="evPreviewBox" hidden>
+        <img id="evPreview" alt="待入档的截图" />
+        <div class="ev-mask-row">
+          <button class="btn ghost" id="evMaskBtn" type="button">抹掉敏感信息</button>
+          <span class="ev-mask-state" id="evMaskState">未涂抹</span>
+        </div>
+      </div>
+      <div class="mask-stage" id="maskStage" hidden>
+        <canvas id="maskCanvas"></canvas>
+        <div class="mask-tools">
+          <button class="btn ghost" type="button" id="maskUndo">撤销</button>
+          <button class="btn ghost" type="button" id="maskClear">清空</button>
+          <button class="btn primary" type="button" id="maskDone">完成</button>
+        </div>
+        <p class="mask-tip">用手指或鼠标框住手机号、地址、二维码，框住的地方会被盖成黑块。抹完只存这份，原图不入档、不上传。</p>
+      </div>
       ${field("这张图给谁看", "evAudience", "客服", "select", [["客服", "发客服（要留住订单号）"], ["平台", "发平台投诉（遮联系方式）"], ["群里", "发群里求助（遮得更多）"], ["留档", "只留作证据（不遮）"]])}
       <div class="redact-hint" id="evRedactHint"><b>发客服</b><span>${REDACT_TIPS["客服"]}</span></div>
       ${field("备注（可选）", "evNote", "", "text", "例如：开机 10 分钟仍不制冷")}
@@ -7971,6 +8000,7 @@ const POINT_KEY = "piaogen.v0.points";
         <button class="btn ghost" id="evCancel" type="button">取消</button>
       </div>`;
     openSheet("加一条证据", body, () => {
+      const st = { base: null, masked: null, rects: [], img: null, drawing: null, name: "" };
       const paintTip = () => {
         const who = $("#f-evAudience") ? $("#f-evAudience").value : "客服";
         const box = $("#evRedactHint");
@@ -7978,16 +8008,131 @@ const POINT_KEY = "piaogen.v0.points";
       };
       if ($("#f-evAudience")) $("#f-evAudience").addEventListener("change", paintTip);
       $("#evCancel").addEventListener("click", closeSheet);
-      $("#evSave").addEventListener("click", async () => {
+
+      /* ---- 本地涂抹：只在画布上盖黑块，导出即成品，原图不落库 ---- */
+      const cv = $("#maskCanvas");
+      const mctx = cv.getContext("2d");
+      function maskState() {
+        const el = $("#evMaskState");
+        if (!el) return;
+        const n = st.rects.length;
+        el.textContent = st.masked ? `已抹 ${n} 处` : (n ? `框了 ${n} 处，点完成` : "未涂抹");
+      }
+      function paintMask() {
+        if (!st.img) return;
+        mctx.clearRect(0, 0, cv.width, cv.height);
+        mctx.drawImage(st.img, 0, 0, cv.width, cv.height);
+        mctx.fillStyle = "#141414";
+        st.rects.forEach((r) => mctx.fillRect(r.x, r.y, r.w, r.h));
+        if (st.drawing) {
+          const d = st.drawing;
+          mctx.fillRect(Math.min(d.x0, d.x1), Math.min(d.y0, d.y1), Math.abs(d.x1 - d.x0), Math.abs(d.y1 - d.y0));
+        }
+        maskState();
+      }
+      function maskPos(ev) {
+        const box = cv.getBoundingClientRect();
+        return {
+          x: (ev.clientX - box.left) * cv.width / Math.max(1, box.width),
+          y: (ev.clientY - box.top) * cv.height / Math.max(1, box.height)
+        };
+      }
+      if (cv) {
+        cv.addEventListener("pointerdown", (ev) => {
+          if (!st.img) return;
+          ev.preventDefault();
+          try { cv.setPointerCapture(ev.pointerId); } catch (err) { /* 老浏览器忽略 */ }
+          const p = maskPos(ev);
+          st.drawing = { x0: p.x, y0: p.y, x1: p.x, y1: p.y };
+          paintMask();
+        });
+        cv.addEventListener("pointermove", (ev) => {
+          if (!st.drawing) return;
+          const p = maskPos(ev);
+          st.drawing.x1 = p.x;
+          st.drawing.y1 = p.y;
+          paintMask();
+        });
+        cv.addEventListener("pointerup", () => {
+          if (!st.drawing) return;
+          const d = st.drawing;
+          st.drawing = null;
+          const w = Math.abs(d.x1 - d.x0);
+          const h = Math.abs(d.y1 - d.y0);
+          if (w > 4 && h > 4) st.rects.push({ x: Math.min(d.x0, d.x1), y: Math.min(d.y0, d.y1), w, h });
+          paintMask();
+        });
+        cv.addEventListener("pointercancel", () => { st.drawing = null; paintMask(); });
+      }
+      if ($("#maskUndo")) $("#maskUndo").addEventListener("click", () => { st.rects.pop(); st.masked = null; paintMask(); });
+      if ($("#maskClear")) $("#maskClear").addEventListener("click", () => { st.rects = []; st.masked = null; paintMask(); });
+      if ($("#evMaskBtn")) $("#evMaskBtn").addEventListener("click", () => {
+        if (!st.base) { toast("先选一张图片"); return; }
+        const img = new Image();
+        img.onload = () => {
+          st.img = img;
+          st.masked = null;
+          st.rects = st.rects.length ? st.rects : [];
+          cv.width = img.naturalWidth;
+          cv.height = img.naturalHeight;
+          $("#maskStage").hidden = false;
+          if ($("#evPreviewBox")) $("#evPreviewBox").hidden = true;
+          paintMask();
+          try { cv.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (err) { /* 忽略 */ }
+        };
+        img.onerror = () => toast("这张图打开失败，换一张试试");
+        img.src = st.base.dataUrl;
+      });
+      if ($("#maskDone")) $("#maskDone").addEventListener("click", async () => {
+        if (!st.img) return;
+        if (!st.rects.length) { toast("还没框住要遮的地方"); return; }
+        paintMask();
+        const blob = await new Promise((res) => cv.toBlob((b) => res(b), "image/jpeg", 0.62));
+        if (!blob) { toast("这次没抹成，重试一次"); return; }
+        st.masked = { blob, dataUrl: await blobToDataUrl(blob) };
+        if ($("#evPreview")) $("#evPreview").src = st.masked.dataUrl;
+        if ($("#evPreviewBox")) $("#evPreviewBox").hidden = false;
+        $("#maskStage").hidden = true;
+        maskState();
+        toast("抹好了，保存后只存这份");
+      });
+      if ($("#evFile")) $("#evFile").addEventListener("change", async () => {
         const file = $("#evFile").files && $("#evFile").files[0];
-        if (!file) { toast("先选一张图片"); return; }
+        if (!file) return;
         try {
           const blob = await shrinkImage(file, 900, 0.6);
-          const dataUrl = await new Promise((resolve) => {
-            const fr = new FileReader();
-            fr.onload = () => resolve(String(fr.result || ""));
-            fr.readAsDataURL(blob);
-          });
+          st.base = { blob, dataUrl: await blobToDataUrl(blob) };
+          st.masked = null;
+          st.rects = [];
+          st.img = null;
+          st.name = file.name || "";
+          if ($("#evPreview")) $("#evPreview").src = st.base.dataUrl;
+          if ($("#evPreviewBox")) $("#evPreviewBox").hidden = false;
+          if ($("#maskStage")) $("#maskStage").hidden = true;
+          maskState();
+        } catch (err) {
+          toast("这张图读不出来，换一张试试");
+        }
+      });
+
+      $("#evSave").addEventListener("click", async () => {
+        try {
+          let blob;
+          let dataUrl;
+          if (st.masked) {
+            blob = st.masked.blob;
+            dataUrl = st.masked.dataUrl;
+          } else if (st.base) {
+            blob = st.base.blob;
+            dataUrl = st.base.dataUrl;
+          } else {
+            const picked = $("#evFile").files && $("#evFile").files[0];
+            if (!picked) { toast("先选一张图片"); return; }
+            blob = await shrinkImage(picked, 900, 0.6);
+            dataUrl = await blobToDataUrl(blob);
+            st.name = picked.name || "";
+          }
+          const maskNote = st.masked && st.rects.length ? `已抹 ${st.rects.length} 处` : "";
           const type = $("#f-evType").value;
           const audience = $("#f-evAudience") ? $("#f-evAudience").value : "";
           const note = String($("#f-evNote").value || "").trim();
@@ -8002,10 +8147,11 @@ const POINT_KEY = "piaogen.v0.points";
           ticket.evidence = (ticket.evidence || []).concat([{
             id: uid(),
             type,
-            label: file.name || type,
-            detail: [note, audience ? `给${audience}看 · ${REDACT_TIPS[audience] || ""}` : ""].filter(Boolean).join(" · "),
+            label: st.name || type,
+            detail: [note, audience ? `给${audience}看 · ${REDACT_TIPS[audience] || ""}` : "", maskNote].filter(Boolean).join(" · "),
             audience,
             redact: REDACT_TIPS[audience] || "",
+            masked: st.rects.length || 0,
             confidence: 90,
             status: "active",
             capturedAt: new Date().toISOString(),

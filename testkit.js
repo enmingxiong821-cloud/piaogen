@@ -61,6 +61,7 @@
   ];
 
   let db = load();
+  let consented = false; // 页内记住同意状态：开始一轮后重渲染不再把勾选清掉
   let tick = null;
   let errors = 0;
   let errorBound = false;
@@ -249,7 +250,7 @@
         <h2>5 个任务，看看别人能不能自己走完。</h2>
         <p>这不是产品功能，是给你找来的 3–5 位真实用户用的。测试者只填一个编号，不填姓名、手机号、地址；数据只存这台设备，导出后由你自己保管。</p>
         <div class="tk-consent">
-          <label><input type="checkbox" id="tkConsent" /> 我知道这是测试；数据只存本机，可随时导出或删除。</label>
+          <label><input type="checkbox" id="tkConsent" ${consented ? "checked disabled" : ""} /> ${consented ? "已同意（本次测试）· 数据只存本机，可随时导出或删除。" : "我知道这是测试；数据只存本机，可随时导出或删除。"}</label>
         </div>
         <div class="tk-row">
           <label class="tk-field"><span>测试者编号</span><input id="tkCode" value="${esc(has ? s.code : (CODE_PARAM || "T" + (db.sessions.length + 1)))}" maxlength="12" /></label>
@@ -404,6 +405,7 @@
     if (start) start.onclick = () => {
       const ok = $("#tkConsent");
       if (ok && !ok.checked) { if (window.PGApp) window.PGApp.toast("先勾选同意再开始"); return; }
+      consented = true;
       const code = (($("#tkCode") || {}).value || "").trim().slice(0, 12) || "T" + (db.sessions.length + 1);
       newSession(code);
       render();
@@ -444,7 +446,8 @@
     if (QS.get("go") === "1") {
       setTimeout(() => {
         const s = current();
-        if (s && !s.endedAt) return; // 已有未结束的一轮，不重复创建
+        if (s && !s.endedAt) { consented = true; render(); return; } // 已有未结束的一轮，不重复创建
+        consented = true;
         newSession(CODE_PARAM || undefined);
         render();
         if (window.PGApp) window.PGApp.toast("测试已开始，按顺序做 5 个任务");

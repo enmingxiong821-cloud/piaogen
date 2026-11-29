@@ -24,8 +24,11 @@
 
 ```powershell
 cd C:\Users\Caspian6610\Desktop\竞赛\支付宝智能体涌现\v0
-tcb fn deploy piaogen-mcp -e xiongxiongkaifa-d4flmaia4021b1d1 --dir ./cloudfunctions/piaogen-mcp --httpFn --path /piaogen-mcp --runtime Nodejs20.19 --force
+tcb fn deploy piaogen-mcp -e xiongxiongkaifa-d4flmaia4021b1d1 --dir ./cloudfunctions/piaogen-mcp --force
 ```
+
+> 不要加 `--httpFn`：CLI 3.9.3 会把函数转成 Web 类型并要求 `scf_bootstrap`（交互提示默认不创建），而本函数是事件型 `index.main`。
+> 现有 HTTP 访问路径 `/piaogen-mcp` 已绑定，事件型部署后保持不变。
 
 可选：设置只读令牌（不设则公开只读）。
 

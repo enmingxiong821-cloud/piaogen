@@ -538,7 +538,7 @@ body.elder .page-head h1{font-size:clamp(38px,11.8vw,50px)}
     font-size:12.5px;line-height:1.75;color:#111;margin:0;background:none;border:0;padding:0}
   body.print-pack #printPack .print-foot{margin:14px 0 0;padding-top:8px;border-top:1px solid #ddd;
     font-size:10.5px;color:#666;font-family:var(--sans)}
-  body.print-pack #printPack .print-foot::after{content:" · 金额与期限按本机规则计算，未作任何保证"}' 
+  body.print-pack #printPack .print-foot::after{content:" · 金额与期限按本机规则计算，未作任何保证"}
 }
 
 /* ---------- 14.11 案卷排序 / 数据自检（V16.9） ---------- */
@@ -602,3 +602,12 @@ body.zoomed{overflow:hidden}
 .check-row.ok span{color:var(--accent-deep,#276B46)}
 .check-row small{flex:1 1 100%;font-size:11px;line-height:1.55;color:var(--text-3)}
 .case-block-head .audit-chip{width:max-content;min-width:max-content;max-width:none;flex:0 0 auto}
+
+/* ---------- 14.15 下一步一行 / 案卷翻页（V16.15） ---------- */
+.case-list-next{display:flex;align-items:baseline;gap:7px;margin:7px 0 1px;font-size:12.5px;color:var(--text-2);line-height:1.5}
+.case-list-next span{flex:0 0 auto;font-size:10.5px;font-weight:700;letter-spacing:.04em;color:var(--accent-deep)}
+.case-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.case-nav-btn{height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--panel);color:var(--text-2);font-size:12.5px;cursor:pointer;box-shadow:0 1px 2px rgba(22,33,27,.05),0 6px 16px rgba(22,33,27,.04)}
+.case-nav-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.case-nav-btn[disabled]{opacity:.35;cursor:default;box-shadow:none}
+.case-nav-pos{font-family:var(--num);font-size:12px;color:var(--text-3);font-variant-numeric:tabular-nums}

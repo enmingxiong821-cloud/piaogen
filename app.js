@@ -1,7 +1,7 @@
 (function () {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const APP_VER = "V16.14";
+  const APP_VER = "V16.15";
   const STORE_KEY = "piaogen.v0.tickets";
 const COUPON_KEY = "piaogen.v0.coupons";
 const POINT_KEY = "piaogen.v0.points";
@@ -4799,7 +4799,19 @@ const POINT_KEY = "piaogen.v0.points";
       <div class="case-step ${ticket.review ? "" : nearest ? "now" : "done"}"><span class="dot">${ticket.review ? "○" : nearest ? "●" : "●"}</span><b>去办 ${escapeHtml(nearest ? nearest.label : "这件事")}</b><span>${ticket.review ? "待核对" : nearest ? "现在" : "已关闭"}</span></div>
       <div class="case-step ${actions.length ? "done" : ""}"><span class="dot">${actions.length ? "●" : "○"}</span><b>回填结果</b><span>${actions.length ? "已记录" : "待办理"}</span></div>`;
 
+    /* 上一宗 / 下一宗：按案卷页当前的排序走，和列表顺序一致，不另造一套。
+       到头就禁用按钮，不做循环跳，免得用户以为在列表里打转。 */
+    const navList = sortCaseList(caseTickets());
+    const navIdx = navList.findIndex((t) => t.id === ticket.id);
+    const navPrev = navIdx > 0 ? navList[navIdx - 1] : null;
+    const navNext = navIdx >= 0 && navIdx < navList.length - 1 ? navList[navIdx + 1] : null;
+
     $("#caseBody").innerHTML = `
+      <div class="case-nav" role="navigation" aria-label="案卷翻页">
+        <button class="case-nav-btn" id="casePrev" type="button" ${navPrev ? "" : "disabled"}>‹ 上一宗</button>
+        <span class="case-nav-pos">${navIdx >= 0 ? navIdx + 1 : "–"} / ${navList.length}</span>
+        <button class="case-nav-btn" id="caseNext" type="button" ${navNext ? "" : "disabled"}>下一宗 ›</button>
+      </div>
       <div class="case-grid">
       <div class="case-col case-col-main">
       <div class="case-head">
@@ -5068,9 +5080,14 @@ const POINT_KEY = "piaogen.v0.points";
     });
     const caseCopy = $("#caseCopySummary");
     if (caseCopy) caseCopy.addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(caseSummaryLine(ticket, nearest)); toast("摘要已复制，可直接发群里"); }
-      catch (err) { toast("复制失败，改用材料包"); }
+      try {
+        await navigator.clipboard.writeText(caseSummaryLine(ticket, nearest));
+        toast("摘要已复制，可直接发群里");
+        flashCopied(caseCopy);
+      } catch (err) { toast("复制失败，改用材料包"); }
     });
+    if (navPrev && $("#casePrev")) $("#casePrev").addEventListener("click", () => openCase(navPrev));
+    if (navNext && $("#caseNext")) $("#caseNext").addEventListener("click", () => openCase(navNext));
     $("#caseBack").addEventListener("click", () => show("today"));
     $("#caseResult").addEventListener("click", () => openResult(ticket, PG.priority(ticket)));
 
@@ -6952,6 +6969,7 @@ const POINT_KEY = "piaogen.v0.points";
       return `<button class="case-list-item" type="button" data-case="${ticket.id}">
         <div class="case-list-top"><b>${escapeHtml(ticket.merchant || "商家待确认")}</b><span>${money(ticket.amount)}</span></div>
         <div class="case-list-sub">${escapeHtml(ticket.product || "商品待确认")} · ${escapeHtml(ticket.date || "日期待确认")} · 证据 ${(ticket.evidence || []).length} 件${(ticket.evidence || []).some((e) => Number(e.masked) > 0) ? " · 含已抹" : ""}</div>
+        <div class="case-list-next"><span>下一步</span>${escapeHtml(caseNextLine(ticket, nearest))}</div>
         <div class="case-list-foot">
           <span class="case-list-state ${stateClass}">${escapeHtml(result.status)}</span>
           <span>${nearest ? `${escapeHtml(nearest.label)} ${nearest.daysLeft} 天` : "暂无截止日"}</span>
@@ -6982,7 +7000,13 @@ const POINT_KEY = "piaogen.v0.points";
         let hit = 0;
         $$("[data-case]", host).forEach((btn) => {
           const t = state.tickets.find((x) => x.id === btn.dataset.case) || {};
-          const hay = [t.merchant, t.product, t.date, t.orderNo, (t.evidence || []).map((e) => `${e.type || ""} ${e.label || ""}`).join(" ")]
+          /* 搜索口径：商家、商品、日期、单号、证据、金额（带/不带千分位与小数），以及列表上已显示的状态词。
+             金额单独加一份纯数字，方便搜「299」命中「¥299.00」。 */
+          const amountText = Number.isFinite(Number(t.amount)) ? String(Number(t.amount)) : "";
+          const amountPlain = amountText.replace(/\.0+$/, "");
+          const stateWord = (btn.querySelector(".case-list-state") || {}).textContent || "";
+          const hay = [t.merchant, t.product, t.date, t.orderNo, amountText, amountPlain, stateWord,
+            (t.evidence || []).map((e) => `${e.type || ""} ${e.label || ""}`).join(" ")]
             .filter(Boolean).join(" ").toLowerCase();
           const show = !q || hay.includes(q);
           btn.hidden = !show;
@@ -7013,6 +7037,13 @@ const POINT_KEY = "piaogen.v0.points";
           ev.stopPropagation();
           search.value = "";
           apply();
+        }
+        if (ev.key === "Enter") {
+          /* 回车直接进第一条命中，省一次移动去点。没命中就留在原地，别把人带走。 */
+          const first = $$("[data-case]", host).find((btn) => !btn.hidden);
+          if (!first) return;
+          ev.preventDefault();
+          first.click();
         }
       });
       apply();
@@ -7652,8 +7683,11 @@ const POINT_KEY = "piaogen.v0.points";
       toast("已导出这一宗");
     });
     if ($("#copySummary")) $("#copySummary").addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(caseSummaryLine(ticket, nearest)); toast("摘要已复制，可直接发群里"); }
-      catch (err) { toast("复制失败，试试复制全文"); }
+      try {
+        await navigator.clipboard.writeText(caseSummaryLine(ticket, nearest));
+        toast("摘要已复制，可直接发群里");
+        flashCopied($("#copySummary"));
+      } catch (err) { toast("复制失败，试试复制全文"); }
     });
     if ($("#copyPack")) $("#copyPack").addEventListener("click", async () => {
       const text = packLines(ticket, nearest).join("\n");
@@ -8937,6 +8971,38 @@ const POINT_KEY = "piaogen.v0.points";
       money(ticket.amount), w ? w.label : "待补证据", left].join(" · ");
   }
 
+  /* 页脚 / 落款统一一份：日期到时分，版本，未上传。打印、导出、复制都从这里取，
+     免得三处口径不一致，也免得导出文件看不出是哪天、哪个版本生成的。 */
+  function packStamp() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, "0");
+    const day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    return `生成于 ${day} · 票根 ${APP_VER} · 本机生成，未上传服务器`;
+  }
+
+  /* 案卷列表里的「下一步」：只按已有字段与缺口给一条动作，不猜。
+     顺序照案卷页的红黄绿逻辑：先核对 → 补缺口 → 赶期限 → 补基础材料。 */
+  function caseNextLine(ticket, nearest) {
+    const missing = ticket.missing || [];
+    if (ticket.review) return "先核对识别字段";
+    if (missing.length) return `补${missing[0]}${missing.length > 1 ? ` 等 ${missing.length} 项` : ""}`;
+    if (nearest) {
+      const left = nearest.daysLeft == null ? "截止日待确认" : nearest.daysLeft <= 0 ? "今天截止" : `${nearest.daysLeft} 天内`;
+      return `按${nearest.label}办，${left}`;
+    }
+    return "补一张订单页或发票";
+  }
+
+  /* 复制按钮的即时反馈：文字变「已复制」1.4 秒再还原。
+     剪贴板写入成功但按钮没动静时，用户会连点三四次，反而把提示挤掉。 */
+  function flashCopied(btn) {
+    if (!btn) return;
+    const old = btn.textContent;
+    btn.textContent = "已复制";
+    btn.disabled = true;
+    setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 1400);
+  }
+
   function packLines(ticket, win) {
     const w = win || PG.priority(ticket);
     const portal = w ? PG.portalFor(w, ticket) : { label: "官方入口待补", path: [] };
@@ -8988,7 +9054,7 @@ const POINT_KEY = "piaogen.v0.points";
       box.id = "printPack";
       document.body.appendChild(box);
     }
-    const stamp = foot || `生成于 ${new Date().toISOString().slice(0, 10)} · 票根 ${APP_VER} · 本机生成，未上传服务器`;
+    const stamp = foot || packStamp();
     box.innerHTML = `<h1>${escapeHtml(title)}</h1><pre>${escapeHtml(lines.join("\n"))}</pre><p class="print-foot">${escapeHtml(stamp)}</p>`;
     document.body.classList.add("print-pack");
     const done = () => {
@@ -9003,7 +9069,7 @@ const POINT_KEY = "piaogen.v0.points";
   }
 
   function exportMaterialPack(ticket, win) {
-    const lines = packLines(ticket, win);
+    const lines = packLines(ticket, win).concat(["", packStamp()]);
     const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

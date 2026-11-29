@@ -9,6 +9,9 @@
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const now = () => Date.now();
+  // 一键开测：?test=1&code=P1&go=1 —— 预填编号并直接开始一轮，测试者只管做任务
+  const QS = new URLSearchParams(location.search);
+  const CODE_PARAM = String(QS.get("code") || "").trim().slice(0, 12);
   const fmt = (ms) => {
     if (!Number.isFinite(ms) || ms < 0) return "—";
     const s = Math.round(ms / 1000);
@@ -249,7 +252,7 @@
           <label><input type="checkbox" id="tkConsent" /> 我知道这是测试；数据只存本机，可随时导出或删除。</label>
         </div>
         <div class="tk-row">
-          <label class="tk-field"><span>测试者编号</span><input id="tkCode" value="${esc(has ? s.code : "T" + (db.sessions.length + 1))}" maxlength="12" /></label>
+          <label class="tk-field"><span>测试者编号</span><input id="tkCode" value="${esc(has ? s.code : (CODE_PARAM || "T" + (db.sessions.length + 1)))}" maxlength="12" /></label>
           <button class="btn ${has && !s.endedAt ? "ghost" : "primary"}" id="tkStart" type="button">${has && !s.endedAt ? "重新开始（清空本轮）" : "开始一轮"}</button>
         </div>
         <details class="tk-script">
@@ -436,6 +439,16 @@
   window.PGTestkit = { open, render, exportAll, _sessions: () => db.sessions, _tasks: TASKS };
 
   document.addEventListener("DOMContentLoaded", () => {
-    if (new URLSearchParams(location.search).get("test") === "1") setTimeout(open, 300);
+    if (QS.get("test") !== "1") return;
+    setTimeout(open, 300);
+    if (QS.get("go") === "1") {
+      setTimeout(() => {
+        const s = current();
+        if (s && !s.endedAt) return; // 已有未结束的一轮，不重复创建
+        newSession(CODE_PARAM || undefined);
+        render();
+        if (window.PGApp) window.PGApp.toast("测试已开始，按顺序做 5 个任务");
+      }, 700);
+    }
   });
 })();

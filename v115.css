@@ -729,3 +729,12 @@ body.zoomed{overflow:hidden}
 .tb-mini:hover{background:var(--panel);color:var(--text-1)}
 .tb-mini.on{border-color:var(--accent)!important;background:rgba(62,155,99,.12);color:var(--accent-deep)!important}
 .tb-mini.on.yes{border-color:#B4552F!important;background:rgba(180,85,47,.12);color:#B4552F!important}
+
+/* §14.21 支付宝入口条（V16.19）：只出现在 source=alipay 的案卷上 */
+.alipay-strip{margin:14px 0 2px;padding:13px 15px;border-radius:16px;background:var(--surface);box-shadow:0 1px 2px rgba(22,33,27,.04),0 8px 22px -14px rgba(22,33,27,.18)}
+.alipay-strip-top{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;font-size:13px}
+.alipay-strip-top b{font-family:var(--num);font-weight:700;letter-spacing:.02em;color:var(--accent-ink,#276B46)}
+.alipay-strip-top span{color:var(--ink-2);font-size:12.5px}
+.alipay-strip-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.alipay-strip-acts .btn{min-height:36px;padding:6px 13px;font-size:12.5px}
+.alipay-strip small{display:block;margin-top:9px;font-size:11.5px;line-height:1.55;color:var(--muted,#646D65)}

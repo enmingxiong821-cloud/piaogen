@@ -1,7 +1,7 @@
 (function () {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const APP_VER = "V16.18";
+  const APP_VER = "V16.19";
   const STORE_KEY = "piaogen.v0.tickets";
 const COUPON_KEY = "piaogen.v0.coupons";
 const POINT_KEY = "piaogen.v0.points";
@@ -4850,6 +4850,15 @@ const POINT_KEY = "piaogen.v0.points";
         <p>这张票是识别出来的，整体把握不到 85%${(ticket.missing || []).length ? `，还缺 ${escapeHtml(ticket.missing.join("、"))}` : ""}。下面的天数、金额与结论都按现在的字段算；核对完再决定要不要办。</p>
         <button class="btn ghost" type="button" data-case-edit>去核对字段</button>
       </div>` : ""}
+      ${ticket.source === "alipay" ? `<div class="alipay-strip" role="note">
+        <div class="alipay-strip-top"><b>来自支付宝</b><span>${escapeHtml(ticket.bizLabel || "支付入口")}${ticket.orderNo ? ` · 订单 ${escapeHtml(ticket.orderNo)}` : ""}</span></div>
+        <div class="alipay-strip-acts">
+          <button class="btn ghost" type="button" data-alipay-back>回到支付宝</button>
+          <button class="btn ghost" type="button" data-alipay-sub>订阅到期提醒</button>
+          <button class="btn ghost" type="button" data-alipay-receipt>复制回执</button>
+        </div>
+        <small>回执与提醒都在本机生成，未上传服务器；深链需先在开放平台配好小程序 appId。</small>
+      </div>` : ""}
       ${(() => {
         const c = caseCompleteness(ticket);
         const pct = Math.round((c.done / c.total) * 100);
@@ -5057,6 +5066,40 @@ const POINT_KEY = "piaogen.v0.points";
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => toast("已复制，粘到微信里发出去")).catch(() => toast("复制失败，请手动选中"));
       } else toast("浏览器不让复制，请手动选中");
+    });
+    // 在支付宝小程序 web-view 里优先用壳层通信；不在壳里再退回深链 / 复制。
+    const inMiniShell = () => /[?&]mini=alipay/.test(location.search) && (document.referrer.includes("alipay") || /AlipayClient/i.test(navigator.userAgent));
+    const postToShell = (payload) => {
+      try {
+        if (typeof window.my !== "undefined" && typeof window.my.postMessage === "function") {
+          window.my.postMessage({ data: payload });
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    };
+    const alipayBack = document.querySelector("[data-alipay-back]");
+    if (alipayBack) alipayBack.addEventListener("click", () => {
+      if (inMiniShell() && postToShell({ type: "back-to-alipay", caseId: result.caseId })) { toast("已回到支付宝"); return; }
+      const link = window.PGAlipayBridge ? window.PGAlipayBridge.deepLink({ appId: window.PG_ALIPAY_APP_ID, query: { caseId: result.caseId } }) : { ok: false };
+      if (!link.ok) { toast("未配置小程序 appId：在 alipay.html 看接入清单"); return; }
+      location.href = link.url;
+    });
+    const alipaySub = document.querySelector("[data-alipay-sub]");
+    if (alipaySub) alipaySub.addEventListener("click", () => {
+      if (inMiniShell() && postToShell({ type: "subscribe-reminder", caseId: result.caseId })) { toast("已请求订阅，按支付宝弹窗确认"); return; }
+      const payload = window.PGAlipayBridge.subscribePayload(ticket);
+      const text = JSON.stringify(payload, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast("订阅载荷已复制，粘到小程序 requestSubscribeMessage")).catch(() => toast("复制失败"));
+      } else toast("浏览器不让复制");
+    });
+    const alipayReceipt = document.querySelector("[data-alipay-receipt]");
+    if (alipayReceipt) alipayReceipt.addEventListener("click", () => {
+      const text = window.PGAlipayBridge ? window.PGAlipayBridge.receiptText(ticket, result.caseId) : "";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast("回执已复制，可粘到支付宝客服对话")).catch(() => toast("复制失败"));
+      } else toast("浏览器不让复制");
     });
     const caseGateEdit = document.querySelector("[data-case-edit]");
     if (caseGateEdit) caseGateEdit.addEventListener("click", () => openCaseEdit(ticket));
@@ -10873,6 +10916,59 @@ curl -s -X POST …/piaogen-mcp -H "Content-Type: application/json" \\
   // 支付完成页 / 系统分享进入：只带少量字段，不读卡号、余额或登录态。
   function handleEntryParams() {
     const params = new URLSearchParams(location.search);
+
+    // 支付宝入口（V16.19）：账单/支付结果页/小程序 web-view 带少数字段进来，直接落成案卷。
+    // 只认白名单里的 from；全部字段过 clean + 长度上限，不做任何需要密钥的调用。
+    const bridge = window.PGAlipayBridge;
+    const entry = bridge ? bridge.parseEntry(location.search) : null;
+    if (entry && entry.kind === "finance") {
+      show("finance");
+      setTimeout(() => openFinanceBuilder(entry.financeType, bridge.toFinancePrefill(entry)), 160);
+      toast(`已从支付宝带入：${entry.bizLabel}，请核对字段`);
+      return true;
+    }
+    if (entry) {
+      const f = bridge.toTicketFields(entry);
+      const ref = `alipay:${f.orderNo || [f.merchant, f.product, f.amount, f.date].join("|")}`;
+      const existing = (state.tickets || []).find((t) => t.sourceRef === ref);
+      if (existing) {
+        state.current = existing;
+        show("case");
+        toast("这张票已在案卷里");
+        return true;
+      }
+      const ticket = {
+        merchant: f.merchant,
+        product: f.product,
+        amount: f.amount,
+        date: f.date,
+        category: PG.categoryOf(`${f.product} ${f.merchant}`),
+        channel: "alipay",
+        orderNo: f.orderNo,
+        source: "alipay",
+        biz: f.biz,
+        bizLabel: f.bizLabel,
+        sourceRef: ref,
+        evidence: [{
+          id: uid(),
+          type: "支付回执",
+          label: `支付宝入口带入 · ${f.bizLabel}`,
+          detail: `${f.merchant || "商家待确认"} · ${f.product || "商品待确认"} · ${f.amount ? money(f.amount) : "金额待确认"}${f.orderNo ? ` · 订单 ${f.orderNo}` : ""}`,
+          confidence: 92,
+          status: "active"
+        }],
+        notes: `从支付宝${entry.from === "alipay-bill" ? "账单" : "入口"}带入；商品、金额与日期请核对，不读卡号、余额或登录态。`
+      };
+      ticket.missing = ["商家", "金额", "购买日期"].filter((key) => !(key === "商家" ? ticket.merchant : key === "金额" ? ticket.amount : ticket.date));
+      ticket.windows = PG.buildWindows(ticket).map((w) => ({ ...w, id: w.id || uid() }));
+      state.tickets.unshift(ticket);
+      save();
+      state.current = ticket;
+      show("case");
+      toast(`已从支付宝带入：${f.bizLabel}，请核对`);
+      return true;
+    }
+
     if (params.get("from") === "afterpay") {
       const merchant = entryParam(params, "merchant", 40);
       const product = entryParam(params, "product", 60);

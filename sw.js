@@ -1,4 +1,4 @@
-const CACHE = "piaogen-v16-18";
+const CACHE = "piaogen-v16-19";
 const CORE = [
   "./",
   "./index.html",
@@ -28,6 +28,7 @@ const CORE = [
   "./toolbox-data.js",
   "./toolbox.js",
   "./testkit.js",
+  "./alipay-bridge.js",
   "./library.js",
   "./health.js",
   "./datepicker.js",

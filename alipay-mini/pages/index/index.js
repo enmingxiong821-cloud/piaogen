@@ -55,6 +55,7 @@ Page({
     // 只取与界面有关的系统信息；不读账号、手机号、位置、通讯录。
     const sys = safeSystemInfo();
     const dark = /dark/i.test(String(sys.theme || ""));
+    url = this.withEntry(url, query);
     const finalUrl = this.withHints(url, { dark, platform: sys.platform || "" });
     this.setData({ url: finalUrl });
     try {
@@ -66,6 +67,20 @@ Page({
         my.alert({ title: "需要新版支付宝", content: "当前支付宝版本较旧，无法打开内嵌网页。请升级支付宝后重试。" });
       }
     } catch (e) {}
+  },
+
+  // 支付宝侧（卡包/账单/消息）跳到本页时带 biz/order/amount 等，原样透传给 H5 建案。
+  // 只放行白名单字段，长度与 H5 端一致，不做任何签名或登录态透传。
+  withEntry(url, query) {
+    const ALLOW = { biz: 20, order: 40, merchant: 40, product: 60, amount: 20, date: 10 };
+    const parts = [];
+    Object.keys(ALLOW).forEach((k) => {
+      const v = query && query[k] != null ? String(query[k]).trim().slice(0, ALLOW[k]) : "";
+      if (v) parts.push(`${k}=${encodeURIComponent(v)}`);
+    });
+    if (!parts.length) return url;
+    const join = url.includes("?") ? "&" : "?";
+    return `${url}${join}from=alipay-mini&${parts.join("&")}`;
   },
 
   withHints(url, hints) {
@@ -81,6 +96,9 @@ Page({
     const detail = (event && event.detail) || {};
     // 壳不处理业务数据，只响应网页里用户明确点下的动作。
     if (detail.type === "subscribe-reminder") this.requestReminder();
+    if (detail.type === "back-to-alipay") {
+      try { my.navigateBack({ delta: 1 }); } catch (e) { console.log("piaogen: 无法返回上一页"); }
+    }
   },
 
   requestReminder() {

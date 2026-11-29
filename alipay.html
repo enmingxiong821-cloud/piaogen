@@ -48,6 +48,12 @@
         <td><a href="afterpay.html">afterpay.html</a> 点“看权利回执”，会带参数建案。</td>
       </tr>
       <tr>
+        <td><strong>支付宝入口参数<br><small>V16.19 新增</small></strong></td>
+        <td>统一契约 <code>?from=alipay|alipay-mini|alipay-bill&amp;biz=refund|price|renew|prepaid|installment|insurance|payment&amp;order=&amp;merchant=&amp;product=&amp;amount=&amp;date=</code>：退款/价保落<strong>消费票案卷</strong>，续费/预付/分期/保险/支付争议落<strong>资金案卷并预填表单</strong>；同订单号去重；来源只认白名单，字段全部裁剪长度。案卷页出现「来自支付宝」条：回到支付宝 / 订阅到期提醒 / 复制回执。</td>
+        <td>真实支付结果页回调与账单跳转要在商家侧配置；深链需小程序 appId；订阅需模板 ID。</td>
+        <td><code>python alipay_loop_smoke.py</code> 15/15；手测：带上面参数打开即可看到案卷与入口条。</td>
+      </tr>
+      <tr>
         <td><strong>小程序 web-view</strong></td>
         <td>可编译源码 <code>alipay-mini/</code>：<code>web-view</code>、只接受 https 的 URL 校验、<code>?test=1</code> 直达测试台、壳层分享、老基础库升级提示；配套 <strong>30 分钟导入清单</strong>（0–5 导入 / 5–15 域名白名单 / 15–20 订阅模板 / 20–27 体验版二维码 / 27–30 真机自检）。</td>
         <td>AppID、审核、域名白名单；没有这三项不能发布。</td>
@@ -73,6 +79,20 @@
       </tr>
     </tbody>
   </table>
+
+  <h2>1.5 闭环：入口 → 案卷 → 回执 → 回支付宝</h2>
+  <table>
+    <thead><tr><th>环节</th><th>现在真实发生什么</th><th>谁提供</th></tr></thead>
+    <tbody>
+      <tr><td>① 入口</td><td>支付宝侧链接带 <code>from/biz/order/amount</code> 打开票根，自动建案并落到对应页</td><td>商家页 / 小程序 / 账单分享；参数契约已实现</td></tr>
+      <tr><td>② 查询（可选）</td><td>有商户凭据时，云函数 <code>alipay.trade.query</code> 回填金额、状态、时间；无凭据回 <code>not_configured</code></td><td>AppID + 应用私钥 + 支付宝公钥</td></tr>
+      <tr><td>③ 办理</td><td>权利窗口、证据门、诉求、材料包（本机生成）</td><td>票根本体，已实现</td></tr>
+      <tr><td>④ 回执</td><td>「复制回执」把案卷号、订单号、金额、状态整理成可粘贴文本，回填到支付宝客服对话或商家会话</td><td>已实现（本机，未上传）</td></tr>
+      <tr><td>⑤ 提醒回流</td><td>案卷页「订阅到期提醒」：小程序内唤起 <code>requestSubscribeMessage</code>；壳外复制模板载荷</td><td>需开放平台订阅模板 ID</td></tr>
+      <tr><td>⑥ 回到支付宝</td><td>小程序内 <code>my.postMessage</code> 让壳层 <code>navigateBack</code>；壳外走 <code>alipays://</code> 深链</td><td>需小程序 appId 与页面配置</td></tr>
+    </tbody>
+  </table>
+  <p class="hint">这一套在浏览器里已经跑通，但<strong>没有一条真正来自支付宝服务端的回调</strong>：入口是链接、查询是待部署的适配层、订阅是待申请的模板。写「已接入」不成立，写「接入面已完成并自测」成立。</p>
 
   <h2>2. 只读交易查询适配层</h2>
   <p>不是“已接入支付宝”，而是<strong>把接入要写的服务端代码先写完</strong>：有商户凭据就能部署，没有就明确返回未配置。</p>
@@ -122,6 +142,13 @@
     <li>没有 AppID、商户号、私钥与回调域名，任何“已接入支付宝”的写法都无法被评委复现。</li>
     <li>票根的做法是：<strong>把接入面做成可编译、可调用、可验证的代码与契约</strong>，并明确标注未发布、未审核、尚未上线、无真实回调。</li>
     <li>这样评审核验时，能看到“接进去要改哪四个地方”，而不是看到一张无法运行的截图。</li>
+  </ul>
+
+  <h2>5.5 本轮新增（V16.19，2026-11-29）</h2>
+  <ul>
+    <li><code>alipay-bridge.js</code>：入口解析、票/资金映射、深链、订阅载荷、回执文本，纯函数，可单测。</li>
+    <li>案卷页「来自支付宝」条与三个动作；小程序壳新增 <code>back-to-alipay</code> 消息与参数透传。</li>
+    <li><code>alipay_loop_smoke.py</code> 15/15：入口建案、字段带入、去重、资金表单预填、深链格式、订阅载荷、回执复制、非白名单不建案、390 无溢出。</li>
   </ul>
 
   <h2>6. 本轮新增（V16.1，2026-11-28）</h2>

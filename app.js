@@ -5629,13 +5629,13 @@ const POINT_KEY = "piaogen.v0.points";
   function scheduleNudge() {
     clearTimeout(buddyNudgeTimer);
     hideNudge();
-    if (currentScreen === "ai" || currentScreen === "settings") return;
+    if (currentScreen === "ai" || currentScreen === "settings" || currentScreen === "testkit") return;
     let seen = {};
     try { seen = JSON.parse(sessionStorage.getItem("piaogen.buddy.seen") || "{}"); } catch (e) { seen = {}; }
     const key = currentScreen + ":" + new Date().toISOString().slice(0, 10);
     if (seen[key]) return;
     buddyNudgeTimer = setTimeout(() => {
-      if (currentScreen === "ai" || document.hidden) return;
+      if (currentScreen === "ai" || currentScreen === "testkit" || document.hidden) return;
       const panel = $("#buddyPanel");
       if (panel && !panel.hidden) return;
       const msg = buddyNudgeMessage();

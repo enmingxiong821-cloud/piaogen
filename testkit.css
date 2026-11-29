@@ -60,3 +60,5 @@
 @media (prefers-reduced-motion:reduce){
   .tk-session,.tk-history,.tk-task{transition:none}
 }
+/* V16.18：进行中的会话不再给「重新开始」按钮，换状态行，避免一键开测后被误点清空 */
+.tk-running{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;background:rgba(62,155,99,.10);color:#276B46;font-size:12.5px;font-weight:600;white-space:nowrap}

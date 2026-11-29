@@ -242,6 +242,7 @@
     const host = $("#testkitBody");
     if (!host) return;
     const s = current();
+    if (s && !s.endedAt) startTick(); // 刷新或换页后恢复自动判定，不只在 newSession 时启动
     setTimeout(ensureFab, 0);
     const has = !!s;
     host.innerHTML = `
@@ -254,7 +255,9 @@
         </div>
         <div class="tk-row">
           <label class="tk-field"><span>测试者编号</span><input id="tkCode" value="${esc(has ? s.code : (CODE_PARAM || "T" + (db.sessions.length + 1)))}" maxlength="12" /></label>
-          <button class="btn ${has && !s.endedAt ? "ghost" : "primary"}" id="tkStart" type="button">${has && !s.endedAt ? "重新开始（清空本轮）" : "开始一轮"}</button>
+          ${has && !s.endedAt
+            ? `<span class="tk-running">本轮进行中 · 编号 ${esc(s.code)}</span>`
+            : `<button class="btn primary" id="tkStart" type="button">${db.sessions.length ? "开始下一轮" : "开始一轮"}</button>`}
         </div>
         <details class="tk-script">
           <summary>测试主持脚本（照着念）</summary>
@@ -420,7 +423,7 @@
         else if (act === "finish") finish();
         else if (act === "saveRate") finish();
         else if (act === "exportOne") exportOne();
-        else if (act === "new") { render(); }
+        else if (act === "new") { newSession(); render(); }
         else if (act === "exportAll") exportAll();
         else if (act === "copy") copySummary();
         else if (act === "purge") purgeAppData();
@@ -446,7 +449,7 @@
     if (QS.get("go") === "1") {
       setTimeout(() => {
         const s = current();
-        if (s && !s.endedAt) { consented = true; render(); return; } // 已有未结束的一轮，不重复创建
+        if (s && !s.endedAt) { consented = true; startTick(); render(); return; } // 已有未结束的一轮，恢复判定不重复创建
         consented = true;
         newSession(CODE_PARAM || undefined);
         render();

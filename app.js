@@ -1,7 +1,7 @@
 (function () {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const APP_VER = "V16.15";
+  const APP_VER = "V16.16";
   const STORE_KEY = "piaogen.v0.tickets";
 const COUPON_KEY = "piaogen.v0.coupons";
 const POINT_KEY = "piaogen.v0.points";
@@ -4834,6 +4834,16 @@ const POINT_KEY = "piaogen.v0.points";
         </div>`;
       })()}
 
+      ${(() => {
+        const w = worthVerdict(ticket, nearest, missing);
+        return `<div class="case-worth ${w.key}">
+          <div class="case-worth-main"><b>值不值得办</b><em>${escapeHtml(w.word)}</em></div>
+          <p>${escapeHtml(w.why)}</p>
+          ${w.note ? `<small class="case-worth-note">${escapeHtml(w.note)}</small>` : ""}
+          <small class="case-worth-bound">金额档是本机按金额与缺口数给的建议，不是法定门槛。</small>
+        </div>`;
+      })()}
+
       ${ticket.review ? `<div class="case-gate" role="note">
         <b>先核对，再往下</b>
         <p>这张票是识别出来的，整体把握不到 85%${(ticket.missing || []).length ? `，还缺 ${escapeHtml(ticket.missing.join("、"))}` : ""}。下面的天数、金额与结论都按现在的字段算；核对完再决定要不要办。</p>
@@ -4899,6 +4909,19 @@ const POINT_KEY = "piaogen.v0.points";
             <li><b>该找谁</b><p>${pathText ? escapeHtml(pathText) + "（从商家开始，谈不拢再升级）" : "先找商家客服；7 天无果再找平台；仍无果再找 12315。"}</p></li>
             <li><b>何时复查</b><p>${nearest ? `${escapeHtml(nearest.label)}剩 ${nearest.daysLeft} 天，到期前 1 天回来看一眼；对方答应后 3 天没动静就升级。` : "先把材料补齐，日期确定后再定复查日。"}</p></li>
           </ol>
+        </div>`;
+      })()}
+
+      ${(() => {
+        const rows = counterfactuals(ticket, nearest);
+        return `<div class="case-cf">
+          <div class="case-cf-head"><b>如果…会怎样</b><span>已经错过、或手上没料时</span></div>
+          <div class="case-cf-list">${rows.map((r) => `
+            <details class="case-cf-item">
+              <summary>${escapeHtml(r.q)}</summary>
+              <p>${escapeHtml(r.a)}</p>
+              <small>${escapeHtml(r.tag)}</small>
+            </details>`).join("")}</div>
         </div>`;
       })()}
 
@@ -7694,7 +7717,7 @@ const POINT_KEY = "piaogen.v0.points";
       try { await navigator.clipboard.writeText(text); toast("材料包全文已复制"); }
       catch (err) { toast("复制失败，改用「材料包」下载"); }
     });
-    if ($("#printPackBtn")) $("#printPackBtn").addEventListener("click", () => printDoc("票根 · 办理材料包", packLines(ticket, nearest)));
+    if ($("#printPackBtn")) $("#printPackBtn").addEventListener("click", () => printDoc("票根 · 办理材料包", packLines(ticket, nearest), packStamp(ticket)));
     if ($("#capturePrice")) $("#capturePrice").addEventListener("click", () => captureCurrentPrice(ticket));
     if ($("#addEvidence")) $("#addEvidence").addEventListener("click", () => openEvidenceSheet(ticket));
     const resEvBox = $("#resultEvidence");
@@ -8973,11 +8996,13 @@ const POINT_KEY = "piaogen.v0.points";
 
   /* 页脚 / 落款统一一份：日期到时分，版本，未上传。打印、导出、复制都从这里取，
      免得三处口径不一致，也免得导出文件看不出是哪天、哪个版本生成的。 */
-  function packStamp() {
+  function packStamp(ticket) {
     const d = new Date();
     const p = (n) => String(n).padStart(2, "0");
     const day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
-    return `生成于 ${day} · 票根 ${APP_VER} · 本机生成，未上传服务器`;
+    /* 带案卷号：同一份材料交出去、对方回过来时，能对上是哪一宗。没有票时留空，不硬编。 */
+    const tag = ticket ? (ticket.caseId || (ticket.id ? `PG-${String(ticket.id).slice(-6).toUpperCase()}` : "")) : "";
+    return `生成于 ${day} · 票根 ${APP_VER}${tag ? ` · 案卷 ${tag}` : ""} · 本机生成，未上传服务器`;
   }
 
   /* 案卷列表里的「下一步」：只按已有字段与缺口给一条动作，不猜。
@@ -9001,6 +9026,55 @@ const POINT_KEY = "piaogen.v0.points";
     btn.textContent = "已复制";
     btn.disabled = true;
     setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 1400);
+  }
+
+  /* 值不值得办：能不能拿回之外的第二条轴。
+     只用金额、缺口数、是否持续扣费三项，不引入用户没填的数据，不替用户定价。
+     金额档是建议档，不是法定门槛；持续扣费的小额单独判「值得」——一次投入换长期止损。 */
+  function worthVerdict(ticket, nearest, missing) {
+    const amount = Number(ticket.amount) || 0;
+    const gaps = (missing || []).length + (ticket.review ? 1 : 0);
+    const labelBlob = `${ticket.product || ""}${ticket.kind || ""}${(ticket.windows || []).map((w) => w.label || "").join("")}`;
+    const recurring = /续费|订阅|自动扣|会员|宽带|套餐/.test(labelBlob);
+    if (!amount) {
+      return { key: "unknown", word: "先补金额", why: "金额没填，这一轴算不出来。补金额或拍一张订单页再判断。", note: "" };
+    }
+    if (recurring && amount < 200) {
+      return { key: "worth", word: "值得", why: `这笔会按月一直扣，办一次是长期止损，金额小也值。`, note: gaps ? `还有 ${gaps} 项待补，先补再谈。` : "" };
+    }
+    if (amount < 50) {
+      return { key: "skip", word: "不必走流程", why: `争议 ${money(amount)}，走完整流程的时间成本高于金额。先找客服一句话解决，留下聊天记录。`, note: "对方不理仍可投诉，投诉不受金额限制。" };
+    }
+    if (amount < 200) {
+      return { key: "marginal", word: "边际", why: `争议 ${money(amount)}，材料齐了再办，缺项多就先补，别来回跑。`, note: gaps ? `当前还缺 ${gaps} 项。` : "材料已齐，可以直接办。" };
+    }
+    if (amount >= 2000) {
+      return { key: "worth", word: "值得，可升级", why: `争议 ${money(amount)}，额度撑得起走到 12315 或诉讼。先按链路找商家，谈不拢逐级升级。`, note: gaps ? `先补 ${gaps} 项。` : "" };
+    }
+    return { key: "worth", word: "值得", why: `争议 ${money(amount)}，走一遍链路的成本撑得起。`, note: gaps ? `还缺 ${gaps} 项，先补。` : "" };
+  }
+
+  /* 如果…会怎样：三条最常见的「已经错过」与「手上没料」。
+     只写已有规则里的路径，不新增天数、不承诺结果；金额档与升级顺序是建议，不是法定期限。 */
+  function counterfactuals(ticket, nearest) {
+    const expired = nearest && nearest.daysLeft != null && nearest.daysLeft < 0;
+    return [
+      {
+        q: expired ? "已经过了截止日" : "如果过了截止日才想起来",
+        a: "7 天无理由过期后，质量问题仍可按《消保法》第二十四条主张；三包期和 7 天无理由不是一回事。商家自愿退仍然有效，12315 投诉不受 7 天限制。",
+        tag: "以合同和商家告知为准"
+      },
+      {
+        q: "如果没有小票",
+        a: "支付记录、订单号、物流签收信息、聊天记录都能当购买凭证。能证明「在这买过、花了多少」就够起步，发票不是唯一凭证。",
+        tag: "按可核对性算证据"
+      },
+      {
+        q: "如果对方不认、一直拖",
+        a: "先书面找商家并留聊天记录；几天没回应找平台；平台不处理再走 12315。金额大、事实清楚可走小额诉讼。每一步都记下时间和对方回复。",
+        tag: "升级路径，不代提交"
+      }
+    ];
   }
 
   function packLines(ticket, win) {
@@ -9069,7 +9143,7 @@ const POINT_KEY = "piaogen.v0.points";
   }
 
   function exportMaterialPack(ticket, win) {
-    const lines = packLines(ticket, win).concat(["", packStamp()]);
+    const lines = packLines(ticket, win).concat(["", packStamp(ticket)]);
     const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

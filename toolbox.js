@@ -375,6 +375,19 @@
     return 0;
   }
 
+  /* 「还用吗」三档：由用户自己点，不猜使用频率。
+     never + 有年费 = 用户自己认下的「这钱白花」，据此给优先关闭的建议。 */
+  const USE_LABEL = { often: "常用", sometimes: "偶尔用", never: "早就不用了" };
+  function useOf(key) {
+    const d = decisionOf(key);
+    return d && d.use ? d.use : "";
+  }
+  function setUse(key, use) {
+    const cur = decisionOf(key) || {};
+    db.decisions[key] = Object.assign({}, cur, { use, at: new Date().toISOString() });
+    saveDb();
+  }
+
   /* ---------- 渲染骨架 ---------- */
   function daysInMonth(ym) {
     const [y, m] = String(ym || "").split("-").map(Number);
@@ -1805,11 +1818,14 @@
     const annual = subs.reduce((s, x) => s + nowOf(x), 0);
     const saved = subs.reduce((s, x) => s + savingsOf(x.key, x.monthly), 0);
     const pending = subs.filter((s) => !s.decision).length;
+    const unused = subs.filter((s) => useOf(s.key) === "never");
+    const unusedYearly = unused.reduce((a, s) => a + nowOf(s), 0);
     return `${head("续费决策", "关、降、留，一项一项定。", "不是把所有续费都关掉，而是把每一项都变成你主动做的决定。", "back")}
-      <div class="tb-stats">
+      <div class="tb-stats tb-stats-4">
         <div><b>${money(annual)}</b><span>一年续费 · 按现价</span></div>
         <div><b>${money(saved)}</b><span>已决定可省</span></div>
         <div><b>${pending}</b><span>待决定</span></div>
+        <div><b>${unused.length}</b><span>早就不用了${unusedYearly ? ` · 年 ${money(unusedYearly)}` : ""}</span></div>
       </div>
       ${(() => {
         if (!subs.length) return "";
@@ -1828,6 +1844,7 @@
       })()}
       ${subs.length ? subs.map((s) => {
         const d = s.decision;
+        const use = useOf(s.key);
         const guide = closeGuideFor(s.merchant, s.channel);
         return `<div class="tb-sub ${d ? "decided" : ""}">
           <div class="tb-sub-row">
@@ -1845,6 +1862,11 @@
               <button class="tb-mini ${d && d.decision === "down" ? "on" : ""}" type="button" data-tb="sub-decide" data-key="${esc(s.key)}" data-decide="down" data-monthly="${s.monthly}">降</button>
               <button class="tb-mini ${d && d.decision === "cancel" ? "on" : ""}" type="button" data-tb="sub-decide" data-key="${esc(s.key)}" data-decide="cancel">关</button>
             </div>
+          </div>
+          <div class="tb-sub-use">
+            <span>还用吗</span>
+            ${["often", "sometimes", "never"].map((u) => `<button class="tb-mini ${use === u ? "on" : ""}" type="button" data-tb="sub-use" data-key="${esc(s.key)}" data-use="${u}">${USE_LABEL[u]}</button>`).join("")}
+            ${use === "never" ? `<em class="tb-unused">优先关掉${nowOf(s) ? ` · 年 ${money(nowOf(s))}` : ""}</em>` : ""}
           </div>
           <details class="tb-sub-more">
             <summary>${guide ? `怎么关：${esc(guide.name)}` : "关闭路径"}${s.next ? ` · 下次约 ${esc(s.next)}` : ""}</summary>
@@ -2781,6 +2803,20 @@ ${mats}
       });
       return;
     }
+    if (action === "sub-use") {
+      const key = button.dataset.key;
+      const use = button.dataset.use;
+      if (!key || !USE_LABEL[use]) return;
+      setUse(key, use);
+      render();
+      const sub = allSubs().find((x) => x.key === key);
+      if (use === "never") {
+        A.toast(sub && sub.yearly ? `已记下：早就不用了，一年 ${money(sub.yearly)}；建议优先关掉` : "已记下：早就不用了，建议优先关掉");
+      } else {
+        A.toast(`已记为${USE_LABEL[use]}`);
+      }
+      return;
+    }
     if (action === "sub-decide") {
       const key = button.dataset.key;
       const decision = button.dataset.decide;
@@ -2792,13 +2828,13 @@ ${mats}
           $("#tbDownSave").onclick = () => {
             const value = Number($("#tbDownAmount").value);
             if (!Number.isFinite(value) || value < 0) { A.toast("填一个有效金额"); return; }
-            db.decisions[key] = { decision: "down", newAmount: value, at: new Date().toISOString() };
+            db.decisions[key] = Object.assign({}, db.decisions[key] || {}, { decision: "down", newAmount: value, at: new Date().toISOString() });
             saveDb(); A.closeSheet(); render(); A.toast("已记为降档");
           };
         });
         return;
       }
-      db.decisions[key] = { decision, at: new Date().toISOString() };
+      db.decisions[key] = Object.assign({}, db.decisions[key] || {}, { decision, at: new Date().toISOString() });
       const sub = allSubs().find((x) => x.key === key);
       const follow = sub ? addSubFollowUp(sub, decision) : null;
       saveDb(); render();

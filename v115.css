@@ -615,3 +615,44 @@ body.zoomed{overflow:hidden}
 
 /* 首屏副标题：长句在 390 下会甩出一个孤字（「执」），balanced 换行把它压回两行 */
 #todaySub{text-wrap:balance}
+
+/* ---------- 14.16 值不值得办 / 如果…会怎样（V16.16） ---------- */
+.case-worth{background:var(--panel);border-radius:16px;padding:14px 16px;margin:0 0 12px;
+  box-shadow:0 1px 2px rgba(22,33,27,.05),0 8px 22px rgba(22,33,27,.05)}
+.case-worth-main{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 6px}
+.case-worth-main b{font-size:12.5px;font-weight:600;color:var(--text-2);letter-spacing:.02em}
+.case-worth-main em{font-style:normal;font-family:var(--num);font-size:19px;font-weight:700;letter-spacing:.01em;line-height:1.2}
+.case-worth p{margin:0 0 6px;font-size:13.5px;line-height:1.62;color:var(--text-1)}
+.case-worth-note{display:block;font-size:12px;line-height:1.55;color:var(--text-2);margin:0 0 3px}
+.case-worth-bound{display:block;font-size:11.5px;line-height:1.5;color:var(--text-3);opacity:.85}
+.case-worth.worth em{color:var(--accent-deep)}
+.case-worth.marginal em{color:#A8792F}
+.case-worth.skip em,.case-worth.unknown em{color:var(--text-3)}
+
+.case-cf{background:var(--panel);border-radius:16px;padding:14px 16px;margin:0 0 12px;
+  box-shadow:0 1px 2px rgba(22,33,27,.05),0 8px 22px rgba(22,33,27,.05)}
+.case-cf-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px}
+.case-cf-head b{font-size:14px;font-weight:700;color:var(--text-1)}
+.case-cf-head span{font-size:11.5px;color:var(--text-3)}
+.case-cf-item{border-top:1px solid var(--line-2);padding:9px 0}
+.case-cf-item:first-child{border-top:0;padding-top:0}
+.case-cf-item:last-child{padding-bottom:0}
+.case-cf-item summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--text-1);list-style:none}
+.case-cf-item summary::-webkit-details-marker{display:none}
+.case-cf-item summary::before{content:"›";display:inline-block;width:14px;color:var(--accent-deep);
+  transition:transform .18s ease;font-weight:700}
+.case-cf-item[open] summary::before{transform:rotate(90deg)}
+.case-cf-item summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.case-cf-item p{margin:7px 0 4px 14px;font-size:12.8px;line-height:1.68;color:var(--text-2)}
+.case-cf-item small{margin-left:14px;font-size:11.5px;color:var(--text-3)}
+@media (prefers-reduced-motion:reduce){.case-cf-item summary::before{transition:none}}
+@media print{.case-worth,.case-cf{display:none!important}}
+
+/* 四格统计：续费页多了「早就不用了」，三列会甩出一格空位，窄屏压成两行两列 */
+.tb-stats.tb-stats-4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:560px){.tb-stats.tb-stats-4{grid-template-columns:repeat(2,1fr)}}
+
+/* 续费「还用吗」三档：由用户自己点，标出早就不用了的那几项 */
+.tb-sub-use{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px;padding-top:8px;border-top:1px solid var(--line-2)}
+.tb-sub-use>span{font-size:11.5px;color:var(--text-3);margin-right:2px}
+.tb-unused{font-style:normal;font-size:11.5px;font-weight:600;color:#B4552F}

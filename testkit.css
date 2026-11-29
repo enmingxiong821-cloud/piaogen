@@ -62,3 +62,18 @@
 }
 /* V16.18：进行中的会话不再给「重新开始」按钮，换状态行，避免一键开测后被误点清空 */
 .tk-running{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;background:rgba(62,155,99,.10);color:#276B46;font-size:12.5px;font-weight:600;white-space:nowrap}
+
+/* 一键开测后：介绍区收成两行，任务列表直接进首屏 */
+.tk-intro.is-live{padding-bottom:8px}
+.tk-intro.is-live .tk-live-hint{margin:2px 0 10px;font-size:13px;line-height:1.5;color:var(--ink-2,#5B665E)}
+.tk-intro.is-live .tk-row{margin-top:2px;max-width:none}
+/* 测试台页隐藏悬浮小票灵，避免盖住任务按钮 */
+body:has([data-screen="testkit"].on) .buddy-fab{display:none!important}
+
+/* 开测后压缩页面标题：只留返回键，编号由介绍区承担 */
+body.tk-live [data-screen="testkit"] .page-head{min-height:0;padding-bottom:2px}
+body.tk-live [data-screen="testkit"] .page-head h1,
+body.tk-live [data-screen="testkit"] .page-head .eyebrow{display:none!important}
+body.tk-live .tk-intro.is-live .tk-live-hint{margin:0 0 8px}
+body.tk-live [data-screen="testkit"] .page-head .icon-btn{width:34px;height:34px;border-radius:12px}
+body.tk-live [data-screen="testkit"] .page-head{display:none} /* 开测后不留孤立返回键，用底部 tabbar 即可 */

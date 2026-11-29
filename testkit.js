@@ -113,6 +113,8 @@
   }
 
   function newSession(code) {
+    const prev = current();
+    if (prev && !prev.endedAt) { prev.endedAt = now(); prev.abandoned = true; } // 上一轮没收尾就换人：标放弃，不计入汇总
     const s = {
       id: "S" + now().toString(36),
       code: code || "T" + (db.sessions.length + 1),
@@ -245,19 +247,23 @@
     if (s && !s.endedAt) startTick(); // 刷新或换页后恢复自动判定，不只在 newSession 时启动
     setTimeout(ensureFab, 0);
     const has = !!s;
+    const live = has && !s.endedAt; // 一键开测后收起介绍，把 5 个任务顶上来
+    document.body.classList.toggle("tk-live", live);
     host.innerHTML = `
-      <div class="tk-intro">
-        <p class="tk-kicker">真实用户测试 · 只记编号</p>
-        <h2>5 个任务，看看别人能不能自己走完。</h2>
-        <p>这不是产品功能，是给你找来的 3–5 位真实用户用的。测试者只填一个编号，不填姓名、手机号、地址；数据只存这台设备，导出后由你自己保管。</p>
-        <div class="tk-consent">
-          <label><input type="checkbox" id="tkConsent" ${consented ? "checked disabled" : ""} /> ${consented ? "已同意（本次测试）· 数据只存本机，可随时导出或删除。" : "我知道这是测试；数据只存本机，可随时导出或删除。"}</label>
-        </div>
+      <div class="tk-intro${live ? " is-live" : ""}">
+        ${live
+          ? `<p class="tk-live-hint">按顺序点「开始」做 5 个任务；卡住就说「卡住了」，不用问我。</p>`
+          : `<p class="tk-kicker">真实用户测试 · 只记编号</p>
+             <h2>5 个任务，看看别人能不能自己走完。</h2>
+             <p>这不是产品功能，是给你找来的 3–5 位真实用户用的。测试者只填一个编号，不填姓名、手机号、地址；数据只存这台设备，导出后由你自己保管。</p>
+             <div class="tk-consent">
+               <label><input type="checkbox" id="tkConsent" ${consented ? "checked disabled" : ""} /> ${consented ? "已同意（本次测试）· 数据只存本机，可随时导出或删除。" : "我知道这是测试；数据只存本机，可随时导出或删除。"}</label>
+             </div>`}
         <div class="tk-row">
-          <label class="tk-field"><span>测试者编号</span><input id="tkCode" value="${esc(has ? s.code : (CODE_PARAM || "T" + (db.sessions.length + 1)))}" maxlength="12" /></label>
-          ${has && !s.endedAt
+          ${live
             ? `<span class="tk-running">本轮进行中 · 编号 ${esc(s.code)}</span>`
-            : `<button class="btn primary" id="tkStart" type="button">${db.sessions.length ? "开始下一轮" : "开始一轮"}</button>`}
+            : `<label class="tk-field"><span>测试者编号</span><input id="tkCode" value="${esc(CODE_PARAM || "T" + (db.sessions.length + 1))}" maxlength="12" /></label>
+               <button class="btn primary" id="tkStart" type="button">${db.sessions.length ? "开始下一轮" : "开始一轮"}</button>`}
         </div>
         <details class="tk-script">
           <summary>测试主持脚本（照着念）</summary>
@@ -449,7 +455,17 @@
     if (QS.get("go") === "1") {
       setTimeout(() => {
         const s = current();
-        if (s && !s.endedAt) { consented = true; startTick(); render(); return; } // 已有未结束的一轮，恢复判定不重复创建
+        if (s && !s.endedAt) {
+          // 已有未结束的一轮：同编号就恢复判定；换人（编号不同）则另起一轮，不把两人数据并在一起
+          if (CODE_PARAM && s.code !== CODE_PARAM) {
+            consented = true;
+            newSession(CODE_PARAM);
+            render();
+            if (window.PGApp) window.PGApp.toast(`已切换到 ${CODE_PARAM} 新一轮`);
+            return;
+          }
+          consented = true; startTick(); render(); return;
+        }
         consented = true;
         newSession(CODE_PARAM || undefined);
         render();

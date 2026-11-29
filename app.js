@@ -1013,6 +1013,7 @@ const POINT_KEY = "piaogen.v0.points";
       renderAiMeta();
     }
     currentScreen = name;
+    if (name !== "testkit") document.body.classList.remove("tk-live");
     updateBuddy();
     if (typeof scheduleNudge === "function") scheduleNudge();
   }
@@ -5446,7 +5447,7 @@ const POINT_KEY = "piaogen.v0.points";
     if (!btn) return;
     /* 助手页与「这张票」结果页都不显示悬浮球：这两页头部已有 AI 入口，
        窄屏下悬浮球会固定盖住最后一两项内容，挡住的正是要读的结论。 */
-    const hide = currentScreen === "ai" || currentScreen === "result";
+    const hide = currentScreen === "ai" || currentScreen === "result" || currentScreen === "testkit";
     btn.hidden = hide;
     if (hide) closeBuddy();
     const where = $("#buddyWhere");

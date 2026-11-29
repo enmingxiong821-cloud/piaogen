@@ -1,7 +1,7 @@
 (function () {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const APP_VER = "V16.17";
+  const APP_VER = "V16.18";
   const STORE_KEY = "piaogen.v0.tickets";
 const COUPON_KEY = "piaogen.v0.coupons";
 const POINT_KEY = "piaogen.v0.points";
@@ -3887,7 +3887,7 @@ const POINT_KEY = "piaogen.v0.points";
     saveFinance();
     state.demo = true;
     save();
-    toast("已加入 3 宗案卷 + 5 条记录 + 3 宗资金售后示例");
+    toast("已载入示例：3 宗案卷 · 5 条记录");
     show("today");
   }
 
@@ -4463,7 +4463,7 @@ const POINT_KEY = "piaogen.v0.points";
                 ${clocks.map((c) => `
                   <div class="clock-row ${c.cls}">
                     <span class="clock-label">${c.label}</span>
-                    <div class="clock-track"><i style="--p:${c.pct}%"></i><b class="clock-pin" style="--p:${c.pct}%"></b></div>
+                    <div class="clock-track"><i style="--p:${c.pct}%"></i>${c.cls === "na" || c.cls === "unknown" ? "" : `<b class="clock-pin" style="--p:${c.pct}%"></b>`}</div>
                     <span class="clock-value">${escapeHtml(c.value)}</span>
                     <span class="clock-note">${escapeHtml(c.note)}</span>
                   </div>`).join("")}

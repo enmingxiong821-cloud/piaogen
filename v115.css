@@ -685,3 +685,47 @@ body.zoomed{overflow:hidden}
 .tb-sub-use{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px;padding-top:8px;border-top:1px solid var(--line-2)}
 .tb-sub-use>span{font-size:11.5px;color:var(--text-3);margin-right:2px}
 .tb-unused{font-style:normal;font-size:11.5px;font-weight:600;color:#B4552F}
+
+/* ---------- 14.18 去卡片描边（V16.18） ----------
+   V16 规范：卡片靠阴影分层，不画外框。以下元素仍是 V14 的 1px 实线边，
+   在暖象牙底上显脏；border-color 置透明保留 1px 占位，避免布局位移。 */
+.case-list-item{
+  border-color:transparent!important;
+  box-shadow:0 1px 2px rgba(22,33,27,.05),0 12px 28px -22px rgba(22,33,27,.22);
+}
+.case-list-item:hover{background:var(--panel-2);box-shadow:0 1px 2px rgba(22,33,27,.06),0 16px 32px -22px rgba(22,33,27,.26)}
+.today-tools-grid button{
+  border-color:transparent!important;
+  box-shadow:0 1px 2px rgba(22,33,27,.05);
+}
+.sub-cal button{border-color:transparent!important;background:var(--panel);box-shadow:0 1px 2px rgba(22,33,27,.05)}
+.agent-bubble{border-color:transparent!important;box-shadow:0 1px 2px rgba(22,33,27,.05)}
+.agent-mic{border-color:transparent!important;background:var(--panel)}
+.tb-entry{border-color:transparent!important;box-shadow:0 1px 2px rgba(22,33,27,.05)}
+.week-brief{border-color:transparent!important;box-shadow:0 1px 2px rgba(22,33,27,.05)}
+.family-strip{border-color:transparent!important;box-shadow:0 1px 2px rgba(22,33,27,.05)}
+/* 状态胶囊保留语义色边（案卷列表的进行中/待补证据是状态标识，不是卡片） */
+
+/* ---------- 14.19 权利行呼吸 + 提示条定位（V16.18） ---------- */
+/* 「不适用」不是 0% —— 轨道改虚线，去掉进度点（不加高，u01 CTA 余量 <10px） */
+.clock-row.na .clock-track{background:none;border-top:1px dashed var(--line)}
+.clock-row.na .clock-pin{display:none}
+/* toast：移动端放在顶栏下方，绝不压首屏主 CTA。
+   底部带只有 14–41px（375 实测 CTA 733 / dock 747），33px 的提示条放不下；
+   104px 时更是直接压住「看它还能做什么」（390 实测 CTA 694–738 / toast 707–740）。 */
+#toast{top:calc(64px + env(safe-area-inset-top,0px));bottom:auto;max-width:min(300px,calc(100vw - 56px));font-size:11.5px;line-height:1.45;padding:8px 12px;border-radius:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:900px){
+  /* 桌面端放到右上空白区，不压金额与权利区 */
+  #toast{top:72px;bottom:auto;left:auto;right:28px;transform:none;opacity:0}
+  #toast.show{transform:none;opacity:1}
+}
+
+/* ---------- 14.20 订阅行按钮横排 + 去描边（V16.18） ----------
+   1440 上「留/降/关」竖排会把左侧内容与按钮之间拉开 600px 空白。 */
+@media (min-width:760px){
+  .tb-sub-actions{flex-direction:row!important;align-items:center!important;gap:6px!important;flex:none}
+}
+.tb-mini{border-color:transparent!important;background:var(--panel-2);color:var(--text-2)}
+.tb-mini:hover{background:var(--panel);color:var(--text-1)}
+.tb-mini.on{border-color:var(--accent)!important;background:rgba(62,155,99,.12);color:var(--accent-deep)!important}
+.tb-mini.on.yes{border-color:#B4552F!important;background:rgba(180,85,47,.12);color:#B4552F!important}

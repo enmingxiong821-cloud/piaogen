@@ -646,11 +646,40 @@ body.zoomed{overflow:hidden}
 .case-cf-item p{margin:7px 0 4px 14px;font-size:12.8px;line-height:1.68;color:var(--text-2)}
 .case-cf-item small{margin-left:14px;font-size:11.5px;color:var(--text-3)}
 @media (prefers-reduced-motion:reduce){.case-cf-item summary::before{transition:none}}
-@media print{.case-worth,.case-cf{display:none!important}}
+/* 这次判断依赖什么：字段级自检，写清哪个错了会怎样 */
+.case-assume{background:var(--panel);border-radius:16px;padding:14px 16px;margin:0 0 12px;
+  box-shadow:0 1px 2px rgba(22,33,27,.05),0 8px 22px rgba(22,33,27,.05)}
+.case-assume-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px}
+.case-assume-head b{font-size:14px;font-weight:700;color:var(--text-1)}
+.case-assume-head span{font-size:11.5px;color:var(--text-3)}
+.case-assume-list{list-style:none;margin:0;padding:0}
+.case-assume-list li{display:grid;grid-template-columns:auto auto;justify-content:start;gap:2px 8px;
+  padding:8px 0;border-top:1px solid var(--line-2)}
+.case-assume-list li:first-child{border-top:0;padding-top:0}
+.case-assume-list li b{font-size:12px;font-weight:600;color:var(--text-2)}
+.case-assume-list li em{font-style:normal;font-family:var(--num);font-size:12.5px;color:var(--text-1);font-variant-numeric:tabular-nums}
+.case-assume-list li span{grid-column:1/-1;font-size:12px;line-height:1.6;color:var(--text-3)}
+@media print{.case-worth,.case-cf,.case-assume{display:none!important}}
 
 /* 四格统计：续费页多了「早就不用了」，三列会甩出一格空位，窄屏压成两行两列 */
 .tb-stats.tb-stats-4{grid-template-columns:repeat(4,1fr)}
 @media (max-width:560px){.tb-stats.tb-stats-4{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- 14.17 未来 90 天扣费（V16.17） ---------- */
+.tb-timeline{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}
+.tb-tl-month{flex:1 1 140px;background:var(--panel);border-radius:14px;padding:10px 12px;min-width:0;min-height:0;box-shadow:0 1px 2px rgba(22,33,27,.05)}
+.tb-tl-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:6px}
+.tb-tl-head b{font-size:13px;font-weight:700;color:var(--text-1)}
+.tb-tl-head span{font-family:var(--num);font-size:12px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.tb-tl-item{display:flex;align-items:baseline;gap:7px;padding:4px 0;border-top:1px solid var(--line-2);font-size:12px;min-width:0}
+.tb-tl-item:first-of-type{border-top:0}
+.tb-tl-item em{font-style:normal;font-family:var(--num);font-size:11.5px;color:var(--text-3);min-width:20px;text-align:right;font-variant-numeric:tabular-nums}
+.tb-tl-item.soon em{color:#B4552F;font-weight:700}
+.tb-tl-item.soon em::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#B4552F;margin-right:3px;vertical-align:middle}
+.tb-tl-item span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-2)}
+.tb-tl-item b{flex:0 0 auto;font-family:var(--num);font-size:12px;font-weight:600;color:var(--text-1);font-variant-numeric:tabular-nums}
+.tb-tl-empty{margin:0;font-size:11.5px;line-height:1.5;color:var(--text-3)}
+@media (max-width:560px){.tb-tl-month{flex:1 1 calc(50% - 4px)}}
 
 /* 续费「还用吗」三档：由用户自己点，标出早就不用了的那几项 */
 .tb-sub-use{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px;padding-top:8px;border-top:1px solid var(--line-2)}

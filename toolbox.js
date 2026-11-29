@@ -1811,6 +1811,33 @@
     return { groups };
   }
 
+  /* 未来 90 天扣费：按下次扣款日分月摆开。
+     只算已有的 next 字段，不推演 90 天外的、不猜没记日期的项。 */
+  function renewTimeline(subs, horizon) {
+    const days = horizon || 90;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const end = new Date(today.getTime() + days * 86400000);
+    const buckets = [];
+    for (let d = new Date(today.getFullYear(), today.getMonth(), 1); d <= end; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
+      buckets.push({ y: d.getFullYear(), m: d.getMonth(), label: `${d.getMonth() + 1} 月`, items: [], total: 0 });
+    }
+    (subs || []).forEach((s) => {
+      if (!s.next) return;
+      const d = parseDate(String(s.next).slice(0, 10));
+      if (!d) return;
+      const diff = Math.round((d - today) / 86400000);
+      if (diff < 0 || diff > days) return;
+      const b = buckets.find((x) => x.y === d.getFullYear() && x.m === d.getMonth());
+      if (!b) return;
+      const amt = Number(s.amount) || 0;
+      b.items.push({ day: d.getDate(), name: s.merchant, amt, diff });
+      b.total += amt;
+    });
+    buckets.forEach((b) => b.items.sort((a, c) => a.day - c.day));
+    return buckets;
+  }
+
   function renderSubs() {
     const subs = allSubs();
     /* 合计按现价算：首月优惠转正价后，均价会低估接下来一年要花的钱 */
@@ -1840,6 +1867,19 @@
         return `<section class="tb-section"><div class="tb-section-head"><h2>订阅体检</h2><span>${subs.length} 项 · 日均 ${money(daily)}</span></div>
           <p class="tb-hint">日均 = 每月合计 ÷ 30 天，按你记的金额算，不猜你用了几次。</p>
           ${parts.join("") || `<p class="tb-none">没有发现同类重叠。${subs.length >= 2 ? "各项分属不同用途，先按需保留。" : ""}</p>`}
+        </section>`;
+      })()}
+      ${(() => {
+        if (!subs.length) return "";
+        const tl = renewTimeline(subs);
+        const total = tl.reduce((a, b) => a + b.total, 0);
+        const count = tl.reduce((a, b) => a + b.items.length, 0);
+        return `<section class="tb-section"><div class="tb-section-head"><h2>未来 90 天扣费</h2><span>${count} 笔 · ${money(total)}</span></div>
+          <div class="tb-timeline">${tl.map((b) => `<div class="tb-tl-month${b.items.length ? "" : " is-empty"}">
+            <div class="tb-tl-head"><b>${b.label}</b><span>${b.items.length ? money(b.total) : "—"}</span></div>
+            ${b.items.length ? b.items.map((i) => `<div class="tb-tl-item${i.diff <= 7 ? " soon" : ""}"><em>${i.day}</em><span>${esc(i.name)}</span><b>${money(i.amt)}</b></div>`).join("") : `<p class="tb-tl-empty">这月没有要扣的</p>`}
+          </div>`).join("")}</div>
+          <p class="tb-hint">日期按你记的下次扣款日推算，实际以平台账单为准；90 天外的扣款不在此列，左侧红点表示 7 天内。</p>
         </section>`;
       })()}
       ${subs.length ? subs.map((s) => {

@@ -1,7 +1,7 @@
 (function () {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const APP_VER = "V16.16";
+  const APP_VER = "V16.17";
   const STORE_KEY = "piaogen.v0.tickets";
 const COUPON_KEY = "piaogen.v0.coupons";
 const POINT_KEY = "piaogen.v0.points";
@@ -4925,6 +4925,15 @@ const POINT_KEY = "piaogen.v0.points";
         </div>`;
       })()}
 
+      ${(() => {
+        const rows = assumptions(ticket, nearest, missing);
+        return `<div class="case-assume">
+          <div class="case-assume-head"><b>这次判断依赖什么</b><span>哪个错了会怎样</span></div>
+          <ul class="case-assume-list">${rows.map((r) => `
+            <li><b>${escapeHtml(r.k)}</b><em>${escapeHtml(r.v)}</em><span>${escapeHtml(r.risk)}</span></li>`).join("")}</ul>
+        </div>`;
+      })()}
+
       <div class="case-primary">
         <p class="eyebrow">今天先办</p>
         <h2>${escapeHtml(result.primary.label)}</h2>
@@ -9075,6 +9084,38 @@ const POINT_KEY = "piaogen.v0.points";
         tag: "升级路径，不代提交"
       }
     ];
+  }
+
+  /* 这次判断依赖什么：把结论背后的字段摆出来，并写清哪个错了会怎样。
+     只列真实影响结论的字段，不把「商家」「商品」这类只影响措辞的项塞进来。 */
+  function assumptions(ticket, nearest, missing) {
+    const rows = [];
+    const amount = Number(ticket.amount) || 0;
+    rows.push({
+      k: "争议金额",
+      v: amount ? money(amount) : "未填",
+      risk: amount ? "金额被改，值不值得办与材料包里的诉求金额一起跟着错。" : "没填金额，「值不值得办」与诉求金额都算不出来。"
+    });
+    rows.push({
+      k: "购买日期",
+      v: ticket.date || "未填",
+      risk: "日期差一天，7 天无理由与三包有效期就从另一个起点算。"
+    });
+    if (nearest) {
+      rows.push({
+        k: "权利窗口",
+        v: `${nearest.label} · ${nearest.daysLeft == null ? "截止日待确认" : nearest.daysLeft <= 0 ? "今天截止" : `剩 ${nearest.daysLeft} 天`}`,
+        risk: "窗口按本机规则库现算；平台规则或合同另有约定的，以合同和机构告知为准。"
+      });
+    }
+    if (missing && missing.length) {
+      rows.push({
+        k: "证据缺口",
+        v: `${missing.length} 项`,
+        risk: "补齐前，结论只按已有字段推，可能比实际情况乐观。"
+      });
+    }
+    return rows;
   }
 
   function packLines(ticket, win) {

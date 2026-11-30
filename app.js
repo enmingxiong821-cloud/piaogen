@@ -1,7 +1,7 @@
 (function () {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const APP_VER = "V16.22";
+  const APP_VER = "V16.23";
   const STORE_KEY = "piaogen.v0.tickets";
 const COUPON_KEY = "piaogen.v0.coupons";
 const POINT_KEY = "piaogen.v0.points";
@@ -387,10 +387,12 @@ const POINT_KEY = "piaogen.v0.points";
       rules: [
         { title: "先找谁", body: "先找收款方或平台订单，再找支付渠道；只有涉及银行卡时才进入发卡行争议。" },
         { title: "什么叫退款", body: "提交、受理、退款中都不等于到账；必须以银行或平台流水确认。" },
+        { title: "投诉时效是压商家的", body: "支付宝对商家的交易投诉时效：首次投诉 72 小时、升级投诉 24 小时（开放平台商家投诉指南）。这是平台给商家的处理期限，不是退款到账期限；超时可升级投诉或转 12315。" },
         { title: "边界", body: "票根整理事实与路径，不判断谁一定赢，也不代提交或代收款。" }
       ],
       routes: [
         { label: "支付宝", path: ["首页 → 账单", "找到这笔交易", "对此订单有疑问 / 投诉", "上传订单与沟通记录"], url: "https://www.alipay.com/", source: "支付宝 App" },
+        { label: "交易流水证明", path: ["支付宝 → 我的 → 账单", "右上角「⋯」→ 开具交易流水证明", "选「用于材料证明」→ 加盖业务凭证专用章", "在服务消息里取解压密码"], url: "https://cschannel.alipay.com/mobile/helpDetail.htm?help_id=201602688026", source: "支付宝官方帮助 · 如何开具交易流水证明" },
         { label: "花呗客服", path: ["支付宝 → 我的 → 花呗", "右上角客服图标 → 我的客服", "在线服务或转人工，说明争议", "保留工单号与回复截图"], url: "", source: "支付宝 App · 花呗客服" },
         { label: "95188 热线", path: ["拨蚂蚁集团热线 95188", "按 1 处理支付宝，按 2 进入花呗业务", "说明争议金额与订单，记录受理编号"], url: "", source: "蚂蚁集团官方热线" },
         { label: "微信支付", path: ["我 → 服务", "钱包 → 账单", "找到这笔 → 对此订单有疑问", "提交凭证"], url: "https://pay.weixin.qq.com/", source: "微信支付" },
@@ -444,10 +446,11 @@ const POINT_KEY = "piaogen.v0.points";
         { title: "显著提示", body: "《消费者权益保护法实施条例》第十条第二款：自动展期、自动续费，应在接受服务前和续费日期前，以显著方式提请消费者注意。" },
         { title: "别写五日", body: "《网络交易监督管理办法》第十八条在 2025-05-01 修订后已删除“五日前”。新规没有恢复“五日前”，而是要求每次扣款前提醒；别把两者混成一条。" },
         { title: "先关再谈", body: "先取消代扣，避免下一期继续扣；取消续费本身不等于商家会自动退款。" },
+        { title: "关不掉怎么办", body: "代扣详情页没有「解约 / 关闭服务」，说明这单不支持在支付宝里解约，要联系商户关；列表里找不到协议，可能在「右上角⋯ → 已关闭服务」里。" },
         { title: "证据", body: "重点不是“我忘了”，而是有没有显著提醒、有没有实际使用、商家是否拒绝提供授权与提醒记录。" }
       ],
       routes: [
-        { label: "支付宝", path: ["我的 → 设置", "支付设置 → 免密支付 / 自动扣款", "选服务 → 关闭服务", "回列表确认已关闭"], url: "https://cschannel.alipay.com/mobile/helpDetail.htm?help_id=201602052261", source: "支付宝客服帮助" },
+        { label: "支付宝", path: ["我的 → 右上角设置", "支付设置 → 免密支付 / 自动扣款", "点开协议 → 关闭服务 → 确认", "回列表核对，或右上角「⋯」看「已关闭服务」"], url: "https://cschannel.alipay.com/mobile/helpDetail.htm?help_id=201602052261", source: "支付宝官方帮助 · 如何取消自动扣款/免密支付" },
         { label: "95188 热线", path: ["拨蚂蚁集团热线 95188", "说明扣费方与争议金额", "记录受理编号，承诺一个工作日内响应"], url: "", source: "蚂蚁集团官方热线" },
         { label: "微信支付", path: ["我 → 服务", "钱包 → 支付设置", "自动续费 → 找到服务 → 关闭"], url: "https://pay.weixin.qq.com/", source: "微信支付" },
         { label: "商家客服", path: ["要求核对开通记录", "要求提供扣费前提醒记录", "提出退还未使用期间费用"], url: "", source: "先礼后兵，保留聊天" },
@@ -497,11 +500,12 @@ const POINT_KEY = "piaogen.v0.points";
         { title: "所有成本算进去", body: "中国人民银行公告〔2021〕第3号：贷款年化利率应以借款人承担的全部贷款成本与实际占用本金的比例折算；复利即 IRR，单利要说明；不只算名义利息。" },
         { title: "2026 新规", body: "《个人贷款业务明示综合融资成本规定》（金规〔2026〕2号）自 2026-08-01 施行，要求以明示表披露正常与违约情形下的综合融资成本。" },
         { title: "只做数学", body: "计算器按你填的现金流估算年化，不评价产品是否适合你，也不替你决定借不借。" },
+        { title: "提前结清", body: "提前结清各渠道口径不一致：常见说法是只付已出账手续费、后续减免，也有用户被收「提前结清手续费」。票根不算这笔钱；以结清页面显示金额和《花呗用户服务合同》为准，确认前先截图。" },
         { title: "不套 4 倍 LPR", body: "金融机构及其分支机构因发放贷款引发的纠纷，不适用民间借贷 4 倍 LPR；票根只做数学测算，不判合规。" }
       ],
       routes: [
         { label: "机构客服", path: ["要求提供综合融资成本明示表", "核对每期费用与实际到账", "保存合同与页面"], url: "", source: "先向贷款人索取" },
-        { label: "花呗分期", path: ["支付宝 → 我的 → 花呗", "客服图标 → 我的客服", "说明分期手续费与实际到账争议", "或拨 95188 按 2 进花呗业务"], url: "", source: "支付宝 App · 花呗客服" },
+        { label: "花呗分期", path: ["支付宝 → 我的 → 花呗", "客服图标 → 我的客服，或 95188 按 2", "要一份分期明细与「提前结清试算」", "截图结清页面金额再决定，别直接确认"], url: "", source: "支付宝 App · 花呗客服" },
         { label: "12378", path: ["银行 / 消费金融 / 保险机构", "先走机构投诉", "保留工单后再投诉"], url: "https://www.nfra.gov.cn/", source: "金融消费者投诉热线 12378" },
         { label: "12315", path: ["营销平台或助贷平台", "提交营销页面与费用证据"], url: "https://www.12315.cn/", source: "市场监管投诉" }
       ]
@@ -524,11 +528,13 @@ const POINT_KEY = "piaogen.v0.points";
       rules: [
         { title: "15 天的边界", body: "15 天仅长期健康险（《健康保险管理办法》第15条）、银保渠道一年期以上（《商业银行代理保险业务管理办法》第36条）有硬依据；10 天、20 天多为条款约定，其他以合同为准。" },
         { title: "超过犹豫期", body: "《保险法》第47条：投保人解除合同，保险人应自收到通知之日起 30 日内按合同退还现金价值；可能有损失。" },
+        { title: "从签收起算", body: "犹豫期从签收合同之日起算，电子合同从「确认签收」那天算，不是付款日；短期险常见 7 天，长期险 10–15 天，以条款为准。" },
+        { title: "退保不自动停扣", body: "蚂蚁保是代理平台，退保由承保公司审核，到账时间以承保公司为准；退完还要回支付宝「免密支付 / 自动扣款」手动关掉这单，否则可能继续扣。" },
         { title: "不劝买不劝退", body: "这里只整理材料、时限和联系电话，不做保险产品推荐或收益判断。" }
       ],
       routes: [
         { label: "保险公司", path: ["官方 App / 客服热线", "提出犹豫期解除或退保", "索取受理编号和到账时间"], url: "", source: "以保单载明渠道为准" },
-        { label: "蚂蚁保退保", path: ["支付宝 → 我的 → 蚂蚁保（或首页搜「蚂蚁保」）", "下方「我的」→「全部保单」", "选保单 → 保单详情", "「保障变更」→「申请退保」或「更多」→「退保」"], url: "", source: "支付宝 App · 蚂蚁保" },
+        { label: "蚂蚁保退保", path: ["支付宝 → 我的 → 蚂蚁保（或首页搜「蚂蚁保」）", "下方「我的」→「全部保单」", "选保单 → 保单详情 →「保障变更」→「申请退保」", "退完回「免密支付 / 自动扣款」关掉这单代扣"], url: "", source: "支付宝 App · 蚂蚁保" },
         { label: "12378", path: ["先向保险公司投诉", "保留工单与回复", "协商无果再投诉"], url: "https://www.nfra.gov.cn/", source: "银行保险消费者投诉热线 12378" },
         { label: "销售留痕", path: ["保存销售聊天与录音", "核对风险提示与回访", "不要只口头沟通"], url: "", source: "证据优先" }
       ]
@@ -2302,7 +2308,8 @@ const POINT_KEY = "piaogen.v0.points";
       <div class="bill-file">
         <button class="btn ghost" id="billPickCsv" type="button">选支付宝 / 微信账单 CSV</button>
         <input id="billCsv" type="file" accept=".csv,text/csv" hidden />
-        <p class="bill-file-hint" id="billCsvHint">支付宝：我的 → 账单 → 开具交易流水证明 → 导出 CSV。只在本机读，不上传。</p>
+        <p class="bill-file-hint" id="billCsvHint">支付宝：我的 → 账单 → 右上角「⋯」→ 开具交易流水证明 → 选「用于个人对账」导出 CSV（最长一年，含已删除交易）。只在本机读，不上传。</p>
+        <p class="bill-file-hint">要交给机构或法院的，选「用于材料证明」，得到带业务凭证专用章的 PDF；解压/查看密码在 App「服务消息」或申请记录里。</p>
       </div>
       <div class="sheet-actions">
         <button class="btn primary" id="billParse" type="button">解析并导入</button>
@@ -10586,6 +10593,7 @@ const POINT_KEY = "piaogen.v0.points";
         <input id="alipayAppId" class="alipay-input" type="text" maxlength="32" value="${escapeHtml(cfg.appId)}" placeholder="例如：2021001234567890" />
         <p class="setting-group-title" style="margin-top:14px">订阅模板字段映射</p>
         <p class="sheet-hint" style="margin:0">开放平台申请到模板后，把这里的字段名改成模板里的真实名。当前映射：</p>
+        <p class="sheet-hint">官方口径：一次性订阅一次授权只推一次，长期订阅授权后可持续推；一次请求最多 3 个模板，两者不能混在一次请求里。嵌入式订阅组件只支持长期模板、需审核 1–5 个工作日。</p>
         ${tplRows}
       </div>
       <div class="sheet-actions">

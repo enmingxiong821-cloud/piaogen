@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="stylesheet" href="styles.css?v=130" />
 <link rel="stylesheet" href="docs.css?v=130" />
+<style>code { overflow-wrap: anywhere; word-break: break-word; }</style>
 </head>
 <body>
 <main class="doc doc-shell">
@@ -17,7 +18,7 @@
     <span class="doc-mark">票根</span>
   </nav>
 
-  <p class="doc-kicker">票根 · V16.1</p>
+  <p class="doc-kicker">票根 · V16.23</p>
   <h1>支付宝接入面</h1>
   <p class="doc-meta">核对日期：2026-11-28　·　只写已经能验证的接入面，不把“设计”写成“已接入”</p>
 
@@ -129,11 +130,20 @@
     </tbody>
   </table>
 
+  <h3>3.1 异步通知的重发与验签（接真回调时按这个做）</h3>
+  <ul>
+    <li>商户没回 <code>success</code>（7 个字符，无引号）时，支付宝会重发：约 <strong>25 小时内 8 次</strong>，间隔常见为 4m / 10m / 10m / 1h / 2h / 6h / 15h（旧版文档首项为 2m）。</li>
+    <li><code>notify_id</code> 在多次重发中保持不变，直到回 success 后失效；<strong>幂等必须按 <code>out_trade_no</code> + 状态</strong>做，不能按“收到一次算一次”。</li>
+    <li>验签：剔除 <code>sign</code>、<code>sign_type</code>，其余参数按 key 字典序拼 <code>k=v&amp;…</code>，RSA2 用支付宝公钥验签；需要 <code>Notify_verify</code> 时须在通知发出后 1 分钟内发起，且<strong>不能先回 success</strong>。</li>
+    <li>notify_url 必须公网可达、POST、不重定向、不输出 HTML/空格/异常；处理完只输出 <code>success</code>。</li>
+    <li>票根现状：<strong>未实现</strong>，代码里只有协议骨架与沙箱演示；上线前先补这一段，再谈“已接入”。</li>
+  </ul>
+
   <h2>4. 小程序发布前必须补的四项</h2>
   <ol>
     <li><strong>AppID</strong>：没有 AppID 无法在支付宝开发者工具里预览真机。</li>
-    <li><strong>业务域名白名单</strong>：<code>web-view</code> 只能打开已备案、已加入白名单的 https 域名。</li>
-    <li><strong>订阅消息模板</strong>：到期提醒需要模板 ID 与用户授权，不能默认推送。</li>
+    <li><strong>H5 域名配置</strong>（支付宝不叫“业务域名”，那是微信的说法）：开放平台 → 小程序详情 → 开发设置 → H5 域名配置。只支持 https、需 ICP 备案、根目录放校验文件、主文档返回 200；上限 20 个；变更需<strong>小程序发版</strong>才生效。静态资源不用配；另有独立的“服务器域名白名单”（取接口/图片用，上限 30 个），别混淆。常见错误码 <code>040001006</code>（不在 allowedDomain）、<code>040001007</code>（http 被拦）。</li>
+    <li><strong>订阅消息模板</strong>：到期提醒需要模板 ID 与用户授权，不能默认推送。一次性模板一次授权只推一次；长期模板可续推；单次请求最多 3 个模板且不能混用；嵌入式订阅组件只支持长期模板、需审核 1–5 个工作日。</li>
     <li><strong>隐私协议与权限说明</strong>：读取订单/账单属于敏感能力，需要逐项说明用途。</li>
   </ol>
 
@@ -158,6 +168,21 @@
     <li><strong>订阅字段映射可配置</strong>：订阅载荷的字段名默认走支付宝模板惯例 <code>thing1/date2/amount3/thing4</code>，申请到模板后在设置页改成真实字段名，载荷跟着变。</li>
     <li><strong>业务类型扩展</strong>：<code>biz</code> 新增 <code>hubei</code>（花呗分期）与 <code>credit</code>（花呗未还/账单争议），都落资金案卷。</li>
     <li><code>v1620_smoke.py</code> 15/15：四动作、回执卡结构与触发、配置面板、appId 保存、深链可用、字段映射默认/自定义/重置、版本与样式。</li>
+  </ul>
+
+  <h2>5.7 本轮新增（V16.21–V16.22，2026-11-30）</h2>
+  <ul>
+    <li><strong>账单分流</strong>：支付宝账单 7 类识别（花呗分期、花呗未还、自动续费、生活缴费、保险缴费、退款入账、收入）；花呗分期/未还直接进资金案卷并预填。</li>
+    <li><strong>官方办事路径</strong>：支付争议（花呗客服、95188）、自动续费（<code>免密支付/自动扣款</code> 官方帮助）、花呗分期（明细与提前结清试算）、蚂蚁保退保（我的 → 全部保单 → 保障变更）。</li>
+    <li><strong>交易流水证明</strong>：<code>我的 → 账单 → 右上角「⋯」→ 开具交易流水证明</code>，个人对账导出 CSV，材料证明导出带业务凭证专用章的 PDF；<code>v1622_smoke.py</code> 18/18 两站。</li>
+  </ul>
+
+  <h2>5.8 家庭账户：亲情卡与代付</h2>
+  <ul>
+    <li>《支付宝亲情卡服务协议》：开卡人是出资方，家人在额度内付款时按开卡人设置的支付顺序从其账户扣款，不需要开卡人输密码；用款人输的是自己的支付密码。</li>
+    <li>额度与有效期由开卡人设置；常见口径为月额度 1–20,000 元、可选每日/每周/每月/30 天，具体以开通页显示为准。</li>
+    <li>票根的处理：把家人的票按「家庭视角」归到一起看，<strong>不代登录、不代付款、不代关闭</strong>；要停亲情卡，只能由开卡人在支付宝内操作。</li>
+    <li>如果家人卡被用来付款产生争议，证据是开卡人账单 + 用款人订单截图，两条都要；只有一条时，票根会标「证据缺口」。</li>
   </ul>
 
   <h2>6. 本轮新增（V16.1，2026-11-28）</h2>

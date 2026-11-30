@@ -1,7 +1,7 @@
 (function () {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const APP_VER = "V16.21";
+  const APP_VER = "V16.22";
   const STORE_KEY = "piaogen.v0.tickets";
 const COUPON_KEY = "piaogen.v0.coupons";
 const POINT_KEY = "piaogen.v0.points";
@@ -391,6 +391,8 @@ const POINT_KEY = "piaogen.v0.points";
       ],
       routes: [
         { label: "支付宝", path: ["首页 → 账单", "找到这笔交易", "对此订单有疑问 / 投诉", "上传订单与沟通记录"], url: "https://www.alipay.com/", source: "支付宝 App" },
+        { label: "花呗客服", path: ["支付宝 → 我的 → 花呗", "右上角客服图标 → 我的客服", "在线服务或转人工，说明争议", "保留工单号与回复截图"], url: "", source: "支付宝 App · 花呗客服" },
+        { label: "95188 热线", path: ["拨蚂蚁集团热线 95188", "按 1 处理支付宝，按 2 进入花呗业务", "说明争议金额与订单，记录受理编号"], url: "", source: "蚂蚁集团官方热线" },
         { label: "微信支付", path: ["我 → 服务", "钱包 → 账单", "找到这笔 → 对此订单有疑问", "提交凭证"], url: "https://pay.weixin.qq.com/", source: "微信支付" },
         { label: "12315", path: ["选择投诉", "填写商家与订单", "上传证据", "保留受理编号"], url: "https://www.12315.cn/", source: "全国 12315 平台" },
         { label: "发卡行", path: ["银行 App → 交易明细", "选择争议 / 未授权交易", "按银行要求补材料"], url: "", source: "以发卡行规则为准" }
@@ -445,7 +447,8 @@ const POINT_KEY = "piaogen.v0.points";
         { title: "证据", body: "重点不是“我忘了”，而是有没有显著提醒、有没有实际使用、商家是否拒绝提供授权与提醒记录。" }
       ],
       routes: [
-        { label: "支付宝", path: ["我的 → 设置", "支付设置 → 免密支付 / 自动扣款", "找到服务 → 关闭"], url: "https://www.alipay.com/", source: "支付宝 App" },
+        { label: "支付宝", path: ["我的 → 设置", "支付设置 → 免密支付 / 自动扣款", "选服务 → 关闭服务", "回列表确认已关闭"], url: "https://cschannel.alipay.com/mobile/helpDetail.htm?help_id=201602052261", source: "支付宝客服帮助" },
+        { label: "95188 热线", path: ["拨蚂蚁集团热线 95188", "说明扣费方与争议金额", "记录受理编号，承诺一个工作日内响应"], url: "", source: "蚂蚁集团官方热线" },
         { label: "微信支付", path: ["我 → 服务", "钱包 → 支付设置", "自动续费 → 找到服务 → 关闭"], url: "https://pay.weixin.qq.com/", source: "微信支付" },
         { label: "商家客服", path: ["要求核对开通记录", "要求提供扣费前提醒记录", "提出退还未使用期间费用"], url: "", source: "先礼后兵，保留聊天" },
         { label: "12315", path: ["商家拒绝处理时提交投诉", "附授权页、流水、提醒缺失证据"], url: "https://www.12315.cn/", source: "全国 12315 平台" }
@@ -498,6 +501,7 @@ const POINT_KEY = "piaogen.v0.points";
       ],
       routes: [
         { label: "机构客服", path: ["要求提供综合融资成本明示表", "核对每期费用与实际到账", "保存合同与页面"], url: "", source: "先向贷款人索取" },
+        { label: "花呗分期", path: ["支付宝 → 我的 → 花呗", "客服图标 → 我的客服", "说明分期手续费与实际到账争议", "或拨 95188 按 2 进花呗业务"], url: "", source: "支付宝 App · 花呗客服" },
         { label: "12378", path: ["银行 / 消费金融 / 保险机构", "先走机构投诉", "保留工单后再投诉"], url: "https://www.nfra.gov.cn/", source: "金融消费者投诉热线 12378" },
         { label: "12315", path: ["营销平台或助贷平台", "提交营销页面与费用证据"], url: "https://www.12315.cn/", source: "市场监管投诉" }
       ]
@@ -524,6 +528,7 @@ const POINT_KEY = "piaogen.v0.points";
       ],
       routes: [
         { label: "保险公司", path: ["官方 App / 客服热线", "提出犹豫期解除或退保", "索取受理编号和到账时间"], url: "", source: "以保单载明渠道为准" },
+        { label: "蚂蚁保退保", path: ["支付宝 → 我的 → 蚂蚁保（或首页搜「蚂蚁保」）", "下方「我的」→「全部保单」", "选保单 → 保单详情", "「保障变更」→「申请退保」或「更多」→「退保」"], url: "", source: "支付宝 App · 蚂蚁保" },
         { label: "12378", path: ["先向保险公司投诉", "保留工单与回复", "协商无果再投诉"], url: "https://www.nfra.gov.cn/", source: "银行保险消费者投诉热线 12378" },
         { label: "销售留痕", path: ["保存销售聊天与录音", "核对风险提示与回访", "不要只口头沟通"], url: "", source: "证据优先" }
       ]
@@ -1029,6 +1034,7 @@ const POINT_KEY = "piaogen.v0.points";
     triState, triChip, // 测试钩子：v162_smoke.py 校验三态口径
     alipayBillType, alipayBillSummary, // 测试钩子：v1621_smoke.py 校验支付宝账单分流
     evStamp, evFingerprint, APP_VER, openImageZoom, closeImageZoom, // 测试钩子：v163/v167
+    financeTypes: FINANCE_TYPES, // 测试钩子：v1622_smoke.py 校验支付宝官方路径
     promiseAudit, packLines, openFinanceCase, speak // 测试钩子：v164_smoke.py 校验承诺兑现与材料包打印
   };
 

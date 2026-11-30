@@ -1,4 +1,4 @@
-const CACHE = "piaogen-v16-27";
+const CACHE = "piaogen-v16-28";
 const CORE = [
   "./",
   "./index.html",

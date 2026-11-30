@@ -1,5 +1,7 @@
 /* ============================================================
-   v119-ai-stage.css · V16.27 助手页重排：角色做主角，其他全部退后
+   v119-ai-stage.css · V16.27–V16.28 助手页重排：角色做主角，其他全部退后
+   V16.28：小票灵换单张票据剪影（两侧撕口 + 齿孔虚线 + 条码条）、脸部下移、
+           桌面生态清单与输入区同宽、标题齿轮降为安静图标、常用问题右端渐隐加宽
    ------------------------------------------------------------
    诊断（V16.26 实测）：
    1) 一屏六层文字（eyebrow / h1 / 气泡 / 接入条 / meta / 脚注），没有单一焦点
@@ -48,7 +50,7 @@
   width: 150px;
   height: 154px;
 }
-[data-screen="ai"] .spirit-mascot { margin: 2px 0 -10px; }
+[data-screen="ai"] .spirit-mascot { margin: 0 0 -4px; }
 /* 纸要离开桌面：一层真实阴影 + 一点白边高光 */
 [data-screen="ai"] .spirit-body {
   filter: drop-shadow(0 8px 16px rgba(22, 33, 27, .10))
@@ -66,6 +68,7 @@
 /* ---------- 2 气泡：白纸一张，指向角色，不加齿边 ---------- */
 [data-screen="ai"] .spirit-bubble {
   max-width: 300px;
+  margin-bottom: 12px;
   padding: 13px 16px 12px;
   border-radius: 18px 18px 18px 6px;
   background: #FFFFFF;
@@ -81,8 +84,10 @@
 }
 /* 「带我去」从药丸改成文字链，气泡里只留一个动作 */
 [data-screen="ai"] .spirit-bubble-go {
-  margin-top: 6px;
-  min-height: 28px;
+  margin-top: -4px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
   padding: 0;
   border-radius: 0;
   background: none !important;
@@ -101,6 +106,19 @@
   letter-spacing: -.024em;
 }
 [data-screen="ai"] .page-head { margin-bottom: 2px; }
+/* 标题右侧的齿轮是「模型与隐私」，与顶栏全局设置不是同一件事，但按同样重的底座会跟标题抢；
+   降成安静图标：无底、无描边，只在按下时给一层浅色。 */
+[data-screen="ai"] .page-head .icon-btn {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #646D65;
+  align-self: flex-start;
+}
+[data-screen="ai"] .page-head .icon-btn:active { background: #EFEDE4 !important; }
 /* eyebrow「票根助手」与 tabbar 的「助手」重复，删掉这一层，标题自己开口 */
 [data-screen="ai"] .page-head .eyebrow { display: none; }
 
@@ -210,6 +228,9 @@
   gap: 10px;
   margin: 12px -2px 0;
   padding: 2px 2px 4px;
+  /* 右端渐隐加宽到 44px：横滑提示要读得出来，不能像被切掉 */
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 44px), transparent 100%);
+          mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 44px), transparent 100%);
 }
 /* v115 里有一条 `.ai-quick button{border-radius:var(--r-pill)!important}`，
    要压过它必须同样 !important，否则永远是药丸。
@@ -371,6 +392,8 @@
   [data-screen="ai"] .page-head h1 { font-size: 30px; }
   [data-screen="ai"].has-log .spirit-mascot,
   [data-screen="ai"].has-log .spirit-mascot svg { width: 104px; height: 104px; }
+  /* 桌面下生态清单跟输入区同宽，不然状态标签被甩到 1100px 外 */
+  [data-screen="ai"] .ai-eco { max-width: 660px; }
 }
 
 /* ---------- 11 窄屏 ---------- */
@@ -381,6 +404,74 @@
   [data-screen="ai"] .spirit-bubble p { font-size: 14px; }
   [data-screen="ai"] .agent-send { width: 46px; height: 46px; min-width: 46px; }
 }
+
+
+/* ---------- 13 支付宝生态：一屏之外的一张小卡 ---------- */
+.ai-eco {
+  margin: 16px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid #E9E5D9;
+}
+.ai-eco-title {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: #646D65;
+}
+.ai-eco-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.ai-eco-list li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "dot name tag"
+    ".   desc .";
+  column-gap: 8px;
+  row-gap: 2px;
+  padding: 9px 0;
+  border-bottom: 1px solid #EFECE2;
+}
+.ai-eco-list li > .ai-eco-dot { grid-area: dot; }
+.ai-eco-list li > b { grid-area: name; }
+.ai-eco-list li > small { grid-area: desc; }
+.ai-eco-list li > .ai-eco-tag { grid-area: tag; align-self: center; }
+.ai-eco-list li:last-child { border-bottom: 0; }
+.ai-eco-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #C7CFC8;
+  align-self: center;
+}
+.ai-eco-dot.on { background: #3E9B63; box-shadow: 0 0 0 2.5px rgba(62, 155, 99, .13); }
+.ai-eco-dot.wip { background: #A8792F; box-shadow: 0 0 0 2.5px rgba(168, 121, 47, .13); }
+.ai-eco-list b { font-size: 13px; font-weight: 700; color: #16211B; }
+.ai-eco-list small {
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #5B665E;
+}
+.ai-eco-tag {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.ai-eco-tag.ok  { background: rgba(62, 155, 99, .12); color: #276B46; }
+.ai-eco-tag.wip { background: rgba(168, 121, 47, .13); color: #7A5620; }
+.ai-eco-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #276B46;
+  text-decoration: none;
+}
+.ai-eco-more:active { opacity: .65; }
 
 /* ---------- 12 降级 ---------- */
 @media (prefers-reduced-motion: reduce) {

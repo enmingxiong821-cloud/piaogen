@@ -22,6 +22,17 @@
   border-radius: 28px;
 }
 
+/* 助手页标题收一档：主视觉是小票灵，不跟它抢第一眼 */
+[data-screen="ai"] .page-head h1 {
+  font-size: 30px;
+  line-height: 1.18;
+  letter-spacing: -.02em;
+}
+[data-screen="ai"] .page-head { margin-bottom: 4px; }
+
+/* 接入状态：在舞台之后，一行就读完，不压主视觉 */
+[data-screen="ai"] .ai-status { margin: 2px 0 6px; }
+
 /* 说话气泡：白卡 + 向下小尖，尾指向吉祥物 */
 .spirit-bubble {
   position: relative;
@@ -90,6 +101,8 @@
   animation: spiritBlink 4.2s infinite;
 }
 
+/* 说话：嘴巴以自身中心纵向张开（不设 fill-box 会绕 SVG 原点缩放，嘴被甩出画面） */
+.spirit-mouth { transform-box: fill-box; transform-origin: center; }
 /* 说话：嘴巴换成小 O，再回来 */
 .spirit-mascot.talking .spirit-mouth { animation: spiritTalk 320ms ease-in-out 3; }
 .spirit-mascot.happy .spirit-mouth { d: path("M53 67c3.4 4.4 10.6 4.4 14 0"); }
@@ -97,6 +110,30 @@
 
 /* 挥手：右臂摆两下 */
 .spirit-mascot.wave .spirit-arm-r { transform-box: fill-box; transform-origin: left center; animation: spiritWave 620ms ease-in-out 2; }
+
+/* 笑眼：点它时 ^ ^ 取代圆眼，120ms 交叉 */
+.spirit-eye-happy { opacity: 0; transition: opacity 140ms ease; }
+.spirit-mascot.happy .spirit-eye { opacity: 0; transition: opacity 140ms ease; }
+.spirit-mascot.happy .spirit-eye-happy { opacity: 1; }
+
+/* 悬停：整只抬起一点，读得出可点 */
+.spirit-mascot svg { transition: transform 260ms cubic-bezier(.32, .72, 0, 1); }
+.spirit-mascot:hover svg { transform: scale(1.035); }
+.spirit-mascot:hover .spirit-spark { animation-duration: 1.6s; }
+
+/* 思考态：头轻晃 + 眼珠左右找，嘴变小小一个圈 */
+.spirit-mascot.thinking .spirit-body { animation: spiritThink 1.5s ease-in-out infinite; }
+.spirit-mascot.thinking .spirit-face { animation: spiritLook 1.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.spirit-mascot.thinking .spirit-mouth { d: path("M59 63.4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"); }
+.spirit-mascot.thinking .spirit-eye-happy { opacity: 0; }
+
+/* 出场：第一次进助手页时弹一下 */
+.spirit-mascot.greet svg { animation: spiritGreet 760ms cubic-bezier(.34, 1.4, .64, 1) 1; }
+@keyframes spiritGreet {
+  0%   { transform: scale(.9) rotate(-5deg); }
+  55%  { transform: scale(1.07) rotate(3deg); }
+  100% { transform: none; }
+}
 
 /* 闪光点：呼吸 */
 .spirit-spark { transform-box: fill-box; transform-origin: center; animation: spiritSpark 3.2s ease-in-out infinite; }
@@ -327,6 +364,14 @@
   0%, 100% { transform: rotate(0deg); }
   50%      { transform: rotate(-18deg); }
 }
+@keyframes spiritThink {
+  0%, 100% { transform: rotate(-2deg) translateY(0); }
+  50%      { transform: rotate(2deg) translateY(-2px); }
+}
+@keyframes spiritLook {
+  0%, 100% { transform: translateX(-.9px); }
+  50%      { transform: translateX(.9px); }
+}
 @keyframes spiritSpark {
   0%, 100% { opacity: .9; transform: scale(1); }
   50%      { opacity: .45; transform: scale(.86) rotate(8deg); }
@@ -353,6 +398,16 @@
 
 }
 
+/* ---------- 桌面：主视觉给到应得的大小 ---------- */
+@media (min-width: 900px) {
+  .spirit-stage { padding-top: 14px; }
+  .spirit-mascot, .spirit-mascot svg { width: 140px; height: 140px; }
+  .spirit-bubble { max-width: 360px; }
+  .spirit-bubble p { font-size: 14.5px; }
+  .spirit-meta b { font-size: 14px; }
+  .spirit-meta span { font-size: 12px; }
+}
+
 /* ---------- 降级 ---------- */
 @media (prefers-reduced-motion: reduce) {
   .spirit-mascot,
@@ -365,7 +420,10 @@
   .spirit-bubble,
   .spirit-bubble.bump,
   .spirit-mascot.talking .spirit-mouth,
-  .spirit-mascot.wave .spirit-arm-r {
+  .spirit-mascot.wave .spirit-arm-r,
+  .spirit-mascot.thinking .spirit-body,
+  .spirit-mascot.thinking .spirit-face,
+  .spirit-mascot.greet svg {
     animation: none !important;
     transition: none !important;
     transform: none !important;

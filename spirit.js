@@ -22,6 +22,21 @@
   let lastText = "";
   let timer = null;
   let typedAt = 0;
+  let typing = null;
+
+  // 逐字浮现：像人打字，不瞬间换句。总时长封顶 480ms。
+  function typeOut(el, text) {
+    clearTimeout(typing);
+    if (reduce()) { el.textContent = text; return; }
+    const step = Math.max(8, Math.min(18, 480 / Math.max(1, text.length)));
+    let i = 0;
+    el.textContent = "";
+    (function tick() {
+      i += 1;
+      el.textContent = text.slice(0, i);
+      if (i < text.length) typing = setTimeout(tick, step);
+    })();
+  }
 
   function say(text, prompt, opts) {
     const bubble = $("#spiritBubble");
@@ -32,7 +47,7 @@
     if (!el) return;
     if (!text || text === lastText) return;
     lastText = text;
-    el.textContent = text;
+    typeOut(el, text);
     if (go) {
       go.hidden = !prompt;
       go.dataset.prompt = prompt || "";
@@ -74,6 +89,8 @@
 
   function rotate(force) {
     if (!force && Date.now() - typedAt < 12000) return;
+    const m = $("#spiritMascot");
+    if (m && m.classList.contains("thinking")) return;
     const stage = $("#spiritStage");
     if (!stage || !stage.offsetParent) return;
     const l = nextLine();
@@ -85,10 +102,22 @@
     timer = setInterval(() => rotate(false), 9000);
   }
 
+  let greetedAt = 0;
+  function greetOnce() {
+    const m = $("#spiritMascot");
+    if (!m || reduce()) return;
+    if (Date.now() - greetedAt < 3000) return;   // 3 秒内不重复弹
+    greetedAt = Date.now();
+    m.classList.remove("greet");
+    void m.offsetWidth;
+    m.classList.add("greet");
+    setTimeout(() => m.classList.remove("greet"), 820);
+  }
+
   function onShow() {
     const stage = $("#spiritStage");
     if (!stage || !stage.offsetParent) return;
-    if (!lastText) rotate(true);
+    if (!lastText) { greetOnce(); rotate(true); }
     startTimer();
   }
 
@@ -100,7 +129,7 @@
     const ai = document.querySelector('[data-screen="ai"]');
     if (ai && "MutationObserver" in window) {
       new MutationObserver(() => {
-        if (ai.classList.contains("on")) setTimeout(() => rotate(true), 260);
+        if (ai.classList.contains("on")) setTimeout(() => { greetOnce(); rotate(true); }, 260);
       }).observe(ai, { attributes: true, attributeFilter: ["class"] });
     }
 
@@ -130,6 +159,17 @@
       });
     }
 
+    // 发出消息 → 进入思考态；助手回话后退出
+    const form = $("#aiForm");
+    const mascotEl = $("#spiritMascot");
+    if (form && mascotEl) {
+      form.addEventListener("submit", () => {
+        mascotEl.classList.add("thinking");
+        say("我想想，别急。", "", {});
+        setTimeout(() => mascotEl.classList.remove("thinking"), 14000);
+      });
+    }
+
     // 用户开始打字就别插话
     const input = $("#aiInput");
     if (input) {
@@ -147,6 +187,13 @@
     if (log) {
       syncChips();
       new MutationObserver(syncChips).observe(log, { childList: true, subtree: true, characterData: true });
+      new MutationObserver(() => {
+        const m = $("#spiritMascot");
+        if (m && m.classList.contains("thinking")) {
+          m.classList.remove("thinking");
+          say("办好了，你看这句。", "", {});
+        }
+      }).observe(log, { childList: true });
     }
 
     // 用户按了常用问题，气泡换成对应的话
@@ -162,7 +209,7 @@
     wire();
     // 首屏直接显示助手页时也开口
     const ai = document.querySelector('[data-screen="ai"]');
-    if (ai && ai.classList.contains("on")) setTimeout(() => rotate(true), 400);
+    if (ai && ai.classList.contains("on")) setTimeout(() => { greetOnce(); rotate(true); }, 400);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

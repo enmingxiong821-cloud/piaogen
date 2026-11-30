@@ -1,7 +1,7 @@
 (function () {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const APP_VER = "V16.26";
+  const APP_VER = "V16.27";
   const STORE_KEY = "piaogen.v0.tickets";
 const COUPON_KEY = "piaogen.v0.coupons";
 const POINT_KEY = "piaogen.v0.points";
@@ -5891,7 +5891,12 @@ const POINT_KEY = "piaogen.v0.points";
     document.body.classList.toggle("agent-busy", !!AGENT_STATE.busy);
     ["#aiForm .agent-send", "#agentForm .agent-send"].forEach((sel) => {
       const send = document.querySelector(sel);
-      if (send) send.textContent = AGENT_STATE.busy ? "停止" : "发送";
+      if (!send) return;
+      const busy = !!AGENT_STATE.busy;
+      send.title = busy ? "停止" : "发送";
+      send.innerHTML = busy
+        ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.4"/></svg><span class="sr-only">停止</span>'
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5.5 11.5 6.5-6.5 6.5 6.5"/></svg><span class="sr-only">发送</span>';
     });
     const page = AGENT_STATE.view === "page";
     const intro = document.querySelector(".ai-intro");

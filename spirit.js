@@ -180,9 +180,12 @@
     // 空对话时不显示欢迎 chip（小票灵的气泡已承担开场，避免两排胶囊重复）
     const log = $("#aiLog");
     const chips = $("#aiChips");
+    const aiScreen = document.querySelector('[data-screen="ai"]');
     const syncChips = () => {
       if (!log || !chips) return;
-      chips.hidden = !log.innerText.trim();
+      const has = !!log.innerText.trim();
+      chips.hidden = !has;
+      if (aiScreen) aiScreen.classList.toggle("has-log", has);
     };
     if (log) {
       syncChips();

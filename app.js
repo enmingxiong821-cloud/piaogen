@@ -1,7 +1,7 @@
 (function () {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const APP_VER = "V16.20";
+  const APP_VER = "V16.21";
   const STORE_KEY = "piaogen.v0.tickets";
 const COUPON_KEY = "piaogen.v0.coupons";
 const POINT_KEY = "piaogen.v0.points";
@@ -1027,6 +1027,7 @@ const POINT_KEY = "piaogen.v0.points";
     openIntake: intakeSheet, showRights: () => show("rights"), showHealth: () => show("health"),
     aiVisionFallback, // 测试钩子：vision_smoke.py 直接调用，验证多模态兜底
     triState, triChip, // 测试钩子：v162_smoke.py 校验三态口径
+    alipayBillType, alipayBillSummary, // 测试钩子：v1621_smoke.py 校验支付宝账单分流
     evStamp, evFingerprint, APP_VER, openImageZoom, closeImageZoom, // 测试钩子：v163/v167
     promiseAudit, packLines, openFinanceCase, speak // 测试钩子：v164_smoke.py 校验承诺兑现与材料包打印
   };
@@ -2126,6 +2127,44 @@ const POINT_KEY = "piaogen.v0.points";
       .filter(Boolean);
   }
 
+  // ---------- 支付宝账单特有类型识别（V16.21）----------
+  // 账单解析出来后，按支付宝账单里真实存在的交易类型分类，
+  // 花呗分期 / 花呗未还这类资金问题自动分流到资金案卷，不混进消费票。
+  const ALIPAY_BILL_TYPES = [
+    // key, 中文标签, 识别关键词（小写匹配）, 资金案卷类型（null = 消费票）
+    ["hubei_installment", "花呗分期", ["花呗分期", "分期付款"], "installment"],
+    ["hubei_unpaid", "花呗账单未还", ["花呗账单", "花呗还款", "花呗未还", "最低还款", "还款日"], "payment"],
+    ["auto_renewal", "疑似自动续费", ["会员", "订阅", "自动续费", "连续包月", "代扣", "扣款", "自动扣"], null],
+    ["life_payment", "生活缴费", ["生活缴费", "缴费", "水费", "电费", "燃气", "物业费"], null],
+    ["insurance_pay", "保险缴费", ["保险", "保费", "缴费期"], null],
+    ["refund_credit", "退款 / 红包入账", ["退款", "红包", "退回", "入账"], "refund_to_prepaid"],
+    ["income", "收入 / 转入", ["收入", "转入", "收款", "收款码"], null]
+  ];
+
+  /** 支付宝账单行类型识别；返回 null 表示普通消费流水。 */
+  function alipayBillType(line) {
+    const text = String(line || "").toLowerCase();
+    const merchant = parseBillLine(line);
+    const hay = text + " " + (merchant ? merchant.merchant : "");
+    for (const [key, _label, keywords, financeType] of ALIPAY_BILL_TYPES) {
+      if (keywords.some((kw) => hay.includes(kw))) {
+        return { type: key, financeType: financeType || null };
+      }
+    }
+    return null;
+  }
+
+  /** 支付宝账单特有行统计（供面板展示分流结果）。 */
+  function alipayBillSummary(lines) {
+    const counts = {};
+    lines.forEach((line) => {
+      const detected = alipayBillType(line);
+      const key = detected ? detected.type : "consumption";
+      counts[key] = (counts[key] || 0) + 1;
+    });
+    return counts;
+  }
+
   // ---------- 支付宝 / 微信账单 CSV：只在本机读，不上传 ----------
   function decodeBillBuffer(buffer) {
     const utf8 = new TextDecoder("utf-8").decode(buffer);
@@ -2200,9 +2239,10 @@ const POINT_KEY = "piaogen.v0.points";
     return lines.filter((line) => parseBillLine(line));
   }
 
-  function openBillCheckSheet(subs, rows) {
+  // 账单体检的正文块：分流面板与体检面板共用，避免两处 openSheet 互相覆盖
+  function billCheckRows(subs) {
     const monthly = subs.reduce((sum, item) => sum + (Number(item.avg) || 0), 0);
-    const body = `
+    return `
       <p class="sheet-hint">从这段账单里找到 <b>${subs.length}</b> 笔可能自动续费，合计约 <b>${money(monthly)}/月</b>。只是提示，是否在扣以账单和 App 为准。</p>
       ${subs.map((s) => {
         const path = PG.portalFor({ type: "subscription" }, { channel: s.channel });
@@ -2213,32 +2253,42 @@ const POINT_KEY = "piaogen.v0.points";
           <small>${escapeHtml(path.fallback || "")}</small>
         </div>`;
       }).join("")}
-      <p class="annual-note">判定：同一商户、金额相近、间隔 25–35 天、至少 2 次。先确认，再关；关完再回来记结果。</p>
+      <p class="annual-note">判定：同一商户、金额相近、间隔 25–35 天、至少 2 次。先确认，再关；关完再回来记结果。</p>`;
+  }
+
+  // 体检面板的按钮与绑定；只绑定存在元素，分流面板与体检面板都可复用
+  function bindBillCheckActions(subs) {
+    const billToTriage = $("#billToTriage");
+    if (billToTriage) billToTriage.addEventListener("click", () => { closeSheet(); show("triage"); });
+    const billCheckClose = $("#billCheckClose");
+    if (billCheckClose) billCheckClose.addEventListener("click", closeSheet);
+    const billToFinance = $("#billToFinance");
+    if (billToFinance) billToFinance.addEventListener("click", () => {
+      const first = subs[0];
+      closeSheet();
+      openFinanceBuilder("renewal", {
+        merchant: first.merchant,
+        amount: first.avg,
+        date: first.lastDate ? new Date(first.lastDate).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10),
+        notes: `账单体检发现连续 ${first.count} 次扣款，间隔约 ${first.lastGap} 天。先核对开通授权与扣费前提醒。`
+      });
+    });
+  }
+
+  function openBillCheckSheet(subs, rows) {
+    openSheet("账单体检", billCheckRows(subs) + `
       <div class="sheet-actions">
         <button class="btn primary" id="billToTriage" type="button">继续导入这些票据</button>
         <button class="btn ghost" id="billCheckClose" type="button">先看订阅</button>
       </div>
-      ${subs.length ? `<button class="btn ghost" id="billToFinance" type="button" style="margin-top:8px">把首笔续费建成资金案卷</button>` : ""}`;
-    openSheet("账单体检", body, () => {
-      $("#billToTriage").addEventListener("click", () => { closeSheet(); show("triage"); });
-      $("#billCheckClose").addEventListener("click", closeSheet);
-      if ($("#billToFinance")) $("#billToFinance").addEventListener("click", () => {
-        const first = subs[0];
-        closeSheet();
-        openFinanceBuilder("renewal", {
-          merchant: first.merchant,
-          amount: first.avg,
-          date: first.lastDate ? new Date(first.lastDate).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10),
-          notes: `账单体检发现连续 ${first.count} 次扣款，间隔约 ${first.lastGap} 天。先核对开通授权与扣费前提醒。`
-        });
-      });
-    });
+      ${subs.length ? `<button class="btn ghost" id="billToFinance" type="button" style="margin-top:8px">把首笔续费建成资金案卷</button>` : ""}`,
+      () => bindBillCheckActions(subs));
   }
 
   function openBill() {
     $("#sheetTitle").textContent = "粘贴账单";
     $("#sheetBody").innerHTML = `
-      <p class="sheet-hint">从支付宝或微信账单里复制一段时间，直接粘贴进来。一行一单，能认出日期、商家和金额的才会导入。</p>
+      <p class="sheet-hint">从支付宝或微信账单里复制一段时间，直接粘贴进来。一行一单，能认出日期、商家和金额的才会导入。支付宝账单里识别到<b>花呗分期 / 花呗未还</b>这类资金问题，会自动分流到资金案卷，不混进消费票。</p>
       ${field("账单来源", "billChannel", "alipay", "select", [["alipay", "支付宝"], ["wechat", "微信"], ["other", "其他 / 不确定"]])}
       <textarea id="billText" class="sheet-textarea" rows="7" placeholder="2026-11-13 12:30:00  某家电卖场  -399.00
 2026-11-08 09:12:44  某家具城  -1280.00
@@ -2273,11 +2323,32 @@ const POINT_KEY = "piaogen.v0.points";
       });
     }
     $("#billParse").addEventListener("click", () => {
-      const rows = parseBillText($("#billText").value);
-      if (!rows.length) { toast("没认出账单行，不计失败；检查一下日期和金额"); return; }
+      const rawLines = $("#billText").value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+      // 逐行并行解析：原始行与解析结果一一对应，避免用日期+金额回溯导致的错配
+      const parsed = [];
+      rawLines.forEach((line) => {
+        const parsedLine = parseBillLine(line);
+        if (parsedLine) parsed.push({ raw: line, row: parsedLine });
+      });
+      if (!parsed.length) { toast("没认出账单行，不计失败；检查一下日期和金额"); return; }
       const chosenChannel = $("#f-billChannel") ? $("#f-billChannel").value : "other";
-      rows.forEach((row) => { if (chosenChannel !== "other") row.channel = chosenChannel; });
-      state.pending = rows.map((row) => defaultWindows({
+      // 支付宝账单分流：识别到资金类行（花呗分期 / 花呗未还）单独成资金案卷，其余进消费票
+      const financeRows = [];
+      const ticketRows = [];
+      const counts = alipayBillSummary(rawLines);
+      const FINANCE_LABEL = { hubei_installment: "花呗分期", hubei_unpaid: "花呗账单未还" };
+      parsed.forEach((item) => {
+        if (chosenChannel !== "other") item.row.channel = chosenChannel;
+        const detected = chosenChannel === "alipay" ? alipayBillType(item.raw) : null;
+        if (detected && detected.financeType) {
+          financeRows.push({ ...item.row, billType: detected.type, financeType: detected.financeType });
+        } else {
+          ticketRows.push(item.row);
+        }
+      });
+      const rows = parsed.map((item) => item.row);
+      const finLabels = Object.entries(FINANCE_LABEL).filter(([key]) => counts[key]).map(([key, label]) => `${label} ${counts[key]} 笔`);
+      state.pending = ticketRows.map((row) => defaultWindows({
         ...row,
         id: uid(),
         evidence: [{ id: uid(), type: "账单", label: "账单记录", detail: `${row.merchant} · ${row.date} · ¥${row.amount}`, confidence: 90, status: "active" }],
@@ -2290,13 +2361,41 @@ const POINT_KEY = "piaogen.v0.points";
       state.tab = state.pending.some((p) => p.needsConfirm) ? "pending" : "window";
       show("triage");
       const subs = PG.detectSubscriptions(rows);
-      if (subs.length) {
+      const hasFinance = finLabels.length > 0;
+      const hasSubs = subs.length > 0;
+      if (hasFinance) {
+        // 单一面板：分流统计 + 体检内容（如命中）+ 两路动作，避免 openSheet 互相覆盖
+        openSheet("支付宝账单分流", `
+          <p class="sheet-hint">已认出 ${rows.length} 单，其中 <b>${finLabels.join("、")}</b> 已分流到资金案卷；其余 ${ticketRows.length} 单进入消费票分拣。</p>
+          ${hasSubs ? billCheckRows(subs) : ""}
+          <div class="sheet-actions">
+            <button class="btn primary" id="billFinanceCreate" type="button">去建资金案卷</button>
+            <button class="btn ghost" id="billFinanceCancel" type="button">${hasSubs ? "先分拣消费票" : "关闭"}</button>
+          </div>
+          ${hasSubs ? "" : `<p class="annual-note">分流只按账单里的关键词识别，是线索不是定性；是否构成资金问题以支付宝账单与合同为准。</p>`}`, () => {
+          $("#billFinanceCancel").addEventListener("click", closeSheet);
+          $("#billFinanceCreate").addEventListener("click", () => {
+            closeSheet();
+            const first = financeRows[0];
+            openFinanceBuilder(first.financeType, {
+              merchant: first.merchant,
+              amount: first.amount,
+              date: first.date,
+              orderNo: "",
+              channel: first.channel || "alipay",
+              notes: `支付宝账单识别：${FINANCE_LABEL[first.billType] || "资金类账单"}，共 ${financeRows.length} 笔。先核对账单再办理。`
+            });
+          });
+          if (hasSubs) bindBillCheckActions(subs);
+        });
+      } else if (hasSubs) {
         openBillCheckSheet(subs, rows);
-        toast(`认出 ${rows.length} 单，${subs.length} 笔可能自动续费`);
       } else {
         closeSheet();
-        toast(`认出 ${rows.length} 单，没发现明显的自动续费`);
       }
+      const subTip = hasSubs ? `${subs.length} 笔可能自动续费` : "没发现明显的自动续费";
+      const finTip = hasFinance ? `，${finLabels.join("、")} 已分流资金案卷` : "";
+      toast(`认出 ${rows.length} 单，${subTip}${finTip}`);
     });
   }
 

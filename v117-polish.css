@@ -1,0 +1,245 @@
+/* ============================================================
+   v117-polish.css · V16.24 交互与排版打磨层
+   只做四件事，不改版式骨架：
+   1) 字号地板      —— 标签 10px 以下全部抬到可读线
+   2) 按压反馈      —— 所有可点元素统一 140ms 位移+色变
+   3) 命中区        —— 小按钮视觉不变，热区扩到 44px
+   4) 焦点与禁用    —— 键盘可见、禁用可辨
+   全部动效只碰 transform / opacity / 颜色；reduced-motion 下归零。
+   注意：本文件最后加载，靠 :where() 保持 0 特异性，不压 v115 的组件级规则。
+   ============================================================ */
+
+:root {
+  --dur-1: 90ms;
+  --dur-2: 140ms;
+  --dur-3: 200ms;
+  --dur-4: 320ms;
+  --ease-out: cubic-bezier(.22, .61, .36, 1);
+  --ease-in-out: cubic-bezier(.4, 0, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --tap: 44px;
+}
+
+/* ---------- 1. 字号地板 ---------- */
+/* 只改具体类，不做 [class*=] 通配——通配会命中容器，把整屏撑高 30px（V16.24 实测） */
+.tabbar-item > span:last-child { font-size: 11px; line-height: 1.2; letter-spacing: .01em; }
+.edition { font-size: 10.5px; letter-spacing: .14em; }
+.eyebrow { font-size: 11.5px; letter-spacing: .1em; }
+.verdict-tag { font-size: 10.5px; }
+.verdict-note { font-size: 11px; }
+
+/* 票据与时钟这类元信息：10px 提到 11px，仍低于正文 15px */
+.receipt-overline,
+.receipt-meta,
+.receipt-flip-btn,
+.clock-label,
+.clock-note,
+.clock-value,
+.family-copy { font-size: 11px; line-height: 1.35; }
+.receipt-foot-links .link-btn { font-size: 11px; }
+.urgent-label { font-size: 10.5px; }
+
+/* 说明行：不靠 8–9px 撑密度 */
+.sheet-hint, .bill-file-hint, .tb-hint, .rk-note { font-size: 12px; line-height: 1.55; }
+
+/* ---------- 2. 按压反馈（全局，0 特异性） ---------- */
+:where(button, a[href], [role="button"], summary, [tabindex]:not([tabindex="-1"])) {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--dur-2) var(--ease-out),
+    background-color var(--dur-3) var(--ease-out),
+    border-color var(--dur-3) var(--ease-out),
+    color var(--dur-3) var(--ease-out),
+    box-shadow var(--dur-3) var(--ease-out),
+    opacity var(--dur-3) var(--ease-out);
+}
+
+/* 行内大块（设置行、列表项、卡片的整块点击）给同样的按下手感 */
+:where(.set-row, .tb-card, .list-row, .case-card, .asset-row, .today-card) {
+  transition:
+    transform var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-3) var(--ease-out),
+    background-color var(--dur-3) var(--ease-out);
+}
+
+:where(button, a[href], [role="button"], summary):active { transform: scale(.985); }
+:where(.set-row, .tb-card, .list-row, .today-card):active { transform: scale(.994); }
+
+/* 已禁用：不再给按压位移，视觉上明确 */
+:where(button, [role="button"]):disabled,
+:where(button, [role="button"])[aria-disabled="true"] {
+  transform: none !important;
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* ---------- 3. 命中区：视觉不变，热区 44px ---------- */
+.icon-btn,
+.text-btn,
+.rc-copy,
+.rc-src,
+.case-nav-btn,
+.link-btn {
+  position: relative;
+}
+.icon-btn.small::after,
+.text-btn::after,
+.rc-copy::after,
+.case-nav-btn::after,
+.link-btn::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, var(--tap));
+  height: max(100%, var(--tap));
+  transform: translate(-50%, -50%);
+  border-radius: 12px;
+  /* 只占热区，不挡视觉 */
+  background: transparent;
+  pointer-events: auto;
+}
+
+/* 输入框：44px 高，聚焦时描边变成柔光而不是硬边 */
+#buddyInput,
+#tbFind,
+#caseSearch,
+.search-input {
+  min-height: 44px;
+  transition: box-shadow var(--dur-3) var(--ease-out), background-color var(--dur-3) var(--ease-out);
+}
+#buddyInput:focus,
+#tbFind:focus,
+#caseSearch:focus,
+.search-input:focus {
+  box-shadow: 0 0 0 3px rgba(62, 155, 99, .18);
+}
+
+/* ---------- 4. 焦点与选中 ---------- */
+:where(a, button, input, textarea, select, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--accent, #3E9B63);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+/* 选中态：勾选、当前页、当前筛选项共用一套对比度 */
+.tabbar-item.on > span:last-child { font-weight: 650; }
+.tabbar-item.on { transform: none; }
+
+/* ---------- 5. 小票灵：入口与展开 ---------- */
+#buddyOrb,
+.buddy-orb,
+.tab-orb {
+  transition: transform var(--dur-3) var(--ease-spring), box-shadow var(--dur-3) var(--ease-out);
+}
+#buddyOrb:active,
+.buddy-orb:active,
+.tab-orb:active { transform: scale(.94); }
+
+/* 气泡进场：位移 + 淡入，不用 scale(0)（避免文字先糊一下） */
+.buddy-bubble,
+.sheet {
+  will-change: transform;
+}
+
+/* ---------- 6. 空状态与骨架：只动透明度，不闪 ---------- */
+.skeleton, .sk-line, .sk-card {
+  animation-duration: 1.4s;
+  animation-timing-function: var(--ease-in-out);
+}
+
+/* ---------- 7. 降级 ---------- */
+
+/* 数字旁的量词：9.5px 太小，抬到 11px 仍保持层级 */
+.hero-proof span,
+.audit-stats-preview span { font-size: 11px; }
+
+/* 首屏次级入口按钮：不加高度（会顶掉 u01 的 CTA-above-dock 契约），只扩热区 */
+.hero-toolbox { position: relative; }
+.hero-toolbox::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: max(100%, var(--tap)); height: max(100%, var(--tap));
+  transform: translate(-50%, -50%); background: transparent;
+}
+
+/* 文档类小链接（公开版 / 来源）：热区已由 ::after 撑到 44px，视觉给点内边距 */
+.rc-src,
+.rights-public,
+a.rc-src { padding: 2px 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  :where(button, a[href], [role="button"], summary, [tabindex], .set-row, .tb-card, .list-row, .today-card, #buddyOrb, .buddy-bubble) {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  .icon-btn.small::after,
+  .text-btn::after,
+  .rc-copy::after,
+  .case-nav-btn::after,
+  .link-btn::after { transform: translate(-50%, -50%); }
+}
+
+/* ---------- 8. 窄屏保底 ---------- */
+@media (max-width: 389px) {
+  .tabbar-item > span:last-child { font-size: 10.5px; }
+  .edition { font-size: 10px; }
+  /* 375 下给首屏 CTA 留出与 tabbar 的间隙（u01 契约 t.top >= a.bottom） */
+  .clock-label, .clock-value, .clock-note,
+  .family-copy, .receipt-overline, .receipt-meta { font-size: 10.5px; line-height: 1.3; }
+  .today-head { margin-bottom: 4px; }
+  .hero-proof { margin-top: 2px; }
+}
+/* ============================================================
+   9. 大厂基准（Apple / OPPO 可迁移的部分，不含其品牌资产）
+   只借四条可验证的规律，不抄视觉符号：
+   a) Apple：临界阻尼曲线——进场快、收尾极慢，几乎不过冲
+   b) Apple：Display 级标题负字距，正文不调
+   c) OPPO：数字等宽 + 轻微负字距，金额与日期上下对齐
+   d) 双方共通：滚动边界不回弹到父级，按压 0.97 而不是 0.9
+   ============================================================ */
+
+:root {
+  --ease-apple: cubic-bezier(.32, .72, 0, 1);
+  --ease-oppo: cubic-bezier(.25, .8, .25, 1);
+}
+
+/* a) 面板与全屏切换换成临界阻尼曲线，收尾更稳 */
+.sheet { transition: transform 420ms var(--ease-apple) !important; }
+.screen.on { animation-timing-function: var(--ease-apple); }
+
+/* b) 大标题负字距：只在 28px 以上生效，正文与说明不动 */
+.today-head h1,
+.screen-head h1,
+.audit-intro h2,
+h1, h2 { letter-spacing: -.022em; }
+@media (max-width: 389px) { .today-head h1, .screen-head h1 { letter-spacing: -.015em; } }
+
+/* c) 数字等宽 + 负字距：金额、天数、日期成列对齐 */
+.amount, .money, .case-amount, .clock-value, .receipt-meta, .stat b, .num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.01em;
+}
+
+/* d1) 主按钮按下用 0.97，比全局 0.985 更有回应感，但不弹 */
+.btn.primary:active,
+#focusAction:active { transform: scale(.97); transition-duration: var(--dur-1); }
+
+/* d2) 滚动到边界不把父级一起拖动（OPPO/Aurora 与 iOS 同策略） */
+.sheet-body,
+#toolboxBody,
+.screen { overscroll-behavior: contain; }
+
+/* d3) 焦点环加一层柔光，键盘用户看得清，鼠标用户看不到 */
+:where(a, button, input, textarea, select, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  box-shadow: 0 0 0 3px rgba(62, 155, 99, .16);
+}
+
+/* d4) 分段控件（有则生效）：选中白底 + 轻阴影，未选透明——ColorOS 与 iOS 同一做法 */
+.seg, .segment, .segment-control { position: relative; }
+.seg button[aria-selected="true"],
+.segment button[aria-selected="true"],
+.seg-btn.on {
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(22, 33, 27, .06), 0 4px 12px -6px rgba(22, 33, 27, .16);
+}

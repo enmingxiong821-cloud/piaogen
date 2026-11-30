@@ -105,11 +105,15 @@
 .spirit-mouth { transform-box: fill-box; transform-origin: center; }
 /* 说话：嘴巴换成小 O，再回来 */
 .spirit-mascot.talking .spirit-mouth { animation: spiritTalk 320ms ease-in-out 3; }
-.spirit-mascot.happy .spirit-mouth { d: path("M42.5 57.5c3.2 6 11.8 6 15 0"); }
+.spirit-mascot.happy .spirit-mouth { d: path("M51.5 58c3.4 6.6 13.6 6.6 17 0"); }
 .spirit-mascot.happy .spirit-body { transform: translateY(-3px) rotate(-1.2deg); }
 
-/* 挥手：右臂摆两下 */
-.spirit-mascot.wave .spirit-arm-r { transform-box: fill-box; transform-origin: left center; animation: spiritWave 620ms ease-in-out 2; }
+/* 小手是剪影的一部分（不做成贴上去的两个胶囊），挥手改成整只左晃两下 */
+.spirit-mascot.wave .spirit-body {
+  transform-box: fill-box;
+  transform-origin: 50% 94%;
+  animation: spiritWave 640ms ease-in-out 2;
+}
 
 /* 笑眼：点它时 ^ ^ 取代圆眼，120ms 交叉 */
 .spirit-eye-happy { opacity: 0; transition: opacity 140ms ease; }
@@ -124,7 +128,7 @@
 /* 思考态：头轻晃 + 眼珠左右找，嘴变小小一个圈 */
 .spirit-mascot.thinking .spirit-body { animation: spiritThink 1.5s ease-in-out infinite; }
 .spirit-mascot.thinking .spirit-face { animation: spiritLook 1.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.spirit-mascot.thinking .spirit-mouth { d: path("M47.6 60.5a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0"); }
+.spirit-mascot.thinking .spirit-mouth { d: path("M57.5 62.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0"); }
 .spirit-mascot.thinking .spirit-eye-happy { opacity: 0; }
 
 /* 出场：第一次进助手页时弹一下 */
@@ -362,7 +366,8 @@
 }
 @keyframes spiritWave {
   0%, 100% { transform: rotate(0deg); }
-  50%      { transform: rotate(-18deg); }
+  25%      { transform: rotate(-4.5deg); }
+  65%      { transform: rotate(3deg); }
 }
 @keyframes spiritThink {
   0%, 100% { transform: rotate(-2deg) translateY(0); }

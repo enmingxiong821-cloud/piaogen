@@ -47,8 +47,8 @@
 /* 角色本身给到应得的尺寸 */
 [data-screen="ai"] .spirit-mascot,
 [data-screen="ai"] .spirit-mascot svg {
-  width: 150px;
-  height: 154px;
+  width: 152px;
+  height: 152px;
 }
 [data-screen="ai"] .spirit-mascot { margin: 0 0 -4px; }
 /* 纸要离开桌面：一层真实阴影 + 一点白边高光 */
@@ -385,7 +385,7 @@
     padding: 2px 0;
   }
   [data-screen="ai"] .spirit-mascot,
-  [data-screen="ai"] .spirit-mascot svg { width: 176px; height: 180px; }
+  [data-screen="ai"] .spirit-mascot svg { width: 178px; height: 178px; }
   [data-screen="ai"] .spirit-stage::after { width: 176px; margin-left: -88px; bottom: 40px; }
   [data-screen="ai"] .spirit-bubble { max-width: 380px; }
   [data-screen="ai"] .spirit-bubble p { font-size: 15.5px; }
@@ -399,7 +399,7 @@
 /* ---------- 11 窄屏 ---------- */
 @media (max-width: 389px) {
   [data-screen="ai"] .spirit-mascot,
-  [data-screen="ai"] .spirit-mascot svg { width: 138px; height: 142px; }
+  [data-screen="ai"] .spirit-mascot svg { width: 138px; height: 138px; }
   [data-screen="ai"] .spirit-bubble { max-width: 276px; }
   [data-screen="ai"] .spirit-bubble p { font-size: 14px; }
   [data-screen="ai"] .agent-send { width: 46px; height: 46px; min-width: 46px; }

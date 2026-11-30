@@ -1,7 +1,7 @@
 (function () {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const APP_VER = "V16.24";
+  const APP_VER = "V16.25";
   const STORE_KEY = "piaogen.v0.tickets";
 const COUPON_KEY = "piaogen.v0.coupons";
 const POINT_KEY = "piaogen.v0.points";
@@ -1049,7 +1049,8 @@ const POINT_KEY = "piaogen.v0.points";
     alipayBillType, alipayBillSummary, // 测试钩子：v1621_smoke.py 校验支付宝账单分流
     evStamp, evFingerprint, APP_VER, openImageZoom, closeImageZoom, // 测试钩子：v163/v167
     financeTypes: FINANCE_TYPES, // 测试钩子：v1622_smoke.py 校验支付宝官方路径
-    promiseAudit, packLines, openFinanceCase, speak // 测试钩子：v164_smoke.py 校验承诺兑现与材料包打印
+    promiseAudit, packLines, openFinanceCase, speak, // 测试钩子：v164_smoke.py 校验承诺兑现与材料包打印
+    buddyNudgeMessage // V16.25：助手页小票灵主动说话，复用同一套排序
   };
 
   let sheetReturnFocus = null;

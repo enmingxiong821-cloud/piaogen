@@ -243,3 +243,19 @@ h1, h2 { letter-spacing: -.022em; }
   background: #fff;
   box-shadow: 0 1px 2px rgba(22, 33, 27, .06), 0 4px 12px -6px rgba(22, 33, 27, .16);
 }
+
+/* ---------- 10 补充地板（V16.26） ----------
+   <small> 在票据、卡脚、统计里大量出现，改前 10–10.5px；
+   它是叶子元素，不会命中容器，抬到 11px 没有版式风险。
+   #intakeText 是唯一的无过渡输入框，补 180ms 状态过渡。 */
+small { font-size: 11px; }
+.verdict-tag { font-size: 11px; }
+input,
+textarea,
+select {
+  transition: box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+@media (max-width: 389px) {
+  small { font-size: 10.5px; }
+  .verdict-tag { font-size: 10.5px; }
+}

@@ -49,7 +49,7 @@
       </tr>
       <tr>
         <td><strong>支付宝入口参数<br><small>V16.19 新增</small></strong></td>
-        <td>统一契约 <code>?from=alipay|alipay-mini|alipay-bill&amp;biz=refund|price|renew|prepaid|installment|insurance|payment&amp;order=&amp;merchant=&amp;product=&amp;amount=&amp;date=</code>：退款/价保落<strong>消费票案卷</strong>，续费/预付/分期/保险/支付争议落<strong>资金案卷并预填表单</strong>；同订单号去重；来源只认白名单，字段全部裁剪长度。案卷页出现「来自支付宝」条：回到支付宝 / 订阅到期提醒 / 复制回执。</td>
+        <td>统一契约 <code>?from=alipay|alipay-mini|alipay-bill|alipay-afterpay&amp;biz=refund|price|renew|prepaid|installment|insurance|payment|hubei|credit&amp;order=&amp;merchant=&amp;product=&amp;amount=&amp;date=</code>：退款/价保落<strong>消费票案卷</strong>，续费/预付/分期/保险/支付争议/花呗落<strong>资金案卷并预填表单</strong>；同订单号去重；来源只认白名单，字段全部裁剪长度。案卷页出现「来自支付宝」条：回到支付宝 / 订阅到期提醒 / 复制回执 / 回执卡图片。</td>
         <td>真实支付结果页回调与账单跳转要在商家侧配置；深链需小程序 appId；订阅需模板 ID。</td>
         <td><code>python alipay_loop_smoke.py</code> 15/15；手测：带上面参数打开即可看到案卷与入口条。</td>
       </tr>
@@ -87,8 +87,8 @@
       <tr><td>① 入口</td><td>支付宝侧链接带 <code>from/biz/order/amount</code> 打开票根，自动建案并落到对应页</td><td>商家页 / 小程序 / 账单分享；参数契约已实现</td></tr>
       <tr><td>② 查询（可选）</td><td>有商户凭据时，云函数 <code>alipay.trade.query</code> 回填金额、状态、时间；无凭据回 <code>not_configured</code></td><td>AppID + 应用私钥 + 支付宝公钥</td></tr>
       <tr><td>③ 办理</td><td>权利窗口、证据门、诉求、材料包（本机生成）</td><td>票根本体，已实现</td></tr>
-      <tr><td>④ 回执</td><td>「复制回执」把案卷号、订单号、金额、状态整理成可粘贴文本，回填到支付宝客服对话或商家会话</td><td>已实现（本机，未上传）</td></tr>
-      <tr><td>⑤ 提醒回流</td><td>案卷页「订阅到期提醒」：小程序内唤起 <code>requestSubscribeMessage</code>；壳外复制模板载荷</td><td>需开放平台订阅模板 ID</td></tr>
+      <tr><td>④ 回执</td><td>「复制回执」把案卷号、订单号、金额、状态整理成可粘贴文本；「回执卡图片」画一张 1080×720 的客服沟通卡直接下载，可发支付宝客服</td><td>已实现（本机，未上传）</td></tr>
+      <tr><td>⑤ 提醒回流</td><td>案卷页「订阅到期提醒」：小程序内唤起 <code>requestSubscribeMessage</code>；壳外复制模板载荷。字段名可在设置 → 支付宝配置里改成申请到的模板真实名</td><td>需开放平台订阅模板 ID</td></tr>
       <tr><td>⑥ 回到支付宝</td><td>小程序内 <code>my.postMessage</code> 让壳层 <code>navigateBack</code>；壳外走 <code>alipays://</code> 深链</td><td>需小程序 appId 与页面配置</td></tr>
     </tbody>
   </table>
@@ -149,6 +149,15 @@
     <li><code>alipay-bridge.js</code>：入口解析、票/资金映射、深链、订阅载荷、回执文本，纯函数，可单测。</li>
     <li>案卷页「来自支付宝」条与三个动作；小程序壳新增 <code>back-to-alipay</code> 消息与参数透传。</li>
     <li><code>alipay_loop_smoke.py</code> 15/15：入口建案、字段带入、去重、资金表单预填、深链格式、订阅载荷、回执复制、非白名单不建案、390 无溢出。</li>
+  </ul>
+
+  <h2>5.6 本轮新增（V16.20，2026-11-30）</h2>
+  <ul>
+    <li><strong>回执卡图片</strong>：案卷页「来自支付宝」条新增第四动作，用 canvas 画一张 1080×720 的客服沟通卡直接下载，比贴一段文字更省事；不上传、不存图。</li>
+    <li><strong>支付宝配置面板</strong>：设置页新增「支付宝配置」——小程序 appId 与订阅模板字段映射，只存本机 localStorage；appId 写入后「回到支付宝」深链立即可用。</li>
+    <li><strong>订阅字段映射可配置</strong>：订阅载荷的字段名默认走支付宝模板惯例 <code>thing1/date2/amount3/thing4</code>，申请到模板后在设置页改成真实字段名，载荷跟着变。</li>
+    <li><strong>业务类型扩展</strong>：<code>biz</code> 新增 <code>hubei</code>（花呗分期）与 <code>credit</code>（花呗未还/账单争议），都落资金案卷。</li>
+    <li><code>v1620_smoke.py</code> 15/15：四动作、回执卡结构与触发、配置面板、appId 保存、深链可用、字段映射默认/自定义/重置、版本与样式。</li>
   </ul>
 
   <h2>6. 本轮新增（V16.1，2026-11-28）</h2>

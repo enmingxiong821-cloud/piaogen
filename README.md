@@ -1,6 +1,18 @@
 # 票根 V0
 ### 付款之后的消费权利 OS · 可运行 Web 版
 
+> 2026-11-30 V16.20（已部署 GitHub Pages 与 CloudBase）：**支付宝生态完善——回执卡图片 + 配置面板 + 订阅字段映射**。
+> 案卷页「来自支付宝」条新增第四动作「回执卡图片」：canvas 画一张 1080×720 的客服沟通卡直接下载，可发支付宝客服，比贴一段文字更省事；不上传、不存图。
+> 设置页新增「支付宝配置」面板：小程序 appId 与订阅模板字段映射，只存本机 localStorage 不上传；填了 appId 后「回到支付宝」深链立即可用，留空则明确提示不可用。
+> 订阅载荷字段名默认走支付宝模板惯例 `thing1/date2/amount3/thing4`，申请到模板后在设置页改成真实字段名，载荷跟着变，可一键恢复默认。
+> `biz` 扩展 `hubei`（花呗分期）与 `credit`（花呗未还/账单争议），均落资金案卷。新增 `v1620_smoke.py` 15/15；回归 `alipay_loop_smoke` 15/15、`v1618` 16/16、`live_check` 35/35、`test_users` 118/118。sw `piaogen-v16-20` / 资源 `?v=161`；新增 `v116.css`。
+>
+> 2026-11-29 V16.19（已部署 GitHub Pages 与 CloudBase，106 文件）：**支付宝入口闭环，从带参数跳转到建案、回执、回支付宝**。
+> 新增 `alipay-bridge.js`：入口参数白名单 `from/biz/order/merchant/product/amount/date` 解析；`biz` 分流——`refund`/`price` 走消费票案卷，`renew`/`prepaid`/`installment`/`insurance`/`payment` 走资金案卷并预填商家、金额、日期、订单号。
+> 案卷页新增「来自支付宝」条三个动作：回到支付宝（生成 `alipays://platformapi/startapp` 深链，未配 AppID 时明确提示不可用）、订阅到期提醒（复制订阅消息载荷）、复制回执（本机生成，未上传服务器）。
+> 同一 `order` 重复进入不重复建案；非白名单 `from` 一律不建案，当作普通访问。小程序壳 `alipay-mini/` 加参数透传与 `back-to-alipay` 消息。
+> 新增 `alipay_loop_smoke.py` 15/15（本地与两站），回归 `v1618_smoke.py` 16/16、`live_check` 35/35。sw `piaogen-v16-19` / 资源 `?v=160`；ZIP 106 文件 / 36,601,344 字节 / SHA-256 见 `接管_2026-11-23/HANDOFF.json`。**未接入**：真实回调、交易查询上生产、订阅模板、小程序审核、阿宝调用，缺主体与凭据，详见 `接入清单_支付宝.md`。
+>
 > 2026-11-29 V16.18（已部署 GitHub Pages 与 CloudBase，105 文件）：**把「不一致」补平，不加功能**。
 > 案卷列表、今日工具格、订阅日历、助手气泡、办事台入口、周报、家庭条去描边，改阴影分层；状态胶囊保留语义色边。
 > 「不适用」权利行轨道改虚线、不画进度点；「待确认」同样不画——没有数据就没有位置。
@@ -201,6 +213,22 @@
 **国内备用**：https://xiongxiongkaifa-d4flmaia4021b1d1-1506832756.tcloudbaseapp.com/piaogen/
 （腾讯 CloudBase 上海，直连 439ms；默认域名会先弹“风险提醒”，点一次“确定访问”即可）
 
+**支付宝入口契约**（V16.19，可直接拼给任何页面跳转）：
+
+| 参数 | 取值 |
+|---|---|
+| `from` | `alipay` `alipay-mini` `alipay-bill` `alipay-afterpay`（不在白名单不建案） |
+| `biz` | `refund` `price` → 消费票；`renew` `prepaid` `installment` `insurance` `payment` → 资金案卷 |
+| `order` | ≤40 字符，同订单不重复建案 |
+| `merchant` `product` `amount` `date` | 商家 40 / 商品 60 / 金额>0 且 <1e8 / `YYYY-M-D`，越界按缺省 |
+
+```text
+…/piaogen/?from=alipay&biz=refund&order=A20261130001&merchant=天猫超市&product=空气炸锅&amount=299&date=2026-11-30
+…/piaogen/?from=alipay&biz=renew&merchant=某视频会员&amount=25&date=2026-11-30&order=R20261130001
+```
+
+深链、订阅载荷、回执与小程序 URL 见 `alipay-bridge.js`；逐项接入状态与资质缺口见 `接入清单_支付宝.md`。
+
 长期最优仍是腾讯 **EdgeOne Makers 国内站**（免费版 0 元/月，支持微信扫码 / `+86` 注册，
 `https://console.cloud.tencent.com/edgeone/makers`），但已验证：登录并部署成功后，预设域名仍然 401，公开访问必须绑定已备案自定义域名，
 零成本、不备案做不到。不要用国际站 `console.tencentcloud.com` 的美国注册地账号。
@@ -391,16 +419,17 @@ docker run --rm -p 8765:80 piaogen-v0
 
 | 用途 | 地址 | 说明 |
 |---|---|---|
-| 投稿主链接 | https://enmingxiong821-cloud.github.io/piaogen/ | 点开即进首页，无中间页；V12.0，sw `piaogen-v12-0`（commit `b2f5020`） |
+| 投稿主链接 | https://enmingxiong821-cloud.github.io/piaogen/ | 点开即进首页，无中间页；V16.19，sw `piaogen-v16-19`（commit `8720598`） |
 | 真人测试直链 | https://enmingxiong821-cloud.github.io/piaogen/?test=1 | 直达测试台，手机可直接发给测试者 |
 | 国内备用 | https://xiongxiongkaifa-d4flmaia4021b1d1-1506832756.tcloudbaseapp.com/piaogen/ | 腾讯 CloudBase 上海，直连 439ms；默认域名会先弹“风险提醒”，点一次“确定访问”即可 |
 
 这是纯静态站点，也可直接部署到 Netlify / Vercel / Cloudflare Pages / 任意静态文件服务器。
 `netlify.toml` / `vercel.json` 已放好；Netlify 可直接拖 `v0/` 文件夹，Vercel 导入后不用 build command。
 
-CloudBase 更新命令（V12.0 共 80 个文件，带 `--verify`）：
+CloudBase 更新命令（V16.19 共 106 个文件，带 `--verify`）：
 
 ```powershell
+$env:MSYS_NO_PATHCONV=1
 tcb hosting deploy ./dist_app/piaogen-app piaogen -e xiongxiongkaifa-d4flmaia4021b1d1 --safe --verify --concurrency 8 --retry-count 3 --json
 ```
 

@@ -1,7 +1,7 @@
 (function () {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const APP_VER = "V16.19";
+  const APP_VER = "V16.20";
   const STORE_KEY = "piaogen.v0.tickets";
 const COUPON_KEY = "piaogen.v0.coupons";
 const POINT_KEY = "piaogen.v0.points";
@@ -4856,8 +4856,9 @@ const POINT_KEY = "piaogen.v0.points";
           <button class="btn ghost" type="button" data-alipay-back>回到支付宝</button>
           <button class="btn ghost" type="button" data-alipay-sub>订阅到期提醒</button>
           <button class="btn ghost" type="button" data-alipay-receipt>复制回执</button>
+          <button class="btn ghost" type="button" data-alipay-card>回执卡图片</button>
         </div>
-        <small>回执与提醒都在本机生成，未上传服务器；深链需先在开放平台配好小程序 appId。</small>
+        <small>回执与提醒都在本机生成，未上传服务器；深链需在设置 → 支付宝配置里填小程序 appId。</small>
       </div>` : ""}
       ${(() => {
         const c = caseCompleteness(ticket);
@@ -5081,7 +5082,7 @@ const POINT_KEY = "piaogen.v0.points";
     const alipayBack = document.querySelector("[data-alipay-back]");
     if (alipayBack) alipayBack.addEventListener("click", () => {
       if (inMiniShell() && postToShell({ type: "back-to-alipay", caseId: result.caseId })) { toast("已回到支付宝"); return; }
-      const link = window.PGAlipayBridge ? window.PGAlipayBridge.deepLink({ appId: window.PG_ALIPAY_APP_ID, query: { caseId: result.caseId } }) : { ok: false };
+      const link = window.PGAlipayBridge ? window.PGAlipayBridge.deepLink({ query: { caseId: result.caseId } }) : { ok: false };
       if (!link.ok) { toast("未配置小程序 appId：在 alipay.html 看接入清单"); return; }
       location.href = link.url;
     });
@@ -5101,6 +5102,8 @@ const POINT_KEY = "piaogen.v0.points";
         navigator.clipboard.writeText(text).then(() => toast("回执已复制，可粘到支付宝客服对话")).catch(() => toast("复制失败"));
       } else toast("浏览器不让复制");
     });
+    const alipayCard = document.querySelector("[data-alipay-card]");
+    if (alipayCard) alipayCard.addEventListener("click", () => alipayReceiptCard(ticket, result.caseId));
     const caseGateEdit = document.querySelector("[data-case-edit]");
     if (caseGateEdit) caseGateEdit.addEventListener("click", () => openCaseEdit(ticket));
     if ($("#caseConflictEdit")) $("#caseConflictEdit").addEventListener("click", () => openCaseEdit(ticket));
@@ -8927,6 +8930,69 @@ const POINT_KEY = "piaogen.v0.points";
     }, "image/png");
   }
 
+  /** 回执卡图片：案卷页「来自支付宝」条第四个动作，画完直接下载，不上传。 */
+  function alipayReceiptCard(ticket, caseId) {
+    if (!window.PGAlipayBridge || typeof window.PGAlipayBridge.receiptCard !== "function") {
+      toast("支付宝桥未就绪");
+      return;
+    }
+    const card = window.PGAlipayBridge.receiptCard(ticket, caseId);
+    const W = 1080, H = 720;
+    const cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const g = cv.getContext("2d");
+    g.fillStyle = "#F7F6F1"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#3E9B63"; g.fillRect(0, 0, W, 12);
+    g.fillStyle = "#3E9B63"; g.beginPath(); g.arc(110, 110, 36, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#FFFFFF"; g.font = '700 32px "Noto Sans SC","Microsoft YaHei UI",sans-serif';
+    g.fillText("票", 95, 122);
+    g.fillStyle = "#16211B"; g.font = '800 38px "Noto Sans SC","Microsoft YaHei UI",sans-serif';
+    g.fillText("票根回执", 166, 116);
+    g.fillStyle = "#8E988F"; g.font = '400 18px "Noto Sans SC","Microsoft YaHei UI",sans-serif';
+    g.fillText("支付宝侧沟通用 · 本机生成未上传", 166, 148);
+
+    g.fillStyle = "#5B665E"; g.font = '400 22px "Noto Sans SC","Microsoft YaHei UI",sans-serif';
+    g.fillText("商家", 88, 232);
+    g.fillStyle = "#16211B"; g.font = '700 44px "Noto Sans SC","Microsoft YaHei UI",sans-serif';
+    let merchant = card.merchant;
+    while (merchant.length > 1 && g.measureText(merchant).width > W - 176) merchant = merchant.slice(0, -1);
+    g.fillText(merchant, 88, 290);
+    g.fillStyle = "#276B46"; g.font = '600 72px "Bahnschrift","Segoe UI Variable Display",sans-serif';
+    g.fillText(`¥${card.amount}`, 88, 388);
+    g.fillStyle = "#5B665E"; g.font = '400 22px "Noto Sans SC","Microsoft YaHei UI",sans-serif';
+    g.fillText(`${card.date} · ${card.product}`, 88, 424);
+
+    g.strokeStyle = "#E9E5D9"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(88, 470); g.lineTo(W - 88, 470); g.stroke();
+    const rows = [
+      ["案卷号", card.title.replace("票根回执 · ", "")],
+      ["订单号", card.orderNo || "—"],
+      ["办理状态", card.status],
+      ["最急权利", card.right]
+    ];
+    rows.forEach(([label, value], i) => {
+      const y = 518 + i * 44;
+      g.fillStyle = "#5B665E"; g.font = '400 22px "Noto Sans SC","Microsoft YaHei UI",sans-serif';
+      g.fillText(label, 88, y);
+      g.fillStyle = "#16211B"; g.font = '600 24px "Noto Sans SC","Microsoft YaHei UI",sans-serif';
+      let text = String(value);
+      while (text.length > 1 && g.measureText(text).width > W - 320) text = text.slice(0, -1);
+      if (text !== String(value)) text = text.slice(0, -1) + "…";
+      g.fillText(text, 330, y);
+    });
+    g.fillStyle = "#8E988F"; g.font = '400 17px "Noto Sans SC","Microsoft YaHei UI",sans-serif';
+    g.fillText(card.note, 88, H - 46);
+    cv.toBlob((blob) => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `piaogen-receipt-${(ticket && ticket.id) || "case"}.png`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("回执卡已下载，可发给支付宝客服");
+    }, "image/png");
+  }
+
   function shareFinanceCard(c) {
     const def = FINANCE_TYPES[c.type] || FINANCE_TYPES.payment;
     const due = financeDeadline(c);
@@ -10394,6 +10460,55 @@ const POINT_KEY = "piaogen.v0.points";
     if (sc) sc.addEventListener("click", openSelfCheckSheet);
   }
 
+  function openAlipaySheet() {
+    if (!window.PGAlipayBridge) { toast("支付宝桥未加载"); return; }
+    const cfg = window.PGAlipayBridge.config();
+    // 键 = 模板字段名，label = 语义说明；四个是订阅载荷的默认字段
+    const tplFields = [
+      ["thing1", "商品名"],
+      ["date2", "日期"],
+      ["amount3", "金额"],
+      ["thing4", "提示语"]
+    ];
+    const tplRows = tplFields.map(([key, label]) => `
+      <div class="alipay-tpl-row">
+        <span>${escapeHtml(label)}</span>
+        <input class="alipay-tpl-input" data-tpl-key="${escapeHtml(key)}" value="${escapeHtml(cfg.template[key] || key)}" maxlength="32" aria-label="${escapeHtml(label)}" />
+      </div>`).join("");
+    openSheet("支付宝配置", `<p class="sheet-hint">配置两个东西：回支付宝深链要的<b>小程序 appId</b>，和订阅提醒的<b>模板字段映射</b>。都只保存在本机 localStorage，不上传。接入开放平台时，把字段名改成申请到的模板真实字段名。</p>
+      <div class="settings-list">
+        <div class="setting-row"><div><b>小程序 appId</b><small>回支付宝深链用；留空则「回到支付宝」按钮提示不可用</small></div></div>
+        <input id="alipayAppId" class="alipay-input" type="text" maxlength="32" value="${escapeHtml(cfg.appId)}" placeholder="例如：2021001234567890" />
+        <p class="setting-group-title" style="margin-top:14px">订阅模板字段映射</p>
+        <p class="sheet-hint" style="margin:0">开放平台申请到模板后，把这里的字段名改成模板里的真实名。当前映射：</p>
+        ${tplRows}
+      </div>
+      <div class="sheet-actions">
+        <button class="btn" id="alipaySave" type="button">保存本机配置</button>
+        <button class="btn ghost" id="alipayReset" type="button">恢复默认字段名</button>
+      </div>
+      <p class="sheet-hint" style="margin-top:10px">接真实订阅消息还需开放平台<b>订阅模板 ID + 用户授权</b>，属资质缺口，见 <a href="alipay.html" target="_blank" rel="noopener">支付宝接入面</a> 的逐项状态。</p>`, () => {
+      const appIdEl = $("#alipayAppId");
+      if (appIdEl) appIdEl.addEventListener("input", () => {
+        $("#alipayState").textContent = appIdEl.value.trim() ? "已配" : "未配";
+      });
+      const save = $("#alipaySave");
+      if (save) save.addEventListener("click", () => {
+        const patch = { appId: $("#alipayAppId").value.trim(), template: {} };
+        document.querySelectorAll(".alipay-tpl-input").forEach((input) => {
+          patch.template[input.dataset.tplKey] = input.value.trim();
+        });
+        const ok = window.PGAlipayBridge.writeConfig ? window.PGAlipayBridge.writeConfig(patch) : false;
+        toast(ok ? "支付宝配置已保存在本机" : "保存失败，请检查浏览器存储");
+      });
+      const reset = $("#alipayReset");
+      if (reset) reset.addEventListener("click", () => {
+        const ok = window.PGAlipayBridge.writeConfig ? window.PGAlipayBridge.writeConfig({ template: window.PGAlipayBridge.TPL_DEFAULT }) : false;
+        toast(ok ? "已恢复默认字段映射" : "重置失败");
+      });
+    });
+  }
+
   function openDevCallSheet() {
     const config = `{
   "mcpServers": {
@@ -10497,6 +10612,10 @@ curl -s -X POST …/piaogen-mcp -H "Content-Type: application/json" \\
     if (subs) subs.onclick = openSubsSheet;
     const cancelGuide = $("#openCancelGuide");
     if (cancelGuide) cancelGuide.onclick = openCancelGuideSheet;
+    const alipayCfg = $("#openAlipay");
+    if (alipayCfg) alipayCfg.onclick = openAlipaySheet;
+    const alipayState = $("#alipayState");
+    if (alipayState) alipayState.textContent = window.PGAlipayBridge && window.PGAlipayBridge.config().appId ? "已配" : "未配";
     const afterpay = $("#openAfterpay");
     if (afterpay) afterpay.onclick = () => window.open("afterpay.html", "_blank", "noopener");
     const miniapp = $("#openMiniapp");

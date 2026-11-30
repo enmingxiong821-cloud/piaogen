@@ -1,0 +1,57 @@
+/* ============================================================
+   V16.20 · 支付宝生态完善：回执卡图片 + 配置面板 + 订阅字段映射
+   红线：既有选择器全部保留（测试契约）；只动 transform/opacity；
+        prefers-reduced-motion 全归零；不新增依赖。
+   ============================================================ */
+
+/* ---------- 设置页「支付宝配置」面板 ---------- */
+.alipay-input{
+  display:block;width:100%;box-sizing:border-box;
+  min-height:44px;padding:10px 13px;margin-top:8px;
+  background:var(--surface,#FFFFFF);
+  border:1px solid var(--rule,#E9E5D9);
+  border-radius:16px;
+  color:var(--ink,#16211B);
+  font:500 14px/1.4 var(--sans,sans-serif);
+  -webkit-appearance:none;appearance:none;
+}
+.alipay-input:focus{outline:none;border-color:var(--brand,#3E9B63)}
+.alipay-input::placeholder{color:var(--muted,#8E988F)}
+
+.alipay-tpl-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:44px;padding:6px 13px;margin-top:6px;
+  background:var(--surface,#FFFFFF);
+  border:1px solid var(--rule,#E9E5D9);
+  border-radius:16px;
+}
+.alipay-tpl-row span{
+  color:var(--ink,#16211B);
+  font:600 14px/1.4 var(--sans,sans-serif);
+  flex:0 0 auto;
+}
+.alipay-tpl-input{
+  flex:1 1 auto;min-width:0;
+  min-height:32px;padding:5px 10px;
+  background:var(--sub,#F7F6F1);
+  border:1px solid transparent;
+  border-radius:10px;
+  color:var(--ink,#16211B);
+  font:500 13px/1.4 var(--num,Bahnschrift,sans-serif);
+  -webkit-appearance:none;appearance:none;text-align:right;
+}
+.alipay-tpl-input:focus{outline:none;border-color:var(--brand,#3E9B63);background:#FFFFFF}
+
+/* ---------- 案卷「来自支付宝」条四动作：窄屏竖排，宽屏横排 ---------- */
+.alipay-strip-acts{gap:8px}
+.alipay-strip-acts .btn:nth-child(4){
+  margin-top:0;
+}
+
+@media (min-width:760px){
+  .alipay-strip-acts .btn:nth-child(4){margin-top:0}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .alipay-input,.alipay-tpl-input,.alipay-tpl-row{transition:none}
+}

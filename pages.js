@@ -1,6 +1,7 @@
 /* 18屏具名任务界面；示例业务只在当前页会话内流转。 */
 import {demo,draft,esc,field,go,note,row,money,fundCases} from './demo-state.js';
 import {renderCaseChecks,renderCheckDirectory,renderTodayChecks} from './case-workbench.js';
+import {renderDual,renderReconcile,renderDailyThree,renderMetrics,renderCite,renderExits} from './ecosystem.js';
 const D=window.R2Data;
 const head=(id)=>{const s=D.screens.find(x=>x[0]===id);return `<header class="route-lead"><div><span class="page-kicker">${s[1]} · 合成示例</span><h1 tabindex="-1">${s[2]}</h1><p>${s[3]}</p></div><button data-back class="back-button">返回上一步</button></header>`;};
 const surface=(title,body,cls='')=>`<section class="task-surface ${cls}"><h2>${title}</h2>${body}</section>`;
@@ -69,7 +70,13 @@ const UV_TASKS=['从今天找到并打开一宗案卷','补一条未知日期并
 function uvBlock(){const u=demo.uv||{};const started=!!u.start;return surface('真人测试模式（P1–P5）',`<p>本区块只记录本机匿名编号、每项用时与成败，不上传。每位测试者开始前刷新页面，导出后清空。</p><div class="field"><label for="uv-id">测试者编号</label><input id="uv-id" value="${esc(u.id||'')}" placeholder="P1" autocomplete="off"><small>勿填姓名、电话或任何真实身份信息。</small></div><div class="actions"><button data-do="uv-start">${started?'重新开始计时':'开始计时'}</button><button data-do="uv-export">导出测试记录 JSON</button><button data-do="uv-reset">清空本轮</button></div><ol class="uv-tasks">${UV_TASKS.map((t,i)=>{const r=u.tasks?.[i];return `<li><b>${i+1}. ${t}</b><span>${r?`${r.result} · ${(r.ms/1000).toFixed(1)} 秒`:'未记录'}</span><div class="actions"><button data-do="uv-done" data-task="${i}" ${started?'':'disabled'}>完成</button><button data-do="uv-stuck" data-task="${i}" ${started?'':'disabled'}>卡住</button></div></li>`;}).join('')}</ol><p role="status" id="uv-status">${started?`计时中：已记录 ${Object.keys(u.tasks||{}).length}/5`:'先开始计时，再逐项记录。'}</p>`)}
 export function renderPage(id){
   if(id==='ai') return '';
-  const upgrades={today:renderTodayChecks,case:renderCaseChecks,toolbox:renderCheckDirectory};
+  const upgrades={
+    today:()=>renderTodayChecks()+renderDailyThree(),
+    case:()=>renderCaseChecks()+renderDual()+renderReconcile(),
+    toolbox:()=>renderCheckDirectory()+renderExits(),
+    annual:()=>renderMetrics(),
+    rights:()=>renderCite()
+  };
   const e=demo.entry,line=e?[e.raw.from&&'来源页 '+e.raw.from,e.raw.biz&&'业务类型 '+e.raw.biz,e.raw.order&&'订单 '+e.raw.order,e.raw.amount&&'金额 ¥'+e.raw.amount,e.raw.date&&'日期 '+e.raw.date,...(e.dropped.length?['已丢弃：'+e.dropped.join('、')]:[])].filter(Boolean).join(' · '):'';
   const strip=e&&(id==='case'||id==='financeCase')?`<div class="entry-strip" role="note"><b>来自支付宝入口</b><span>${esc(line||'仅来源页')}</span><small>入口参数只是线索，不证明交易成立；金额与日期仍待本人核对，票根不代登录、不代提交、不收款。</small></div>`:'';
   return head(id)+strip+(routes[id]?.()||'')+(upgrades[id]?.()||'');

@@ -1,5 +1,5 @@
 /* 票根 R3 Service Worker：网络优先，失败回缓存；不缓存跨域请求，不缓存带查询参数的 API。 */
-const CACHE = 'piaogen-r3-v2';
+const CACHE = 'piaogen-r3-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg',
   './styles.css', './pages.css', './companion-upgrade.css', './layout-polish.css',
   './companion-window.css', './interaction-system.css', './case-workbench.css', './preferences.css',
@@ -7,7 +7,7 @@ const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg',
   './api-client.js', './memory.js', './viewer.js', './behavior.js', './interaction-system.js',
   './case-workbench.js', './case-checks.js', './companion-window.js', './avatar-editor.js',
   './preferences.js', './alipay-bridge.js', './channel-data.js',
-  './fusion.css', './rules.js', './realdata.js', './ingest.js'];
+  './fusion.css', './ecosystem.css', './ecosystem.js', './rules.js', './realdata.js', './ingest.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

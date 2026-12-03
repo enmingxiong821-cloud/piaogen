@@ -1,0 +1,82 @@
+/* 生态闭环层样式：双边、逐笔、三查、看板、引用校验、出口矩阵。
+   只用现有 V16 令牌；卡片不描边，靠阴影分层；390 下不横向溢出。 */
+.eco-block{margin-top:18px}
+.eco-block h2{font-size:20px;margin:0 0 8px}
+.eco-lead{color:var(--ink-2);font-size:14px;margin:0 0 12px;max-width:62ch}
+.eco-hint{color:var(--ink-3);font-size:12.5px;margin:10px 0 0;max-width:64ch}
+.eco-note{color:var(--ink-3);font-size:13px;margin:8px 0}
+
+.eco-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.eco-tabs button{min-height:44px;padding:0 14px;border-radius:var(--r-pill);background:var(--panel-2);color:var(--ink-2);font-size:13.5px;transition:background var(--dur-1) var(--ease-out),color var(--dur-1) var(--ease-out)}
+.eco-tabs button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent-deep);font-weight:600}
+
+.eco-chip{display:inline-block;padding:3px 9px;border-radius:var(--r-pill);font-size:11.5px;font-weight:600;line-height:1.5;white-space:nowrap}
+.eco-chip.eco-ok{background:var(--mint-2, #E4F3E8);color:var(--accent-deep,#276B46)}
+.eco-chip.eco-warn{background:var(--amber-soft,#F6EBD8);color:var(--amber,#8A5D16)}
+.eco-chip.eco-bad{background:var(--coral-soft,#F7E2DC);color:var(--coral,#A6431F)}
+.eco-ok{color:var(--accent-deep,#276B46)}
+.eco-warn{color:var(--amber,#8A5D16)}
+
+.eco-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.eco-facts li{display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:var(--r-in);padding:10px 12px;box-shadow:var(--shadow)}
+.eco-facts li span{color:var(--ink-2);font-size:13px;flex:1;min-width:0}
+.eco-facts li b{font-family:var(--num);font-size:13.5px;white-space:nowrap}
+
+.eco-agent{background:var(--paper);border-radius:var(--r-in);padding:14px 16px;box-shadow:var(--shadow)}
+.eco-agent .eco-lead{font-size:12.5px;color:var(--ink-3);margin-bottom:8px}
+.eco-asks{margin:0 0 10px;padding-left:20px;color:var(--ink-2);font-size:13.5px;line-height:1.75}
+.eco-agent .eco-note{color:var(--coral,#A6431F)}
+
+.eco-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.eco-table th{text-align:left;font-size:11.5px;letter-spacing:.04em;color:var(--ink-3);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.eco-table td{padding:10px 8px;border-bottom:1px solid var(--line-2);vertical-align:top}
+.eco-table td small{display:block;color:var(--ink-3);font-size:11.5px;margin-top:2px}
+.eco-table tr:last-child td{border-bottom:0}
+
+.eco-sums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.eco-sums li{background:var(--panel-2);border-radius:var(--r-in);padding:10px 12px}
+.eco-sums span{display:block;color:var(--ink-3);font-size:11.5px}
+.eco-sums b{font-family:var(--num);font-size:18px}
+
+.eco-checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.eco-checks li{display:flex;align-items:center;gap:12px;background:var(--paper);border-radius:var(--r-in);padding:12px 14px;box-shadow:var(--shadow)}
+.eco-checks li>div{flex:1;min-width:0}
+.eco-checks b{font-size:14px}
+.eco-checks p{margin:2px 0 0;color:var(--ink-2);font-size:13px}
+.eco-checks button{min-height:44px;padding:0 12px;border-radius:var(--r-pill);background:var(--panel-2);font-size:12.5px;white-space:nowrap}
+.eco-checks button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-deep)}
+
+.eco-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.eco-metrics li{background:var(--paper);border-radius:var(--r-in);padding:12px 14px;box-shadow:var(--shadow)}
+.eco-metrics span{display:block;color:var(--ink-3);font-size:11.5px}
+.eco-metrics b{font-family:var(--num);font-size:24px;line-height:1.2}
+.eco-dist{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.eco-dist li{background:var(--panel-2);border-radius:var(--r-pill);padding:5px 12px;font-size:12.5px}
+.eco-dist b{font-family:var(--num);margin-left:6px}
+
+.eco-src{margin-top:10px;background:var(--panel-2);border-radius:var(--r-in);padding:10px 12px;font-size:13px}
+.eco-src summary{cursor:pointer;color:var(--ink-2)}
+.eco-src p{margin:8px 0 0;color:var(--ink-2);line-height:1.7}
+.eco-src a{color:var(--accent-deep)}
+
+.eco-loop{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 14px;padding:0;list-style:none;counter-reset:loop}
+.eco-loop li{position:relative;background:var(--panel-2);border-radius:var(--r-in);padding:10px 10px 12px;text-align:center;color:var(--ink-3)}
+.eco-loop li.on{background:var(--accent-soft);color:var(--accent-deep)}
+.eco-loop b{display:block;font-size:13px;margin-bottom:2px}
+.eco-loop small{font-size:11px;line-height:1.4;display:block}
+
+.eco-exit-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.eco-exit-list li{display:flex;align-items:center;gap:12px;background:var(--paper);border-radius:var(--r-in);padding:12px 14px;box-shadow:var(--shadow)}
+.eco-exit-list li>div{flex:1;min-width:0}
+.eco-exit-list b{font-size:14px}
+.eco-exit-list p{margin:2px 0 0;color:var(--ink-2);font-size:12.5px}
+.eco-exit-list button{min-height:44px;padding:0 12px;border-radius:var(--r-pill);background:var(--panel-2);font-size:12.5px;white-space:nowrap}
+
+@media (max-width:560px){
+  .eco-loop{grid-template-columns:repeat(3,1fr)}
+  .eco-checks li,.eco-exit-list li{flex-wrap:wrap}
+  .eco-checks button,.eco-exit-list button{margin-left:auto}
+  .eco-table{font-size:12.5px}
+  .eco-table th:nth-child(3),.eco-table td:nth-child(3){display:none}
+}
+@media (prefers-reduced-motion:reduce){.eco-tabs button{transition:none}}

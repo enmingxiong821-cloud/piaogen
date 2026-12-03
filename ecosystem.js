@@ -234,6 +234,8 @@ export function renderExits() {
 export function renderLevel() {
   const c = demo.case, e = eco();
   const light = [['有订单号', has(c.id)], ['有金额', /^\d/.test(String(c.amount || ''))], ['知道下一步', true]];
+  const BASIS = {'订单号': '用户记录', '商品/服务': '用户记录', '争议金额': '用户记录',
+    '发生日期': '用户记录', '商家承诺日': '对方表述，需凭证', '证据项数': '本机入档'};
   const items = e.level === 'strict' ? dualFacts() : light;
   const pass = items.filter(x => x[1]).length;
   return `<section class="task-surface eco-block" id="eco-level"><h2>双档核对 · 轻档 / 严档</h2>
@@ -244,7 +246,7 @@ export function renderLevel() {
     <p class="eco-lead">${e.level === 'strict' ? '提交前逐项过一遍，缺一项就退回补。' : '日常只回答一个问题：现在要不要办。'}
       当前 ${pass}/${items.length} 项齐。</p>
     <ul class="eco-facts">${items.map(([n, ok, v]) =>
-      `<li>${chip(ok ? 'ok' : 'bad')}<span>${esc(n)}</span><b>${esc(ok ? (typeof v === 'string' && v ? v : '已记录') : (typeof v === 'string' && v ? v : '缺'))}</b></li>`).join('')}</ul>
+      `<li>${chip(ok ? 'ok' : 'bad')}<span>${esc(n)}${e.level === 'strict' ? `<small class="eco-basis">依据：${esc(BASIS[n] || '待补')}</small>` : ''}</span><b>${esc(ok ? (typeof v === 'string' && v ? v : '已记录') : (typeof v === 'string' && v ? v : '缺'))}</b></li>`).join('')}</ul>
     <p class="eco-hint">轻档不要求填表；严档才逐项核对，避免日常被表单劝退。</p></section>`;
 }
 
@@ -312,6 +314,121 @@ export function renderSaved() {
     <p class="eco-hint">关闭状态以渠道页面为准；票根不代关闭、不查账号。</p></section>`;
 }
 
+
+/* ---------- 11. 案卷口令：家人输入同一口令，打开同一宗卷 ---------- */
+export function caseCode() {
+  const c = demo.case, src = [c.id, c.merchant, c.amount].join('|');
+  const A = 'ACDEFGHJKLMNPQRTUVWXY34679';
+  let h = 2166136261;
+  for (let i = 0; i < src.length; i++) { h ^= src.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  let n = h, out = '';
+  for (let i = 0; i < 6; i++) { out += A[n % A.length]; n = Math.floor(n / A.length) + 7 * i; }
+  return out;
+}
+export function renderPass() {
+  const e = eco(), code = caseCode();
+  return `<section class="task-surface eco-block" id="eco-pass"><h2>案卷口令 · 家里人对同一宗卷</h2>
+    <p class="eco-lead">把 6 位口令给家人，对方在本机输入就能打开同一宗示例案卷；口令不上传、不联网。</p>
+    <div class="eco-pass-row"><b class="eco-code" aria-label="当前案卷口令">${code}</b>
+      <button data-eco="copy" data-text="${code}" data-msg="口令已复制">复制口令</button></div>
+    <div class="eco-pass-row"><label for="eco-pass-input">输入家人的口令</label>
+      <input id="eco-pass-input" name="eco-pass-input" maxlength="6" autocomplete="off" placeholder="6 位">
+      <button data-eco="pass">在本机打开</button></div>
+    <p class="eco-note" role="status">${esc(e.passMsg || '只支持本机会话里的案卷；跨设备同步未接入。')}</p></section>`;
+}
+
+/* ---------- 12. 拦截清单：哪些结论被拦下 ---------- */
+export function blockedItems() {
+  const c = demo.case, out = [];
+  if (!has(c.date)) out.push(['退款/退货期限', '缺签收日或发生日期', '补齐日期后再推算，不倒计时']);
+  if (!(c.promise && c.promise.date)) out.push(['商家承诺', '没有可核对的承诺日', '拿到书面承诺再计入计划']);
+  if (!/^\d/.test(String(c.amount || ''))) out.push(['争议金额', '金额未填', '填金额后才能汇总']);
+  if ((c.evidence || []).length < 2) out.push(['预计可追回', '证据少于 2 项', '补齐凭证后再估，不先给数']);
+  out.push(['“保证退回”类表述', '属确定性承诺', '改为“以机构答复为准”']);
+  return out;
+}
+export function renderBlocked() {
+  const rows = blockedItems();
+  return `<section class="task-surface eco-block" id="eco-blocked"><h2>拦截清单 · 什么被拦下了</h2>
+    <p class="eco-lead">被拦下不代表办不了，只代表现在还不能下结论。共 ${rows.length} 条。</p>
+    <ul class="eco-checks">${rows.map(([n, why, fix]) => `<li>${chip('bad')}
+      <div><b>${esc(n)}</b><p>${esc(why)} · 放行条件：${esc(fix)}</p></div></li>`).join('')}</ul>
+    <p class="eco-hint">硬拦截写在规则里：没有依据的天数不倒计时，没有凭证的金额不进“预计可追回”。</p></section>`;
+}
+
+/* ---------- 13. 一页行动计划 ---------- */
+export function planSteps() {
+  const c = demo.case, missing = dualFacts().filter(x => !x[1]).map(x => x[0]);
+  return [
+    ['今天', missing.length ? `补齐：${missing.join('、')}` : '核对金额与日期是否一致，确认凭证能打开'],
+    ['3 天内', c.promise && c.promise.date ? `按承诺日 ${c.promise.date} 联系商家，留下工单号` : '联系商家，要求给出书面处理时限'],
+    ['到期前', c.revisit && c.revisit.date ? `复查 ${c.revisit.date}，未到账再走平台介入` : '安排一个复查日；未到账再走平台介入']
+  ];
+}
+export function renderPlan() {
+  const steps = planSteps();
+  const text = ['票根 · 一页行动计划（合成示例）', ...steps.map(([w, t]) => `${w}：${t}`), '说明：示例数据；是否执行由你决定。'].join(String.fromCharCode(10));
+  return `<section class="task-surface eco-block" id="eco-plan"><h2>一页行动计划</h2>
+    <p class="eco-lead">只给三步：今天、3 天内、到期前；做完一步再往下。</p>
+    <ol class="eco-plan">${steps.map(([w, t]) => `<li><b>${esc(w)}</b><span>${esc(t)}</span></li>`).join('')}</ol>
+    <button data-eco="copy" data-text="${esc(text)}" data-msg="计划已复制">复制计划</button></section>`;
+}
+
+/* ---------- 14. 三条路径对比 ---------- */
+export function renderPaths() {
+  const c = demo.case, ev = (c.evidence || []).length;
+  const rec = ev < 2 ? 0 : 1;
+  const rows = [
+    ['与商家协商', '金额不大、还想继续交易', '订单、聊天记录、商品照片', '以商家答复为准', '退款、换货、补偿'],
+    ['平台介入', '商家不回应或明确拒绝', '协商记录、工单号、证据', '以平台受理告知为准', '平台判定、垫付或驳回'],
+    ['12315 投诉', '涉嫌违法或平台不处理', '诉求单、证据、商家主体', '7 个工作日内决定是否受理', '调解、立案或告知其他途径']
+  ];
+  return `<section class="task-surface eco-block" id="eco-paths"><h2>三条路径对比</h2>
+    <p class="eco-lead">建议从${rows[rec][0]}开始；路径可叠加，不是二选一。</p>
+    <div class="eco-path-wrap"><table class="eco-table eco-path-table"><thead><tr>
+      <th scope="col">路径</th><th scope="col">什么时候用</th><th scope="col">要带什么</th><th scope="col">时限</th><th scope="col">可能结果</th>
+    </tr></thead><tbody>${rows.map((r, i) => `<tr class="${i === rec ? 'rec' : ''}">
+      <td>${esc(r[0])}${i === rec ? '<small>建议先走</small>' : ''}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td>
+      <td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('')}</tbody></table></div>
+    <p class="eco-hint">12315 的 7 个工作日来自《市场监督管理投诉举报处理暂行办法》；其余时限以受理方告知为准，票根不承诺结果。</p></section>`;
+}
+
+
+/* ---------- 15. 商家侧售后日结（有界版经营记账） ---------- */
+export function parseDay(text) {
+  const rows = [];
+  String(text || '').split(/\r?\n/).forEach(line => {
+    const m = line.match(/^\s*([^\d\s]+)\s+(\d+)\s+(\d+(?:\.\d{1,2})?)\s*$/);
+    if (m) rows.push({ kind: m[1], n: Number(m[2]), amt: Number(m[3]) });
+  });
+  return rows;
+}
+export function renderDay() {
+  const e = eco();
+  const sample = ['退款 3 268.00', '平台扣款 1 45.00', '争议 2 128.50', '补发 1 39.00'].join(String.fromCharCode(10));
+  const rows = (e.day && e.day.rows) || [];
+  const sum = f => rows.filter(r => f(r.kind)).reduce((s, r) => s + r.amt, 0);
+  const cnt = f => rows.filter(r => f(r.kind)).reduce((s, r) => s + r.n, 0);
+  const out = sum(k => /退款|补发/.test(k)), disp = sum(k => /争议/.test(k)), fee = sum(k => /扣款/.test(k));
+  const body = rows.length ? `<table class="eco-table"><thead><tr><th scope="col">类别</th><th scope="col">笔数</th><th scope="col">金额</th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td>${esc(r.kind)}</td><td>${r.n}</td><td>¥${r.amt.toFixed(2)}</td></tr>`).join('')}</tbody></table>` : '<p class="eco-note">还没有生成日结；点“生成日结”用示例。</p>';
+  const text = rows.length ? ['票根 · 售后日结（合成示例）', ...rows.map(r => `${r.kind} ${r.n} 笔 ¥${r.amt.toFixed(2)}`),
+    `售后支出 ¥${out.toFixed(2)} · 争议待处理 ¥${disp.toFixed(2)} · 平台扣款 ¥${fee.toFixed(2)}`,
+    `合计 ${cnt(() => true)} 笔`].join(String.fromCharCode(10)) : '';
+  return `<section class="task-surface eco-block" id="eco-day"><h2>商家侧 · 售后日结</h2>
+    <p class="eco-lead">只算售后流水（退款、补发、争议、平台扣款），不做进货、房租与利润；不代收款。</p>
+    <label for="eco-day-input">一行一笔：类别 笔数 金额</label>
+    <textarea id="eco-day-input" name="eco-day-input" rows="4">${esc(e.day && e.day.raw !== undefined ? e.day.raw : sample)}</textarea>
+    <div class="eco-pass-row"><button data-eco="day">生成日结</button>
+      ${rows.length ? `<button data-eco="copy" data-text="${esc(text)}" data-msg="日结已复制">复制日结</button>` : ''}</div>
+    ${body}
+    <ul class="eco-sums"><li><span>售后支出</span><b>¥${out.toFixed(2)}</b></li>
+      <li><span>争议待处理</span><b>¥${disp.toFixed(2)}</b></li>
+      <li><span>平台扣款</span><b>¥${fee.toFixed(2)}</b></li>
+      <li><span>合计笔数</span><b>${cnt(() => true)}</b></li></ul>
+    <p class="eco-hint">金额只按你填入的流水汇总；成本率、备货与利润不在本块范围。</p></section>`;
+}
+
 function skillText() {
   return ['# 票根规则 Skill（离线）',
     '输入：{"product":"燃气热水器","date":"2026-11-20"}',
@@ -336,7 +453,9 @@ const BLOCKS = {
   'eco-dual': renderDual, 'eco-recon': renderReconcile, 'eco-daily': renderDailyThree,
   'eco-metrics': renderMetrics, 'eco-cite': renderCite, 'eco-exits': renderExits,
   'eco-level': renderLevel, 'eco-deadlines': renderDeadlines,
-  'eco-dupes': renderDupes, 'eco-saved': renderSaved
+  'eco-dupes': renderDupes, 'eco-saved': renderSaved,
+  'eco-pass': renderPass, 'eco-blocked': renderBlocked,
+  'eco-plan': renderPlan, 'eco-paths': renderPaths, 'eco-day': renderDay
 };
 
 document.addEventListener('click', e => {
@@ -349,6 +468,14 @@ document.addEventListener('click', e => {
     else if (op === 'check') { const k = b.dataset.key; s.checks[k] = !s.checks[k]; }
     else if (op === 'check-reset') { s.checks = {}; }
     else if (op === 'level') { s.level = b.dataset.level || 'light'; }
+    else if (op === 'pass') {
+      const v = (document.getElementById('eco-pass-input')?.value || '').trim().toUpperCase();
+      s.passMsg = v === caseCode() ? '已在本机打开同一宗案卷。' : '没有找到这宗案卷；本机只保存当前示例。';
+    }
+    else if (op === 'day') {
+      const raw = document.getElementById('eco-day-input')?.value || '';
+      s.day = { raw, rows: parseDay(raw) };
+    }
     else if (op === 'closed') { const id = b.dataset.id; s.closed[id] = !s.closed[id]; }
     else if (op === 'cite') { s.citeAt = new Date().toISOString(); toast('已按当前规则库重新校验。'); }
     else if (op === 'copy') { copy(b.dataset.text || '', b.dataset.msg || '已复制'); return; }

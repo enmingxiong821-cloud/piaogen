@@ -77,6 +77,27 @@
   .eco-checks li,.eco-exit-list li{flex-wrap:wrap}
   .eco-checks button,.eco-exit-list button{margin-left:auto}
   .eco-table{font-size:12.5px}
-  .eco-table th:nth-child(3),.eco-table td:nth-child(3){display:none}
+  #eco-recon .eco-table th:nth-child(3),#eco-recon .eco-table td:nth-child(3){display:none}
 }
 @media (prefers-reduced-motion:reduce){.eco-tabs button{transition:none}}
+/* 案卷口令 / 拦截 / 计划 / 路径 */
+.eco-basis{display:block;font-size:11px;color:var(--ink-3);font-weight:400;margin-top:2px}
+.eco-pass-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.eco-pass-row label{font-size:13px;color:var(--ink-2)}
+.eco-pass-row input{min-height:44px;width:110px;padding:0 12px;border-radius:var(--r-in);background:var(--paper);box-shadow:var(--shadow);font-family:var(--num);letter-spacing:.18em;font-size:16px;text-transform:uppercase}
+.eco-pass-row button{min-height:44px;padding:0 14px;border-radius:var(--r-pill);background:var(--panel-2);font-size:12.5px}
+.eco-code{font-family:var(--num);font-size:30px;letter-spacing:.22em;color:var(--accent-deep,#276B46)}
+.eco-plan{list-style:none;counter-reset:plan;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.eco-plan li{display:flex;gap:12px;align-items:flex-start;background:var(--paper);border-radius:var(--r-in);padding:12px 14px;box-shadow:var(--shadow)}
+.eco-plan b{flex:none;min-width:56px;color:var(--accent-deep,#276B46);font-size:13px}
+.eco-plan span{color:var(--ink-2);font-size:13.5px;line-height:1.6}
+.eco-plan + button{min-height:44px;padding:0 14px;border-radius:var(--r-pill);background:var(--panel-2);font-size:12.5px}
+.eco-path-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.eco-path-table{min-width:640px}
+.eco-path-table tr.rec td{background:var(--accent-soft,#E4F3E8)}
+.eco-path-table td small{color:var(--accent-deep,#276B46)}
+@media (max-width:560px){
+  .eco-pass-row{gap:8px}
+  .eco-code{font-size:26px}
+}
+#eco-day textarea{width:100%;margin:6px 0 4px;padding:10px 12px;border-radius:var(--r-in);background:var(--paper);box-shadow:var(--shadow);font-family:var(--num);font-size:13.5px;line-height:1.7;resize:vertical}

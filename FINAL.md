@@ -23,7 +23,7 @@ python serve.py
 python build_final.py
 ```
 
-产物 `v0/dist_app/piaogen-r3-final.zip`：62 文件，ZIP 约 10.2 MB。SHA-256 以 `build_final.py` 输出为准，并写入包内 `release-manifest.json` 的逐文件哈希与 `../夺冠设计_2026-11-21/137_全面融合落地_2026-12-03.md`。
+产物 `v0/dist_app/piaogen-r3-final.zip`：64 文件，ZIP 约 10.2 MB。SHA-256 以 `build_final.py` 输出为准，并写入包内 `release-manifest.json` 的逐文件哈希与 `../夺冠设计_2026-11-21/137_全面融合落地_2026-12-03.md`。
 
 ## 3. 结构
 
@@ -62,15 +62,15 @@ python build_final.py
 
 | 桶 | 内容 | 项数 |
 |---|---|---|
-| 逻辑/交互回归 | verify.py 44 / pages 294 / inventory 58 / channels 21 / fusion 24 / fusion2 12 / refund 18 / upgrade 21 / extra 23 / extra2 19 / pwa_backup 22 / uv 17 / intake 17 / audit 31 / interaction 35 / workbench 54 / companion 38 / free_companion 24 / full 16 / final6 25 / final7 24 / rules_audit 26 / eco_loop 40 | 903 |
+| 逻辑/交互回归 | verify.py 44 / pages 294 / inventory 58 / channels 21 / fusion 24 / fusion2 12 / refund 18 / upgrade 21 / extra 23 / extra2 19 / pwa_backup 22 / uv 17 / intake 17 / audit 31 / interaction 35 / workbench 54 / companion 38 / free_companion 24 / full 16 / final6 25 / final7 24 / rules_audit 26 / eco_loop 55 | 918 |
 | 3D 资产一致性 | verify_model.py（GLB/JSON 同源、闭合、法线、正体积、索引预算） | 887 |
-| 发布包 | verify_release.py（独立解压 62 文件实跑，无 404、无外部请求、规则库随包可加载） | 18 |
+| 发布包 | verify_release.py（独立解压 64 文件实跑，无 404、无外部请求、规则库随包可加载） | 18 |
 
-合计 1,808 项。真实实跑：本机 OCR 输出「示例商户 / 428.00」置信 93；账单 CSV 4 行分类正确；保单解析出机构、¥3180、犹豫期 15 天并丢弃证件号；包内 MCP 服务端列出 7 工具；规则 vs 模型同题对照窗口重合 2/4、抽取正则 13/15 vs 模型 15/15；证据入档写入 SHA-256 前 8 位指纹与取证时间，同名再次添加被拒。
+合计 1,823 项。真实实跑：本机 OCR 输出「示例商户 / 428.00」置信 93；账单 CSV 4 行分类正确；保单解析出机构、¥3180、犹豫期 15 天并丢弃证件号；包内 MCP 服务端列出 7 工具；规则 vs 模型同题对照窗口重合 2/4、抽取正则 13/15 vs 模型 15/15；证据入档写入 SHA-256 前 8 位指纹与取证时间，同名再次添加被拒。
 
 ## 6. 没做的事（如实写）
 
-- 两站已上线 R3（GitHub Pages `ff8fe39`、CloudBase 62 文件，各 18/18）；`agent-manifest.json` 的 `endpoint` 仍是 `null`，托管 MCP 端点未上线。
+- 两站已上线 R3（GitHub Pages `0b7711a`、CloudBase 64 文件，各 18/18）；托管 MCP 0.6.0 在线（`/health` 200，写操作返回 `public_read_only`），`piaogen-r3-v3` 缓存。
 - 未接入支付宝真实账户，未发布小程序，未上线托管 MCP。
 - 已跑规则 vs 模型同题对照（`node eval_compare.js`）；未做 5 位真人测试。
 - PDF 为扫描件且无文本层时，提示改用截图，不做内置 OCR 回退。

@@ -8,8 +8,11 @@ const FIN = {payment: '支付争议', refund: '退款争议', bank: '银行卡�
   prepaid: '预付卡', installment: '分期息费', insurance: '保险犹豫期', bill: '生活缴费'};
 
 function eco() {
-  if (!demo.eco) demo.eco = {dual: 'mine', recon: '全部', checks: {}, citeAt: ''};
-  return demo.eco;
+  if (!demo.eco) demo.eco = {dual: 'mine', recon: '全部', checks: {}, citeAt: '', level: 'light', closed: {}};
+  const s = demo.eco;
+  if (!s.level) s.level = 'light';
+  if (!s.closed) s.closed = {};
+  return s;
 }
 function toast(m) {
   const t = document.getElementById('toast');
@@ -221,10 +224,101 @@ export function renderExits() {
         <button data-eco="copy" data-text="${esc(curl)}" data-msg="调用示例已复制">复制调用</button></li>
       <li><div><b>家庭分享卡</b><p>只含案卷号、事项、三口径与下一步。</p></div>
         <button data-eco="share">生成并复制</button></li>
+      <li><div><b>Skill 包 · 离线规则</b><p>SKILL.md + Node 校验脚本，可被其他智能体调用；不含账号与凭据。</p></div>
+        <button data-eco="copy" data-text="${esc(skillText())}" data-msg="Skill 说明已复制">复制说明</button></li>
     </ul>
     <p class="eco-hint">小程序 web-view 源码就绪、未发布；真实交易查询需主体与凭据。</p></section>`;
 }
 
+/* ---------- 7. 双档核对：日常轻档 / 提交严档 ---------- */
+export function renderLevel() {
+  const c = demo.case, e = eco();
+  const light = [['有订单号', has(c.id)], ['有金额', /^\d/.test(String(c.amount || ''))], ['知道下一步', true]];
+  const items = e.level === 'strict' ? dualFacts() : light;
+  const pass = items.filter(x => x[1]).length;
+  return `<section class="task-surface eco-block" id="eco-level"><h2>双档核对 · 轻档 / 严档</h2>
+    <div class="eco-tabs" role="tablist">
+      <button role="tab" aria-selected="${e.level !== 'strict'}" data-eco="level" data-level="light">日常轻档</button>
+      <button role="tab" aria-selected="${e.level === 'strict'}" data-eco="level" data-level="strict">提交严档</button>
+    </div>
+    <p class="eco-lead">${e.level === 'strict' ? '提交前逐项过一遍，缺一项就退回补。' : '日常只回答一个问题：现在要不要办。'}
+      当前 ${pass}/${items.length} 项齐。</p>
+    <ul class="eco-facts">${items.map(([n, ok, v]) =>
+      `<li>${chip(ok ? 'ok' : 'bad')}<span>${esc(n)}</span><b>${esc(ok ? (typeof v === 'string' && v ? v : '已记录') : (typeof v === 'string' && v ? v : '缺'))}</b></li>`).join('')}</ul>
+    <p class="eco-hint">轻档不要求填表；严档才逐项核对，避免日常被表单劝退。</p></section>`;
+}
+
+/* ---------- 8. 两道期限：申请与寄回分开 ---------- */
+function plusDays(s, n) {
+  if (!has(s)) return null;
+  const d = new Date(String(s) + 'T00:00:00');
+  if (isNaN(d)) return null;
+  d.setDate(d.getDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+export function renderDeadlines() {
+  const c = demo.case;
+  const apply = plusDays(c.date, 7);
+  const recv = c.receiveDate || '';
+  const back = plusDays(recv, 7);
+  const rows = [
+    { n: '退款/退货申请', d: apply, basis: '签收日起 7 天（消保法第二十五条，网购）' },
+    { n: '寄回商品', d: back, basis: '商家确认收货日起 7 天（平台规则）' }
+  ];
+  return `<section class="task-surface eco-block" id="eco-deadlines"><h2>两道期限 · 别只记住一道</h2>
+    <p class="eco-lead">同一件退货常有两道期限：先申请，再寄回。缺日期就不猜，写“待补”。</p>
+    <ul class="eco-facts">${rows.map(r => `<li>${chip(r.d ? 'ok' : 'warn')}
+      <span>${esc(r.n)}</span><b>${esc(r.d || '待补日期')}</b></li>`).join('')}</ul>
+    <ul class="eco-asks">${rows.map(r => `<li>${esc(r.n)}：${esc(r.d || '缺签收日或收货日，不倒计时')} · 依据：${esc(r.basis)}</li>`).join('')}</ul>
+    <p class="eco-hint">实际截止以平台页面显示的倒计时为准；票根只按你记录的日期推算。</p></section>`;
+}
+
+/* ---------- 9. 重复案卷识别：同名同额先合并 ---------- */
+export function renderDupes() {
+  const c = demo.case;
+  const all = [{ name: c.merchant || '未命名商户', amount: c.amount, kind: '消费案卷', ref: c.id || '—' }]
+    .concat(fundCases().map(f => ({ name: f.name, amount: f.amount, kind: FIN[f.type] || '资金售后', ref: f.type })));
+  const groups = {};
+  all.forEach(r => {
+    if (!has(r.amount)) return;
+    const k = String(r.name).trim() + '|' + String(r.amount);
+    (groups[k] = groups[k] || []).push(r);
+  });
+  const dup = Object.entries(groups).filter(([, v]) => v.length > 1);
+  const body = dup.length
+    ? `<ul class="eco-checks">${dup.map(([k, v]) => `<li>${chip('warn')}
+        <div><b>${esc(v[0].name)} · ¥${esc(v[0].amount)}</b><p>${v.length} 条记录：${v.map(x => esc(x.kind)).join('、')}；同名同额，先确认是不是同一件事。</p></div></li>`).join('')}</ul>
+      <p class="eco-hint">只是同名同额，不代表一定是重复；合并前请人工核对日期与凭证。</p>`
+    : `<div class="empty-state"><h3>未发现同名同额</h3><p>新建资金案卷后，这里会自动比对；同额不同事不会被强行合并。</p></div>`;
+  return `<section class="task-surface eco-block" id="eco-dupes"><h2>重复案卷识别</h2>
+    <p class="eco-lead">同名同额先列出来，避免同一件事建两宗卷、两份材料。</p>${body}</section>`;
+}
+
+/* ---------- 10. 已避免扣费：只算已确认关闭 ---------- */
+export function renderSaved() {
+  const e = eco(), subs = demo.subs || [];
+  const yearly = s => Number(s.fee || 0) * (s.cycle === '每月' ? 12 : 1);
+  const total = subs.reduce((s, x) => s + yearly(x), 0);
+  const closed = subs.filter(s => e.closed[s.id]);
+  const saved = closed.reduce((s, x) => s + yearly(x), 0);
+  return `<section class="task-surface eco-block" id="eco-saved"><h2>已避免扣费 · 订阅复盘</h2>
+    <p class="eco-lead">只有你确认已关闭的订阅才计入“已避免”；没核对的不算省下。</p>
+    <ul class="eco-checks">${subs.map(s => `<li>${chip(e.closed[s.id] ? 'ok' : 'warn')}
+      <div><b>${esc(s.name)}</b><p>¥${esc(s.fee)} / ${esc(s.cycle)} · 年化 ¥${yearly(s).toFixed(2)}${s.decision === '停' ? ' · 已决定停用' : ''}</p></div>
+      <button data-eco="closed" data-id="${esc(s.id)}" aria-pressed="${!!e.closed[s.id]}">${e.closed[s.id] ? '已确认关闭' : '确认已关闭'}</button></li>`).join('')}</ul>
+    <ul class="eco-sums"><li><span>订阅年化合计</span><b>¥${total.toFixed(2)}</b></li>
+      <li><span>已确认关闭 · 年化</span><b>¥${saved.toFixed(2)}</b></li>
+      <li><span>未核对</span><b>${subs.length - closed.length} 项</b></li></ul>
+    <p class="eco-hint">关闭状态以渠道页面为准；票根不代关闭、不查账号。</p></section>`;
+}
+
+function skillText() {
+  return ['# 票根规则 Skill（离线）',
+    '输入：{"product":"燃气热水器","date":"2026-11-20"}',
+    '输出：{wholeYears, mainYears, warrantyEnd, mainEnd, basis, ruleVersion}',
+    '约束：只读；写操作返回 public_read_only；不代提交、不查账号。',
+    '命令：node mcp/rights-engine.js --product "燃气热水器" --date 2026-11-20'].join(String.fromCharCode(10));
+}
 function shareText() {
   const c = demo.case;
   return ['票根 · 家庭分享卡（合成示例）',
@@ -240,7 +334,9 @@ function shareText() {
 
 const BLOCKS = {
   'eco-dual': renderDual, 'eco-recon': renderReconcile, 'eco-daily': renderDailyThree,
-  'eco-metrics': renderMetrics, 'eco-cite': renderCite, 'eco-exits': renderExits
+  'eco-metrics': renderMetrics, 'eco-cite': renderCite, 'eco-exits': renderExits,
+  'eco-level': renderLevel, 'eco-deadlines': renderDeadlines,
+  'eco-dupes': renderDupes, 'eco-saved': renderSaved
 };
 
 document.addEventListener('click', e => {
@@ -252,6 +348,8 @@ document.addEventListener('click', e => {
     else if (op === 'recon') { s.recon = b.dataset.tier || '全部'; }
     else if (op === 'check') { const k = b.dataset.key; s.checks[k] = !s.checks[k]; }
     else if (op === 'check-reset') { s.checks = {}; }
+    else if (op === 'level') { s.level = b.dataset.level || 'light'; }
+    else if (op === 'closed') { const id = b.dataset.id; s.closed[id] = !s.closed[id]; }
     else if (op === 'cite') { s.citeAt = new Date().toISOString(); toast('已按当前规则库重新校验。'); }
     else if (op === 'copy') { copy(b.dataset.text || '', b.dataset.msg || '已复制'); return; }
     else if (op === 'share') { copy(shareText(), '分享卡已复制'); return; }

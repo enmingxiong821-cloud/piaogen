@@ -1,7 +1,7 @@
 {
  "name": "票根 · 轻服务台（最终参赛版）",
  "version": "final-2026-12-03",
- "generated_at": "2026-12-03T22:18:45",
+ "generated_at": "2026-12-03T22:20:48",
  "entry": "index.html",
  "files": [
   {
@@ -317,11 +317,16 @@
   {
    "path": "FINAL.md",
    "bytes": 5956,
-   "sha256": "BE9320E8520B20CE61D8DA2048685A690E4DCFA51F0F24BD0363B76355019777"
+   "sha256": "CD47713CD51C39C2AE37181A3797943A5B39C739CF2A3FA5E04BE453F2870E3E"
+  },
+  {
+   "path": "evidence.html",
+   "bytes": 22365,
+   "sha256": "BCCEF79F6EBBA4A3B70105680A2C0DF57B540FFB50C24582BBED8B358F7022EE"
   }
  ],
- "total_files": 63,
- "total_bytes": 24956400,
+ "total_files": 64,
+ "total_bytes": 24978765,
  "notes": [
   "纯静态 SPA，无构建步骤、无网络依赖。",
   "不含真实订单、截图、身份或密钥。"

@@ -23,7 +23,7 @@ python serve.py
 python build_final.py
 ```
 
-产物 `v0/dist_app/piaogen-r3-final.zip`：64 文件，ZIP 约 10.2 MB。SHA-256 以 `build_final.py` 输出为准，并写入包内 `release-manifest.json` 的逐文件哈希与 `../夺冠设计_2026-11-21/137_全面融合落地_2026-12-03.md`。
+产物 `v0/dist_app/piaogen-r3-final.zip`：65 文件，ZIP 约 10.2 MB。SHA-256 以 `build_final.py` 输出为准，并写入包内 `release-manifest.json` 的逐文件哈希与 `../夺冠设计_2026-11-21/137_全面融合落地_2026-12-03.md`。
 
 ## 3. 结构
 
@@ -64,7 +64,7 @@ python build_final.py
 |---|---|---|
 | 逻辑/交互回归 | verify.py 44 / pages 294 / inventory 58 / channels 21 / fusion 24 / fusion2 12 / refund 18 / upgrade 21 / extra 23 / extra2 19 / pwa_backup 22 / uv_dryrun 28 / intake 17 / audit 31 / interaction 35 / workbench 54 / companion 38 / free_companion 24 / full 16 / final6 25 / final7 24 / rules_audit 26 / eco_loop 85 | 976 |
 | 3D 资产一致性 | verify_model.py（GLB/JSON 同源、闭合、法线、正体积、索引预算） | 887 |
-| 发布包 | verify_release.py（独立解压 64 文件实跑，无 404、无外部请求、规则库随包可加载） | 18 |
+| 发布包 | verify_release.py（独立解压 65 文件实跑，无 404、无外部请求、规则库随包可加载） | 18 |
 
 合计 1,881 项。真实实跑：本机 OCR 输出「示例商户 / 428.00」置信 93；账单 CSV 4 行分类正确；保单解析出机构、¥3180、犹豫期 15 天并丢弃证件号；包内 MCP 服务端列出 7 工具；规则 vs 模型同题对照窗口重合 2/4、抽取正则 13/15 vs 模型 15/15；证据入档写入 SHA-256 前 8 位指纹与取证时间，同名再次添加被拒。
 

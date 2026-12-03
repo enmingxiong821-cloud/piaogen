@@ -1,7 +1,7 @@
 {
  "name": "票根 · 轻服务台（最终参赛版）",
  "version": "final-2026-12-03",
- "generated_at": "2026-12-03T18:02:28",
+ "generated_at": "2026-12-03T18:46:25",
  "entry": "index.html",
  "files": [
   {
@@ -26,8 +26,8 @@
   },
   {
    "path": "agent-manifest.json",
-   "bytes": 3303,
-   "sha256": "CF92F9736F14765F23024FADAB4681593F72426C7175C0936CE3AE6836FE4176"
+   "bytes": 4061,
+   "sha256": "902166BFDD1862D4F91DB68D503C6937FC53106AC4DCD3351D453AAFE0B1E50B"
   },
   {
    "path": "styles.css",
@@ -96,8 +96,8 @@
   },
   {
    "path": "pages.js",
-   "bytes": 55153,
-   "sha256": "928E87499E9B77D88077F36C6CCBAC24B213B98737D4EB37071B166DFB7B3FA9"
+   "bytes": 55320,
+   "sha256": "48C92CFA4FD4AACEB7FE2F8020435E81519763EF8B2352D7D32EE1007ECA4925"
   },
   {
    "path": "tools.js",
@@ -306,12 +306,12 @@
   },
   {
    "path": "FINAL.md",
-   "bytes": 5814,
-   "sha256": "F69D91B6A5CAA37799822FC362BBF80C0555381E62DC563FC7EA9FD42CC04AB7"
+   "bytes": 5876,
+   "sha256": "A93C2625D97057ED7F97257E5C8F35E3416E39F07C0819E1E5ADDA2D2C478343"
   }
  ],
  "total_files": 61,
- "total_bytes": 24898875,
+ "total_bytes": 24899862,
  "notes": [
   "纯静态 SPA，无构建步骤、无网络依赖。",
   "不含真实订单、截图、身份或密钥。"

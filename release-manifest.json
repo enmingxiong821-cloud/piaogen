@@ -1,13 +1,13 @@
 {
  "name": "票根 · 轻服务台（最终参赛版）",
  "version": "final-2026-12-03",
- "generated_at": "2026-12-03T19:04:06",
+ "generated_at": "2026-12-03T22:15:25",
  "entry": "index.html",
  "files": [
   {
    "path": "index.html",
-   "bytes": 6718,
-   "sha256": "F452DB68B4A783A44D561E4AD98FAA04F8EAB04F89462953251942793A09E72E"
+   "bytes": 6762,
+   "sha256": "034F5B821691A75D303F2CA103C1304E2DC4FF3BD6C1621EE3B44F9D81A78D70"
   },
   {
    "path": "manifest.webmanifest",
@@ -16,8 +16,8 @@
   },
   {
    "path": "sw.js",
-   "bytes": 1742,
-   "sha256": "8D65A4BF0AD6ECD40175F90FBB3C80BA4774A10F86917C66EC94F68CCAC4E1E4"
+   "bytes": 1814,
+   "sha256": "A03DC357C417D310FC945246199F0C88A8D5483D85C2551C730A844A1E0641A8"
   },
   {
    "path": "icon.svg",
@@ -36,8 +36,8 @@
   },
   {
    "path": "pages.css",
-   "bytes": 13667,
-   "sha256": "96A8550ABDE2F56DF3A7A03BBD4584C625332F5B4C176E3AF669656A080A71DE"
+   "bytes": 14223,
+   "sha256": "BE3E5D22E2349B0218274576B2BBAD3A799A597B44208F5E24DC6E9F542B8DD9"
   },
   {
    "path": "companion-upgrade.css",
@@ -75,9 +75,14 @@
    "sha256": "EF5BB0DCE53F7E7FF10B874658FFC452428954D5EB639C4D98096AE92388838B"
   },
   {
+   "path": "ecosystem.css",
+   "bytes": 8438,
+   "sha256": "87228AFF4C1311C6B2D7A9BD1A0E9D5E8497ACE750AFAF6A94ACF052FC079E43"
+  },
+  {
    "path": "app.js",
-   "bytes": 67682,
-   "sha256": "53E660B3C5CE69C1280745D2DDE6FDB5CD44A6FA49C05822FEFDAFA7926AFE5F"
+   "bytes": 68919,
+   "sha256": "49AEACEFA4EBC874C82EA1AA60366AEF70FC17BA0F1A7A8A2CBD0A6A8293772C"
   },
   {
    "path": "data.js",
@@ -96,8 +101,8 @@
   },
   {
    "path": "pages.js",
-   "bytes": 55675,
-   "sha256": "A0E0E346FEFBEC09FC0FC16D936D53F07755E465D00B3D95EF1165CD7ED4358F"
+   "bytes": 56898,
+   "sha256": "A0810A91224A9DFA5088D3D7D0AFE396ABC8AF9695563B49D626D4EBE7B655F7"
   },
   {
    "path": "tools.js",
@@ -151,8 +156,8 @@
   },
   {
    "path": "companion-window.js",
-   "bytes": 18899,
-   "sha256": "192BED2832D03657F9D514B50F3B047D2CCADBC4308F0C1D7439CEC74A3F09F5"
+   "bytes": 19069,
+   "sha256": "1D44A86394ACCF29B480CF510372A464F9DC653B504697DB54E2C4D7258D06F1"
   },
   {
    "path": "avatar-editor.js",
@@ -163,6 +168,11 @@
    "path": "preferences.js",
    "bytes": 3353,
    "sha256": "18CBC3230C27027735DC4C4A7B58F118DA7EDC96112E18823A07C2C41F25A3D5"
+  },
+  {
+   "path": "ecosystem.js",
+   "bytes": 37751,
+   "sha256": "9BB17433A919327E8E8CC0E07E02B345BE075066BF444DA8C69859D94533B7CE"
   },
   {
    "path": "alipay-bridge.js",
@@ -306,12 +316,12 @@
   },
   {
    "path": "FINAL.md",
-   "bytes": 5893,
-   "sha256": "1DA8FD2B144D6F11566B882A1D285129669840B16936E0523274AA4ED054D5C2"
+   "bytes": 5939,
+   "sha256": "03C545919D88361F56E17BA698BA6086194AA1A62E17F10B833DD7EA45A93381"
   }
  ],
- "total_files": 61,
- "total_bytes": 24906211,
+ "total_files": 63,
+ "total_bytes": 24955748,
  "notes": [
   "纯静态 SPA，无构建步骤、无网络依赖。",
   "不含真实订单、截图、身份或密钥。"

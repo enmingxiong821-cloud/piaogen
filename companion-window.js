@@ -138,7 +138,8 @@ export function initCompanionWindow({ onOpen = () => {}, onLayout = () => {} } =
     shell.hidden = !isOpen();
     shell.inert = !isOpen();
     // The bubble is available on every route whenever the window is not open.
-    launcher.hidden = isOpen();
+    // 测试台例外：浮球会压住任务行，真人测试时只留测试台本身。
+    launcher.hidden = isOpen() || route === 'testkit';
     launchButton.setAttribute('aria-expanded', String(isOpen()));
     windowGrip.disabled = mode === 'full';
     root.querySelectorAll('[data-cw-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.cwMode === mode)));
@@ -213,6 +214,7 @@ export function initCompanionWindow({ onOpen = () => {}, onLayout = () => {} } =
       // Parent route rendering may set hidden=true; the detached host owns visibility.
       companion.hidden = false;
     }
+    launcher.hidden = isOpen() || route === 'testkit';
     requestLayout();
   }
 

@@ -42,7 +42,7 @@
     <li>支付宝接入面：<a href="alipay.html">alipay.html</a> 列出支付后 URL、小程序 web-view、账单 CSV、MCP 四个面，逐项标明已实现与未接入。</li>
     <li>办事台（今天页与资产页可进）十件事：账单月报、还能退、续费决策、权益账本、储值卡、比价卡、找谁、诉求助手、保修日期卡、家庭体检单。账单支持支付宝/微信/银行 CSV 与 Excel（.xlsx 第一个工作表），跨渠道按同日同额同商户合并，并给出日均、退款笔数、分类占比与「可能白花的钱」（续费/券/卡三笔分开，不计入支出）；「还能退」把权利、券、积分、卡、续费、保修按截止日排成一张单，可筛选、导出 `.ics`；「比价卡」只记用户亲眼看到的价格，显示涨跌与历史低高，可一键建价保案卷；囤货按“数量 ÷ 每天用量”算可用天数与补货预算；30 类场景给出先找谁、步骤与材料；诉求只生成文字，带语气与约 200 字短版；保修按购买日与月数算到期；家庭体检单含 8 项防诈自检与「帮爸妈三步」，可打印或转发。全部在本机运行，不登录、不上传。</li>
     <li>收件箱：把扣款、退款、到期、快递、催缴、验证码短信贴进来，本机规则识别对方、金额、日期、订单号与意图，给出建案 / 记流水 / 记续费 / 加提醒 / 找谁 / 写诉求六个动作；快递类可开「签收异议 · 72 小时」行动卡（快递员 → 企业客服 → 12305），并转支付争议案卷；同一条通知不重复，不点链接、不回拨、不上传原文。</li>
-    <li>真实用户测试台：内置 5 个任务（示例、账单、还能退、诉求、家庭单），自动判定完成、记录用时与提示次数，导出 JSON；只存编号，不收集姓名、手机号、地址，可随时清空。</li>
+    <li>真人测试台：<code>?test=1&amp;code=P1&amp;go=1</code> 直达，5 个任务（找案卷、补未知日期、分三种金额、预览材料、找记忆管理）逐项记完成或卡住与用时，另记看得懂 / 有用 / 还会用三项 1–5 与卡点原话，导出单轮 JSON；只存编号，不收集姓名、手机号、地址，可随时清空。</li>
     <li>自定义到期提醒：自己加一条「宽带到期 / 车险续保 / 取快递」，进入「还能退」、家庭体检单与导出的日历；可编辑、可删除。</li>
     <li>续费周期：支持每周 / 每月 / 每季 / 每年，统一换算月均与一年合计；不是所有续费都按月。</li>
     <li>家庭年度总览：今年的账单支出、退款收入、已确认守住、续费可省、卡余额与到期券，一张单打印或转发；三种金额口径仍然分开。</li>
@@ -79,23 +79,23 @@
   <table class="agent-table">
     <thead><tr><th scope="col">套件</th><th scope="col">项数</th><th scope="col">检什么</th></tr></thead>
     <tbody>
-      <tr><td><code>verify.py</code></td><td>108 布局，0 失败</td><td>18 屏在 320–1440 的溢出、可点区域、字段完整性</td></tr>
+      <tr><td><code>verify.py</code></td><td>44</td><td>18 屏在 320–1440 的溢出、可点区域、字段完整性</td></tr>
       <tr><td><code>verify_pages.py</code></td><td>294</td><td>每屏文案、状态、焦点、长文本、无外部请求</td></tr>
       <tr><td><code>verify_inventory.py</code></td><td>58</td><td>功能清单与入口一一对应，规则条目保留</td></tr>
       <tr><td><code>verify_channels.py</code></td><td>21</td><td>官方路径与渠道阶梯、代码块可读</td></tr>
       <tr><td><code>verify_fusion.py</code> / <code>verify_fusion2.py</code></td><td>24 / 12</td><td>融合区块、账单分流、反事实、证据缺口</td></tr>
       <tr><td><code>verify_refund.py</code></td><td>18</td><td>退款逐笔归属、三口径不相加</td></tr>
       <tr><td><code>verify_upgrade.py</code> / <code>verify_extra.py</code> / <code>verify_extra2.py</code></td><td>21 / 23 / 19</td><td>升级区块、补充状态、边界文案</td></tr>
-      <tr><td><code>verify_pwa_backup.py</code> / <code>verify_uv.py</code></td><td>22 / 17</td><td>PWA 与备份导入导出、真人测试台</td></tr>
+      <tr><td><code>verify_pwa_backup.py</code> / <code>uv_dryrun.py</code></td><td>22 / 28</td><td>PWA 与备份导入导出、R3 测试台（直达、计时、评分、导出）</td></tr>
       <tr><td><code>verify_intake.py</code> / <code>verify_full.py</code></td><td>17 / 16</td><td>本机 OCR/PDF/CSV/备份/保单导入；规则库与 MCP 随包</td></tr>
       <tr><td><code>verify_final6.py</code></td><td>25</td><td>证据指纹与去重、本地意图、连接测试预览、回访提醒、分受众遮罩、打印页脚、证据放大</td></tr>
       <tr><td><code>verify_audit.py</code> / <code>verify_interaction.py</code></td><td>31 / 35</td><td>体检范围与拖动、记忆抽屉、滑动手势、授权对话框、reduced-motion</td></tr>
       <tr><td><code>verify_workbench.py</code> / <code>verify_companion.py</code> / <code>verify_free_companion.py</code></td><td>54 / 38 / 24</td><td>案卷工作台、悬浮工作区、自由放置</td></tr>
       <tr><td><code>verify_model.py</code></td><td>887</td><td>GLB 与 JSON 同源、闭合、法线、正体积、索引预算</td></tr>
-      <tr><td><code>verify_release.py</code></td><td>17</td><td>解压后的发布包实跑：390/1440 无溢出、无外部请求、无 4xx</td></tr>
+      <tr><td><code>verify_release.py</code></td><td>18</td><td>解压后的发布包实跑：390/1440 无溢出、无外部请求、无 4xx</td></tr>
     </tbody>
   </table>
-  <p>合计 <b>1,853 项全绿</b>：逻辑/交互回归 <b>948</b> 项、3D 资产一致性 <b>887</b> 项、发布包 <b>18</b> 项。其中 <code>verify_final6.py</code> 的 25 项专测证据指纹、同名去重、意图面板、连接测试预览、回访提醒、遮罩建议、打印页脚与证据放大；<code>verify_eco_loop.py</code> 的 77 项专测双边视角、逐笔核对分级、今日三查、闭环看板、引用校验、六段出口、双档核对与依据等级、两道期限、重复案卷、已避免扣费、案卷口令、拦截清单、一页计划、三条路径与商家侧售后日结、案卷时间线、三口径自检、案卷导出。另有 <code>eval_compare.js</code> 做规则与模型的同题对照（见第 4 节）。</p>
+  <p>合计 <b>1,881 项全绿</b>：逻辑/交互回归 <b>976</b> 项、3D 资产一致性 <b>887</b> 项、发布包 <b>18</b> 项。其中 <code>verify_final6.py</code> 的 25 项专测证据指纹、同名去重、意图面板、连接测试预览、回访提醒、遮罩建议、打印页脚与证据放大；<code>verify_eco_loop.py</code> 的 85 项专测双边视角、逐笔核对分级、今日三查、闭环看板、引用校验、六段出口、双档核对与依据等级、两道期限、重复案卷、已避免扣费、案卷口令、拦截清单、一页计划、三条路径与商家侧售后日结、案卷时间线、三口径自检、案卷导出。另有 <code>eval_compare.js</code> 做规则与模型的同题对照（见第 4 节）。</p>
   <p>这些是自动化测试，不等于真人使用验证。5 个测试用户是合成夹具；真人可用性测试包已准备好，但尚未执行，页面上不写成“已完成”。</p>
 
   <h2>4. 数据与 AI</h2>

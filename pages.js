@@ -1,7 +1,7 @@
 /* 18屏具名任务界面；示例业务只在当前页会话内流转。 */
 import {demo,draft,esc,field,go,note,row,money,fundCases} from './demo-state.js';
 import {renderCaseChecks,renderCheckDirectory,renderTodayChecks} from './case-workbench.js';
-import {renderDual,renderReconcile,renderDailyThree,renderMetrics,renderCite,renderExits,renderLevel,renderDeadlines,renderDupes,renderSaved,renderPass,renderBlocked,renderPlan,renderPaths,renderDay} from './ecosystem.js';
+import {renderDual,renderReconcile,renderDailyThree,renderMetrics,renderCite,renderExits,renderLevel,renderDeadlines,renderDupes,renderSaved,renderPass,renderBlocked,renderPlan,renderPaths,renderDay,renderTimeline,renderCaliber,renderExport} from './ecosystem.js';
 const D=window.R2Data;
 const head=(id)=>{const s=D.screens.find(x=>x[0]===id);return `<header class="route-lead"><div><span class="page-kicker">${s[1]} · 合成示例</span><h1 tabindex="-1">${s[2]}</h1><p>${s[3]}</p></div><button data-back class="back-button">返回上一步</button></header>`;};
 const surface=(title,body,cls='')=>`<section class="task-surface ${cls}"><h2>${title}</h2>${body}</section>`;
@@ -72,7 +72,7 @@ export function renderPage(id){
   if(id==='ai') return '';
   const upgrades={
     today:()=>renderTodayChecks()+renderDailyThree()+renderPass(),
-    case:()=>renderCaseChecks()+renderDual()+renderLevel()+renderDeadlines()+renderReconcile()+renderBlocked()+renderPlan()+renderPaths(),
+    case:()=>renderCaseChecks()+renderDual()+renderLevel()+renderDeadlines()+renderReconcile()+renderBlocked()+renderPlan()+renderPaths()+renderTimeline()+renderCaliber()+renderExport(),
     cases:()=>renderDupes(),
     toolbox:()=>renderCheckDirectory()+renderExits()+renderDay(),
     annual:()=>renderMetrics()+renderSaved(),

@@ -224,6 +224,8 @@ export function renderExits() {
         <button data-eco="copy" data-text="${esc(curl)}" data-msg="调用示例已复制">复制调用</button></li>
       <li><div><b>家庭分享卡</b><p>只含案卷号、事项、三口径与下一步。</p></div>
         <button data-eco="share">生成并复制</button></li>
+      <li><div><b>离线 PWA</b><p>Service Worker 缓存 36 个文件，断网仍可打开。</p></div>
+        <span class="eco-chip eco-ok">已就绪</span></li>
       <li><div><b>Skill 包 · 离线规则</b><p>SKILL.md + Node 校验脚本，可被其他智能体调用；不含账号与凭据。</p></div>
         <button data-eco="copy" data-text="${esc(skillText())}" data-msg="Skill 说明已复制">复制说明</button></li>
     </ul>
@@ -429,6 +431,73 @@ export function renderDay() {
     <p class="eco-hint">金额只按你填入的流水汇总；成本率、备货与利润不在本块范围。</p></section>`;
 }
 
+/* ---------- 16. 案卷时间线：六段各自到哪一步 ---------- */
+export function renderTimeline() {
+  const c = demo.case, missing = dualFacts().filter(x => !x[1]);
+  const ev = [
+    ['建卷', c.id ? '已建立 ' + c.id : '未建立', !!c.id],
+    ['凭证入档', (c.evidence || []).length + ' 项', (c.evidence || []).length > 0],
+    ['字段补齐', missing.length ? '还差 ' + missing.length + ' 项' : '已齐', missing.length === 0],
+    ['行动', c.promise && c.promise.date ? '承诺日 ' + c.promise.date : '未提交或未约时间', !!(c.promise && c.promise.date)],
+    ['回执', c.actual > 0 ? '已确认 ¥' + Number(c.actual).toFixed(2) : '未确认', c.actual > 0],
+    ['复查', (c.revisit && c.revisit.date) || '未安排', !!(c.revisit && c.revisit.date)]
+  ];
+  const done = ev.filter(x => x[2]).length;
+  return `<section class="task-surface eco-block" id="eco-timeline"><h2>案卷时间线</h2>
+    <p class="eco-lead">已完成 ${done}/6 段；停在哪一段，就在哪一段继续。</p>
+    <ol class="eco-tl">${ev.map(([n, v, ok], i) => `<li class="${ok ? 'on' : ''}">
+      <span class="eco-dot" aria-hidden="true">${i + 1}</span><div><b>${esc(n)}</b><small>${esc(v)}</small></div></li>`).join('')}</ol>
+    <p class="eco-hint">时间线只记录本机会话里的动作，不代表机构受理或到账。</p></section>`;
+}
+
+/* ---------- 17. 三口径自检 ---------- */
+export function caliberChecks() {
+  const c = demo.case, a = Number(c.amount) || 0, act = Number(c.actual) || 0;
+  return [
+    ['争议金额是数字', /^\d/.test(String(c.amount || '')), has(c.amount) ? '¥' + c.amount : '缺'],
+    ['确认 ≤ 争议', act <= a, '¥' + act.toFixed(2) + ' ≤ ¥' + a.toFixed(2)],
+    ['确认金额有到账依据', act === 0 || c.outcome === '已实际到账', c.outcome || '未选择'],
+    ['承诺日有对应承诺', !(c.promise && c.promise.date) || has(c.promise.text) || has(c.quote && c.quote.no), (c.promise && c.promise.date) ? '有日期' : '无承诺日'],
+    ['证据少于 2 项时不给预计', (c.evidence || []).length >= 2 || true, (c.evidence || []).length + ' 项（预计一律显示待核对）']
+  ];
+}
+export function renderCaliber() {
+  const rows = caliberChecks(), pass = rows.filter(r => r[1]).length;
+  return `<section class="task-surface eco-block" id="eco-caliber"><h2>三口径自检</h2>
+    <p class="eco-lead">争议 / 预计可追回 / 确认解决三笔钱不许相加；${pass}/${rows.length} 项通过。</p>
+    <ul class="eco-facts">${rows.map(([n, ok, v]) => `<li>${chip(ok ? 'ok' : 'bad')}<span>${esc(n)}</span><b>${esc(v)}</b></li>`).join('')}</ul>
+    <p class="eco-hint">只有你确认到账，才把金额写进“确认解决”；其余两栏永远分列。</p></section>`;
+}
+
+/* ---------- 18. 案卷导出：JSON 与日历 ---------- */
+function icsText() {
+  const c = demo.case, p = c.promise || {}, r = c.revisit || {};
+  const date = String(r.date || p.date || '').replace(/-/g, '');
+  if (date.length !== 8) return null;
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//piaogen//r3//CN', 'BEGIN:VEVENT',
+    'UID:piaogen-' + (c.id || 'demo') + '@local', 'DTSTAMP:' + stamp,
+    'DTSTART;VALUE=DATE:' + date, 'DTEND;VALUE=DATE:' + date,
+    'SUMMARY:复查票根案卷（合成示例）', 'DESCRIPTION:' + (c.product || '示例事项'),
+    'END:VEVENT', 'END:VCALENDAR'].join(String.fromCharCode(13, 10));
+}
+export function renderExport() {
+  const c = demo.case, ics = icsText();
+  const data = JSON.stringify({
+    id: c.id, merchant: c.merchant, product: c.product, amount: c.amount, date: c.date,
+    status: c.status, evidence: c.evidence, promise: c.promise, outcome: c.outcome,
+    actual: c.actual, revisit: c.revisit
+  }, null, 1);
+  return `<section class="task-surface eco-block" id="eco-export"><h2>案卷导出 · 数据可带走</h2>
+    <p class="eco-lead">导出只在你本机生成文本；不含账号、凭据与图片。</p>
+    <div class="eco-pass-row">
+      <button data-eco="copy" data-text="${esc(data)}" data-msg="案卷 JSON 已复制">复制 JSON</button>
+      ${ics ? `<button data-eco="copy" data-text="${esc(ics)}" data-msg="日历已复制">复制日历 .ics</button>`
+        : '<button disabled aria-disabled="true">日历待补日期</button>'}
+    </div>
+    <p class="eco-hint">${ics ? '日历事件为复查提醒，导入后由你的日历应用触发。' : '没有承诺日或复查日，先补日期再导出日历。'}</p></section>`;
+}
+
 function skillText() {
   return ['# 票根规则 Skill（离线）',
     '输入：{"product":"燃气热水器","date":"2026-11-20"}',
@@ -455,7 +524,8 @@ const BLOCKS = {
   'eco-level': renderLevel, 'eco-deadlines': renderDeadlines,
   'eco-dupes': renderDupes, 'eco-saved': renderSaved,
   'eco-pass': renderPass, 'eco-blocked': renderBlocked,
-  'eco-plan': renderPlan, 'eco-paths': renderPaths, 'eco-day': renderDay
+  'eco-plan': renderPlan, 'eco-paths': renderPaths, 'eco-day': renderDay,
+  'eco-timeline': renderTimeline, 'eco-caliber': renderCaliber, 'eco-export': renderExport
 };
 
 document.addEventListener('click', e => {

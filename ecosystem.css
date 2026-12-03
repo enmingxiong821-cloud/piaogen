@@ -101,3 +101,12 @@
   .eco-code{font-size:26px}
 }
 #eco-day textarea{width:100%;margin:6px 0 4px;padding:10px 12px;border-radius:var(--r-in);background:var(--paper);box-shadow:var(--shadow);font-family:var(--num);font-size:13.5px;line-height:1.7;resize:vertical}
+/* 时间线 */
+.eco-tl{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.eco-tl li{position:relative;display:flex;gap:12px;padding:0 0 14px 0;align-items:flex-start}
+.eco-tl li::before{content:"";position:absolute;left:13px;top:26px;bottom:0;width:2px;background:var(--line)}
+.eco-tl li:last-child::before{display:none}
+.eco-dot{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--panel-2);color:var(--ink-3);font-family:var(--num);font-size:12px}
+.eco-tl li.on .eco-dot{background:var(--accent-soft,#E4F3E8);color:var(--accent-deep,#276B46)}
+.eco-tl b{display:block;font-size:14px}
+.eco-tl small{display:block;color:var(--ink-3);font-size:12.5px;margin-top:2px}

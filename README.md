@@ -102,4 +102,6 @@ python _design/ecosystem-r3/verify_model.py
 
 真实API/CORS、真机、屏幕阅读器、真人测试未验证。自动测试仅本机与mock，不能替代审美判断或真人研究。
 
-生产app.js/sw.js、生产ZIP和线上未改动，未提交、部署或投稿。
+2026-12-03 R3 测试台补回：`?test=1&code=P1&go=1` 直达，五项记完成/卡住与用时，另记看得懂/有用/还会用 1–5 与卡点原话，导出 `piaogen-r3-uv` JSON；`uv_dryrun.py` 28/28，`uv_report.py` 兼容单轮导出。测试台隐藏悬浮小票灵。当前基线 1,881 项（逻辑/交互 976、3D 887、发布包 18）。
+
+R3 已在 GitHub Pages 与 CloudBase 上线（缓存 `piaogen-r3-v7`），仍未投递官方表单；投稿前需确认正文、素材、URL 与 ZIP。

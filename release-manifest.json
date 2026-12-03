@@ -1,7 +1,7 @@
 {
  "name": "票根 · 轻服务台（最终参赛版）",
  "version": "final-2026-12-03",
- "generated_at": "2026-12-03T22:15:25",
+ "generated_at": "2026-12-03T22:18:45",
  "entry": "index.html",
  "files": [
   {
@@ -301,8 +301,8 @@
   },
   {
    "path": "README.md",
-   "bytes": 9940,
-   "sha256": "2D7027D98867518F8D5A1C86B80EF465B7154060C5AA14D295FA78CAC22A4756"
+   "bytes": 10363,
+   "sha256": "2E3FF74CEB34A8579B325518995823C09092B82E1C5FE90F10027B1E3B739C9A"
   },
   {
    "path": "FUSION.md",
@@ -311,17 +311,17 @@
   },
   {
    "path": "UV_PACK.md",
-   "bytes": 2972,
-   "sha256": "3E97992456101A9D5497A93124F1C97859773CFAE95B6F729CA5D8D6C66BFDD1"
+   "bytes": 3184,
+   "sha256": "DD9D31560F56D2E85636A54054A16D71484B98E425BB1DCA8552EEE0B5DB76C7"
   },
   {
    "path": "FINAL.md",
-   "bytes": 5939,
-   "sha256": "03C545919D88361F56E17BA698BA6086194AA1A62E17F10B833DD7EA45A93381"
+   "bytes": 5956,
+   "sha256": "BE9320E8520B20CE61D8DA2048685A690E4DCFA51F0F24BD0363B76355019777"
   }
  ],
  "total_files": 63,
- "total_bytes": 24955748,
+ "total_bytes": 24956400,
  "notes": [
   "纯静态 SPA，无构建步骤、无网络依赖。",
   "不含真实订单、截图、身份或密钥。"

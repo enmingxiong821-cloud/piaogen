@@ -16,9 +16,9 @@
 | 时间 | 内容 |
 |---:|---|
 | 0–3 | 说明：这是未上线的设计样板，没有真实账户、不代办任何事；随时可以停 |
-| 3–5 | 打开 `http://<本机IP>:8768/`，切到「体验测试」页，填编号，点「开始计时」 |
+| 3–5 | 打开 `…/?test=1&code=P1&go=1`（本机或线上均可），确认编号是 P1，此时已在计时 |
 | 5–20 | 依次做 5 个任务；主持人只复述问题，不指点界面 |
-| 20–23 | 每题追问一句：刚才你最不确定的是什么 |
+| 20–23 | 每题追问一句：刚才你最不确定的是什么；再选「看得懂 / 有用 / 还会用」三项 1–5，把原话填进备注 |
 | 23–25 | 点「导出测试记录 JSON」，交给主持人 |
 
 主持规则：不评价、不纠正、不替他点；用户卡住超过 90 秒记「卡住」并进入下一题。
@@ -44,18 +44,21 @@
 | 完成率 | 完成数 ÷ 25 | ≥ 80% |
 | 平均用时 | 各任务 ms 均值 | ≤ 45 秒/任务 |
 | 卡住集中点 | 「卡住」按任务计数 | 任一任务 ≤ 1 次 |
+| 三项评分 | 看得懂 / 有用 / 还会用各 1–5 的均值 | 每项 ≥ 4.0 |
 | 口径误答 | 任务 3 答错人数 | 0 人 |
 
 ## 5. 命令
 
 ```powershell
-cd "C:\Users\Caspian6610\Desktop\竞赛\支付宝智能体涌现\v0\_design\ecosystem-r3"
+cd "C:\Users\Caspian6610\Desktop\竞赛\支付宝智能体涌现\v0"
 python serve.py
 ```
 
 ```powershell
-python -X utf8 -c "import json,glob;rows=[json.load(open(f,encoding='utf-8')) for f in glob.glob('piaogen-uv-*.json')];import statistics as s;ms=[t['ms'] for r in rows for t in r['tasks'] if t['ms']];print('n',len(rows),'done',sum(1 for r in rows for t in r['tasks'] if t['result']=='完成'),'avg_ms',int(s.mean(ms)) if ms else 0)"
+python uv_report.py piaogen-uv-P1.json piaogen-uv-P2.json piaogen-uv-P3.json piaogen-uv-P4.json piaogen-uv-P5.json --out uv_result.md
 ```
+
+达标时输出「达标」；缺评分会显示「未评分」并判未达标，不替测试者补分。模拟进度（测试台「按自己的节奏走一遍」）单独计，不进本包。
 
 ## 6. 边界
 

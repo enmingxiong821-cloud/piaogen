@@ -17,10 +17,10 @@
 .eco-ok{color:var(--accent-deep,#276B46)}
 .eco-warn{color:var(--amber,#8A5D16)}
 
-.eco-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:0;padding:0;list-style:none}
-.eco-facts li{display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:var(--r-in);padding:10px 12px;box-shadow:var(--shadow)}
-.eco-facts li span{color:var(--ink-2);font-size:13px;flex:1;min-width:0}
-.eco-facts li b{font-family:var(--num);font-size:13.5px;white-space:nowrap}
+.eco-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.eco-facts li{display:flex;align-items:center;gap:8px;min-width:0;background:var(--paper);border-radius:var(--r-in);padding:10px 12px;box-shadow:var(--shadow)}
+.eco-facts li span{color:var(--ink-2);font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eco-facts li b{font-family:var(--num);font-size:13.5px;white-space:normal;overflow-wrap:anywhere;text-align:right;max-width:58%;flex:none}
 
 .eco-agent{background:var(--paper);border-radius:var(--r-in);padding:14px 16px;box-shadow:var(--shadow)}
 .eco-agent .eco-lead{font-size:12.5px;color:var(--ink-3);margin-bottom:8px}

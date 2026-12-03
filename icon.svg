@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="票根">
+<rect width="64" height="64" rx="14" fill="#F7F6F1"/>
+<path d="M16 14h32v30l-6 6H16z" fill="#FFFFFF" stroke="#276B46" stroke-width="3" stroke-linejoin="round"/>
+<path d="M42 44v6l6-6z" fill="#3E9B63"/>
+<path d="M23 24h18M23 31h18M23 38h11" stroke="#3E9B63" stroke-width="3" stroke-linecap="round"/>
+</svg>

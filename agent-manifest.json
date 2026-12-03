@@ -1,0 +1,68 @@
+{
+  "name": "piaogen-rights-finance",
+  "version": "0.6.0-r3",
+  "site": "R3 · 设计预览 · 合成示例",
+  "transport": ["stdio", "http-jsonrpc"],
+  "endpoint": null,
+  "endpoint_state": "未上线：本文件是契约声明，不是可访问地址",
+  "read_only_default": true,
+  "conventions": {
+    "amount_buckets": ["disputed", "expected", "resolved"],
+    "resolved_requires": "confirmed=true 且用户本人确认到账",
+    "no_guarantee": "不承诺保证退回 / 保证拒付成功",
+    "no_credentials": "不接收完整卡号、CVV、验证码或网银密码"
+  },
+  "tools": [
+    {
+      "name": "rights.lookup",
+      "read_only": true,
+      "summary": "按购买日期计算消费权利窗口：无理由退货、三包退货/换货、价保、保修各剩几天，还缺什么证据。",
+      "input": {"product": "string", "purchase_date": "YYYY-MM-DD", "category": "string?", "price": "number?"},
+      "output": {"windows": "array", "missing_evidence": "array", "confidence": "high|medium|low"}
+    },
+    {
+      "name": "rights.plan",
+      "read_only": true,
+      "summary": "基于同一次计算生成下一步：主行动、材料清单、官方入口、禁止事项。",
+      "input": {"case_id": "string?", "lookup": "object"},
+      "output": {"action": "string", "materials": "array", "official_channel": "object", "forbidden": "array"}
+    },
+    {
+      "name": "rights.record",
+      "read_only": false,
+      "requires_confirm": true,
+      "summary": "把办理结果写回案卷；refunded / repaired / promise 必须 confirmed=true。公网只读端点一律拒绝。",
+      "input": {"case_id": "string", "outcome": "string", "confirmed": "boolean", "amount": "number?"},
+      "output": {"saved": "boolean", "revision": "number"}
+    },
+    {
+      "name": "finance.lookup",
+      "read_only": true,
+      "summary": "查资金售后案卷：退款没到、银行卡争议、自动续费、预付卡、分期息费或保险犹豫期。",
+      "input": {"type": "payment|card|renew|prepaid|installment|insurance", "facts": "object"},
+      "output": {"case": "object", "missing_evidence": "array", "path": "object"}
+    },
+    {
+      "name": "finance.plan",
+      "read_only": true,
+      "summary": "给一宗资金案卷生成下一步：先补什么证据、官方路径、可直接说的话和禁止事项。",
+      "input": {"case_id": "string?", "facts": "object"},
+      "output": {"action": "string", "script": "string", "official_channel": "object", "forbidden": "array"}
+    },
+    {
+      "name": "finance.record",
+      "read_only": false,
+      "requires_confirm": true,
+      "summary": "记录资金售后进度；只有 confirmed=true 且用户确认到账/解决，才写入已解决金额。",
+      "input": {"case_id": "string", "status": "string", "confirmed": "boolean", "amount": "number?"},
+      "output": {"saved": "boolean", "resolved_amount": "number"}
+    },
+    {
+      "name": "policy.parse",
+      "read_only": true,
+      "summary": "从保单/合同文字里只提取机构、金额、期限与签单日期；不返回证件号、手机号或原文。",
+      "input": {"text": "string"},
+      "output": {"institution": "string?", "amount": "number?", "term": "string?", "signed_date": "YYYY-MM-DD?"}
+    }
+  ]
+}

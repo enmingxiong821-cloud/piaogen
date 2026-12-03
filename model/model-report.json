@@ -1,0 +1,36 @@
+{
+  "nodes": 145,
+  "vertices": 58542,
+  "triangles": 116508,
+  "glbBytes": 2232120,
+  "sceneBytes": 4994839,
+  "bounds": [
+    [
+      -0.44,
+      -1.374,
+      -0.2525600307692308
+    ],
+    [
+      0.44,
+      1.4505600238095238,
+      0.25554096766475054
+    ]
+  ],
+  "bodyDimensions": [
+    0.5087,
+    0.82,
+    0.3201
+  ],
+  "depthToWidth": 0.6293,
+  "exportScale": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "materials": "Sculpted warm skin, satin white swept bob, integrated blue irises, pale blue-gray cotton hoodie. Explicit clothing tint roles; no backdrop or ground.",
+  "limits": [
+    "Original procedural stylized character, not a commercial anime sculpt or skeletal/cloth rig.",
+    "Viewer consumes identical scene.json geometry; not a general-purpose glTF loader.",
+    "Rigid shoulder/hip groups, no skeletal skinning, finger articulation or real-time cast shadows."
+  ]
+}

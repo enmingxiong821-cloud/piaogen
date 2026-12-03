@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F6F1" />
+  <title>票根 · 付款之后，权利开始计时</title>
+  <meta name="description" content="付款之后，权利开始计时。消费售后、退款、拒付、续费、预付卡、分期与保险，都能办成一宗有证据、有路径、有回执的案卷。" />
+  <link rel="canonical" href="https://enmingxiong821-cloud.github.io/piaogen/" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:site_name" content="票根" />
+  <meta property="og:title" content="票根 · 付款之后，权利开始计时" />
+  <meta property="og:description" content="付款之后，权利开始计时。消费售后、退款、拒付、续费、预付卡、分期与保险，都能办成一宗有证据、有路径、有回执的案卷。" />
+  <meta property="og:url" content="https://enmingxiong821-cloud.github.io/piaogen/" />
+  <meta property="og:image" content="https://enmingxiong821-cloud.github.io/piaogen/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="票根 · 付款之后，权利开始计时" />
+  <meta name="twitter:description" content="付款之后，权利开始计时。消费售后、退款、拒付、续费、预付卡、分期与保险，都能办成一宗有证据、有路径、有回执的案卷。" />
+  <meta name="twitter:image" content="https://enmingxiong821-cloud.github.io/piaogen/og.png" />
+  <link rel="stylesheet" href="styles.css?v=171" />
+  <link rel="stylesheet" href="toolbox.css?v=171" />
+  <link rel="stylesheet" href="testkit.css?v=171" />
+  <link rel="stylesheet" href="v109.css?v=171" />
+  <link rel="stylesheet" href="v110.css?v=171" />
+  <link rel="stylesheet" href="v111.css?v=171" />
+  <link rel="stylesheet" href="v112.css?v=171" />
+  <link rel="stylesheet" href="v113.css?v=171" />
+  <link rel="stylesheet" href="v114.css?v=171" />
+  <link rel="stylesheet" href="v115.css?v=171" />
+  <link rel="stylesheet" href="v116.css?v=171" />
+  <link rel="stylesheet" href="v117-polish.css?v=171" />
+  <link rel="stylesheet" href="v118-spirit.css?v=171" />
+  <link rel="stylesheet" href="v119-ai-stage.css?v=171" />
+  <script src="vendor/tesseract.min.js" defer></script>
+  <script src="vendor/pdf.min.js" defer></script>
+  <script src="vendor/jszip.min.js" defer></script>
+  <script src="motion.js?v=171" defer></script>
+  <script src="realdata.js?v=171" defer></script>
+  <script src="rules.js?v=171" defer></script>
+  <script src="agents.js?v=171" defer></script>
+  <script src="alipay-bridge.js?v=171" defer></script>
+  <script src="app.js?v=171" defer></script>
+  <script src="toolbox-data.js?v=171" defer></script>
+  <script src="toolbox.js?v=171" defer></script>
+  <script src="library.js?v=171" defer></script>
+  <script src="health.js?v=171" defer></script>
+  <script src="datepicker.js?v=171" defer></script>
+  <script src="testkit.js?v=171" defer></script>
+  <script src="motion15.js?v=171" defer></script>
+  <script src="spirit.js?v=171" defer></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
+          reg.update().catch(() => {});
+          const again = () => reg.update().catch(() => {});
+          setInterval(again, 30 * 60 * 1000);
+          document.addEventListener("visibilitychange", () => { if (!document.hidden) again(); });
+        }).catch(() => {});
+      });
+    }
+  </script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="shell">
+    <div class="app" id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="seal" aria-hidden="true">票</span>
+          <span class="brand-name">票根</span>
+        </div>
+        <div class="top-actions">
+        <span class="edition">消费权利回执</span>
+          <button class="icon-btn agent-open" id="agentBtn" type="button" aria-label="打开规则助手">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/></svg>
+          </button>
+          <button class="icon-btn" id="settingsBtn" type="button" aria-label="设置">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.09A1.7 1.7 0 0 0 8.95 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3v-4h.09A1.7 1.7 0 0 0 4.6 8.95a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 8.95 4.6 1.7 1.7 0 0 0 9.98 3.04V3h4v.09A1.7 1.7 0 0 0 15.05 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 8.95a1.7 1.7 0 0 0 1.56 1.03H21v4h-.09A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="elder-bar" id="elderBar" hidden>
+        <span><b>长辈模式</b> · 大字、少干扰、可朗读</span>
+        <button class="text-btn" id="elderOff" type="button">关掉</button>
+      </div>
+
+      <main id="main" tabindex="-1">
+        <section class="screen on" data-screen="today" aria-label="今天">
+          <div id="todayEmpty" class="empty">
+            <div class="hero-copy">
+            <div class="hero-top">
+            <p class="eyebrow">付款之后，权利开始计时</p>
+            <h1>这张空调票，<br />还能退 <em>1</em> 天。</h1>
+            <p class="lede">贴上订单，票根算清每项权利哪天关、还缺什么证据、该找谁。不用注册，照片不出本机。</p>
+            </div>
+
+            <div class="verdict" role="figure" aria-label="示例：一张空调票的权利判断">
+              <div class="verdict-head">
+                <span class="verdict-dot urgent" aria-hidden="true"></span>
+                <b class="verdict-lead">三包退货 · 剩 1 天</b>
+                <span class="verdict-tag">示例</span>
+              </div>
+              <div class="verdict-title">
+                <span>某家电卖场 · 1.5 匹空调</span>
+                <b>¥3,299.00</b>
+              </div>
+              <dl class="verdict-rows">
+                <div><dt>价保</dt><dd>待确认</dd></div>
+                <div><dt>证据</dt><dd class="urgent">2/3 · 缺当前价截图</dd></div>
+                <div><dt>回执</dt><dd>可给客服看</dd></div>
+              </dl>
+              <button class="btn primary verdict-cta" id="emptyDemo" type="button">
+                看这张票怎么办
+                <span class="btn-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span>
+              </button>
+              <p class="verdict-note">示例数据 · 不用拍照，先看完一遍再说</p>
+            </div>
+
+            <div class="stagger-row" aria-label="示例：三项权利概览">
+              <div class="stagger-chip"><small>价保</small><b class="amber">待确认</b></div>
+              <div class="stagger-chip"><small>退货</small><b class="coral">剩 1 天</b></div>
+              <div class="stagger-chip"><small>三包保修</small><b>1 年</b></div>
+            </div>
+
+            <div class="quick-row">
+              <button class="btn ghost" id="emptyCamera" type="button">拍我自己的票</button>
+              <button class="btn ghost" id="emptyBill" type="button">贴一段账单</button>
+            </div>
+            <button class="link-btn hero-toolbox" type="button" data-open-toolbox="list" data-origin="today">或者，直接去办事台看全部 11 件 ›</button>
+            <div class="hero-proof" aria-label="隐私与可查依据">
+              <div><b id="heroBasisCount">—</b><span>条依据可查</span></div>
+              <div><b>本地</b><span>照片不出机</span></div>
+              <div><b>免注册</b><span>不用填手机号</span></div>
+            </div>
+
+            <details class="hero-more">
+              <summary>还有别的入口</summary>
+              <div class="hero-grid">
+                <button type="button" data-open-rights><b>权利库</b><small>还能不能退，查依据</small></button>
+                <button type="button" id="emptyAudit"><b>家里亏多少</b><small>3 分钟体检</small></button>
+                <button type="button" id="emptyFinance"><b>资金售后</b><small>退款 / 续费 / 拒付</small></button>
+                <button type="button" id="emptyIntake"><b>说一句</b><small>直接立案</small></button>
+                <button type="button" id="emptyImport"><b>导入</b><small>订单 / 发票 / 保单</small></button>
+              </div>
+            </details>
+            <p class="fine">不是法律 / 医疗结论；金额与日期以票据为准。</p>
+            </div>
+          </div>
+
+          <div id="todayContent" class="hidden">
+            <form class="intake" id="intakeForm">
+              <label class="sr-only" for="intakeText">说一句要办的事</label>
+              <input id="intakeText" type="text" autocomplete="off" placeholder="说一句：空气炸锅坏了 / 退款还没到 / 银行卡半夜被刷" />
+              <button class="btn primary" id="intakeBtn" type="submit">立案</button>
+            </form>
+            <p class="intake-hint">也可以说：会员连续扣 7 个月 / 银行卡半夜被刷 1200</p>
+            <button class="link-btn" id="todayBill" type="button">粘一段账单，先看有没有偷偷扣费</button>
+            <div class="today-head">
+              <div>
+                <p class="eyebrow" id="todayDate">今天</p>
+                <h1 id="todayHeadline">今天先办这一件。</h1>
+                <p class="lede" id="todaySub"></p>
+              </div>
+              <button class="icon-btn small" id="refreshBtn" type="button" aria-label="重新计算">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 1-2.34-5.66"/><path d="M20 4v7h-7"/></svg>
+              </button>
+            </div>
+            <div id="familyRail"></div>
+            <div id="lossBanner"></div>
+            <div id="todayCard"></div>
+            <div class="recover hidden" id="recoverLine"></div>
+            <div class="stats" id="todayStats"></div>
+            <div id="weekBrief"></div>
+            <div id="financeAlert"></div>
+            <section class="today-tools">
+              <div class="section-head">
+                <h2>办事台</h2>
+                <button class="text-btn" type="button" data-open-toolbox="list" data-origin="today">全部 11 件 ›</button>
+              </div>
+              <div class="today-tools-grid">
+                <button type="button" data-open-toolbox="inbox" data-origin="today"><b>收件箱</b><small>贴一条通知，认出它要你做什么</small></button>
+                <button type="button" data-open-toolbox="deadline" data-origin="today"><b>还能退</b><small>权利、券、卡、续费按截止日排</small></button>
+                <button type="button" data-open-toolbox="find" data-origin="today"><b>找谁</b><small>30 类麻烦，先找谁、带什么</small></button>
+                <button type="button" data-open-toolbox="family" data-origin="today"><b>家庭体检</b><small>一张能打印、能转发的单子</small></button>
+                <button type="button" data-health-open data-origin="today"><b>健康账本</b><small>支出 / 保障 / 复诊提醒</small></button>
+              </div>
+            </section>
+            <div class="section-head">
+              <h2 id="ticketListTitle">所有票</h2>
+              <button class="text-btn" id="addBtn" type="button">+ 导入 / 加一单</button>
+            </div>
+            <div class="ticket-list" id="ticketList"></div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="audit" aria-label="家庭损失体检">
+          <div class="page-head compact">
+            <button class="icon-btn" data-back="today" type="button" aria-label="返回今天">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div>
+              <p class="eyebrow">3 分钟体检</p>
+              <h1 id="auditTitle">看看家里悄悄亏了多少</h1>
+            </div>
+          </div>
+          <div id="auditBody"></div>
+        </section>
+
+        <section class="screen" data-screen="import" aria-label="导入">
+          <div class="page-head">
+            <button class="icon-btn" data-back="today" type="button" aria-label="返回今天">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div>
+              <p class="eyebrow">导入账单</p>
+              <h1>从哪儿导入？</h1>
+            </div>
+            <button class="icon-btn small ai-inline" type="button" data-ask-ai="这张票能退吗？" aria-label="问小票灵能不能退"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/></svg></button>
+          </div>
+          <p class="lede">只挑出还有截止日的单，不导入全部流水。</p>
+          <div class="source-list">
+            <button class="source" data-source="camera" type="button">
+              <span class="source-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4V8Z"/><circle cx="12" cy="13" r="3.4"/></svg></span>
+              <span class="source-text"><b>拍线下小票 / 合同</b><small>拍照，或从相册选</small></span>
+              <span class="chev">›</span>
+            </button>
+            <button class="source" data-source="order" type="button">
+              <span class="source-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6V3Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>
+              <span class="source-text"><b>订单截图 / 录屏</b><small>淘宝 / 京东 / 支付宝；视频会先取帧</small></span>
+              <span class="chev">›</span>
+            </button>
+            <button class="source" data-source="invoice" type="button">
+              <span class="source-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l4 4v14H7V3Z"/><path d="M15 3v5h4"/><path d="M10 13h6M10 17h4"/></svg></span>
+              <span class="source-text"><b>电子发票</b><small>PDF / OFD / XML</small></span>
+              <span class="chev">›</span>
+            </button>
+            <button class="source" data-source="policy" type="button">
+              <span class="source-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6l7-3Z"/><path d="M9 12l2 2 4-4"/></svg></span>
+              <span class="source-text"><b>保单 / 合同</b><small>只取机构、金额、天数；不存证件</small></span>
+              <span class="chev">›</span>
+            </button>
+            <button class="source" data-source="bill" type="button">
+              <span class="source-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>
+              <span class="source-text"><b>粘贴支付宝 / 微信账单</b><small>一行一单，自动拆成多张票</small></span>
+              <span class="chev">›</span>
+            </button>            <button class="source" data-source="manual" type="button">
+              <span class="source-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>
+              <span class="source-text"><b>手动添加</b><small>只填商家、金额、日期</small></span>
+              <span class="chev">›</span>
+            </button>
+            <button class="source" data-source="demo" type="button">
+              <span class="source-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4V5Z"/><path d="M8 9h8M8 13h5"/></svg></span>
+              <span class="source-text"><b>示例数据</b><small>先看完整流程</small></span>
+              <span class="chev">›</span>
+            </button>
+          </div>
+          <p class="note">照片只在本机识别，不上传。金额/日期以票据为准。保单 / 合同只保留机构、金额、天数，不保存证件原件、证件号与完整文字。</p>
+          <p class="note" id="ocrWarmNote">快速识别只需约 2MB，打开这一页就会在后台准备；要更准时可在结果页点“精确模式”（再下约 19MB，仅一次）。</p>
+          <input id="fileCamera" type="file" accept="image/*" capture="environment" hidden />
+          <input id="fileOrder" type="file" accept="image/*,video/*" multiple hidden />
+          <input id="fileInvoice" type="file" accept=".pdf,.ofd,.xml,image/*" hidden />
+          <input id="filePolicy" type="file" accept=".pdf,image/*" hidden />
+        </section>
+
+        <section class="screen" data-screen="parsing" aria-label="解析">
+          <div class="parse-wrap">
+            <div class="parse-spinner" aria-hidden="true"><span></span></div>
+            <p class="eyebrow">解析</p>
+            <h1 id="parseTitle">正在读这张票</h1>
+            <p class="lede" id="parseSub">先看文件，再找出商家、金额、日期和截止日。</p>
+            <div class="parse-bar"><i id="parseBar"></i></div>
+            <p class="parse-count" id="parseCount" aria-live="polite">准备中…</p>
+            <div class="parse-log" id="parseLog"></div>
+            <button class="link-btn" id="parseCancel" type="button">取消</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="triage" aria-label="分拣">
+          <div class="page-head">
+            <button class="icon-btn" data-back="import" type="button" aria-label="返回导入">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div>
+              <p class="eyebrow">分拣</p>
+              <h1 id="triageTitle">找到 1 单</h1>
+            </div>
+          </div>
+          <p class="lede" id="triageSub">先确认字段，再决定导不导入。</p>
+          <div class="tabs" role="tablist" aria-label="分拣">
+            <button class="tab on" data-tab="window" role="tab" aria-selected="true" type="button">有截止日 <span id="tabWindow">0</span></button>
+            <button class="tab" data-tab="pending" role="tab" aria-selected="false" type="button">待确认 <span id="tabPending">0</span></button>
+            <button class="tab" data-tab="flow" role="tab" aria-selected="false" type="button">仅流水 <span id="tabFlow">0</span></button>
+            <button class="tab" data-tab="dup" role="tab" aria-selected="false" type="button">重复 <span id="tabDup">0</span></button>
+          </div>
+          <div class="triage-bulk">
+            <button class="btn ghost" id="triageDropSel" type="button">剔除已选</button>
+            <button class="btn ghost" id="triageDropAll" type="button">本批全不要</button>
+          </div>
+          <div id="triageList" class="triage-list"></div>
+          <div class="actionbar">
+            <div class="actionbar-meta"><span id="triageCount">已选 0 单</span><button class="text-btn" id="triageAll" type="button">全选本页</button></div>
+            <button class="btn primary" id="triageImport" type="button" disabled>导入 0 单</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="result" aria-label="这张票">
+          <div class="page-head compact">
+            <button class="icon-btn" data-back="today" type="button" aria-label="返回今天">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div>
+              <p class="eyebrow">这张票</p>
+              <h1 id="resultTitle">还能做什么</h1>
+              <p class="lede" id="resultSub"></p>
+            </div>
+            <button class="icon-btn small ai-inline" type="button" data-ask-ai="这宗还缺哪些证据？" aria-label="问小票灵这宗缺什么"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/></svg></button>
+          </div>
+          <div id="reviewBanner"></div>
+          <div id="resultTicket" class="receipt-card"></div>
+          <div id="resultWindows" class="windows"></div>
+          <div id="resultProgress"></div>
+          <div id="depositCalc" class="calc hidden"></div>
+          <div id="taxCard" class="tax hidden"></div>
+          <div id="ticketTimeline" class="timeline-block"></div>
+          <div id="resultEvidence" class="evidence-block"></div>
+          <div id="resultActions" class="result-actions"></div>
+          <div id="resultHelper" class="helper"></div>
+        </section>
+
+        <section class="screen" data-screen="case" aria-label="案卷">
+          <div class="page-head compact">
+            <button class="icon-btn" data-back="result" type="button" aria-label="返回这张票">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div>
+              <p class="eyebrow">案卷</p>
+              <h1 id="caseTitle">这宗案卷</h1>
+            </div>
+            <button class="icon-btn small ai-inline" type="button" data-ask-ai="这宗下一步先做什么？" aria-label="问小票灵下一步"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/></svg></button>
+          </div>
+          <div id="caseBody"></div>
+        </section>
+
+        <section class="screen" data-screen="cases" aria-label="所有案卷">
+          <div class="page-head compact">
+            <button class="icon-btn" data-back="today" type="button" aria-label="返回今天">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div>
+              <p class="eyebrow">案卷</p>
+              <h1>所有案卷</h1>
+            </div>
+            <div class="head-actions">
+              <button class="icon-btn small" id="casesRights" type="button" aria-label="打开权利库">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h6v16H5V4Z"/><path d="M13 4h6v16h-6V4Z"/><path d="M8 8h1M8 12h1M16 8h1M16 12h1"/></svg>
+              </button>
+              <button class="icon-btn small" id="casesReport" type="button" aria-label="打开权利报告">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="casesBody"></div>
+        </section>
+
+        <section class="screen" data-screen="toolbox" aria-label="办事台">
+          <div id="toolboxBody"></div>
+        </section>
+
+        <section class="screen" data-screen="assets" aria-label="资产与资金">
+          <div class="page-head compact">
+            <div>
+              <p class="eyebrow">付款之后</p>
+              <h1>资产与资金</h1>
+            </div>
+            <button class="icon-btn small" id="assetsImport" type="button" aria-label="导入订单或账单">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v10"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></svg>
+            </button>
+          </div>
+          <div class="pane-seg" id="assetsSeg" role="tablist" aria-label="资产与资金">
+            <button class="seg-item on" type="button" role="tab" aria-selected="true" data-assets-tab="assets">资产</button>
+            <button class="seg-item" type="button" role="tab" aria-selected="false" data-assets-tab="finance">资金售后 <span id="financeTabCount" class="seg-count" hidden>0</span></button>
+            <button class="seg-item" type="button" role="tab" aria-selected="false" data-assets-tab="health">健康 <span id="healthTabCount" class="seg-count" hidden>0</span></button>
+          </div>
+          <div id="assetsBody"></div>
+          <div id="assetsFinance" hidden>
+            <div class="finance-pane-head">
+              <p class="lede" id="financeSub">支付、退款、拒付、续费、预付卡、分期和保险，都能建一宗有证据、有路径、有回执的案卷。</p>
+              <button class="icon-btn small ai-inline" type="button" data-ask-ai="这周哪笔钱最急？" aria-label="问小票灵资金时限"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/></svg></button>
+              <button class="icon-btn small" id="financeAdd" type="button" aria-label="新建资金案卷">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+            </div>
+            <div id="financeBody"></div>
+          </div>
+          <div id="assetsHealth" hidden>
+            <div class="finance-pane-head">
+              <p class="lede">健康支出、保障与提醒只记在本机；不做诊断、不推荐药品与保险，就医与报销以当地医保局和合同为准。</p>
+              <button class="icon-btn small ai-inline" type="button" data-ask-ai="这个月健康花了多少？" aria-label="问小票灵健康支出"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/></svg></button>
+              <button class="icon-btn small" id="healthAdd" type="button" aria-label="记一笔健康支出">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+            </div>
+            <div id="healthBody"></div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="financeCase" aria-label="资金案卷">
+          <div class="page-head compact">
+            <button class="icon-btn" data-back="finance" type="button" aria-label="返回资金售后">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div>
+              <p class="eyebrow">资金案卷</p>
+              <h1 id="financeCaseTitle">这笔钱到哪一步了？</h1>
+            </div>
+          </div>
+          <div id="financeCaseBody"></div>
+        </section>
+
+        <section class="screen" data-screen="action" aria-label="陪办">
+          <div class="page-head">
+            <button class="icon-btn" data-back="result" type="button" aria-label="返回结果">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div>
+              <p class="eyebrow">陪办</p>
+              <h1 id="actionTitle">先确认三件事</h1>
+            </div>
+          </div>
+          <div id="actionSteps" class="steps"></div>
+          <div id="actionChecklist" class="checklist"></div>
+          <div class="script-box">
+            <div class="script-head"><h2>话术</h2><button class="text-btn" id="copyScript" type="button">复制</button></div>
+            <p id="actionScript"></p>
+          </div>
+          <div id="actionPortal" class="portal"></div>
+        <div id="actionObjections" class="objections"></div>
+          <div class="action-footer">
+            <button class="btn primary" id="actionDone" type="button">我办完了</button>
+            <button class="btn ghost" id="actionRejected" type="button">被拒了</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="done" aria-label="办结">
+          <div class="done-wrap">
+            <div class="orb" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
+            <p class="eyebrow">已保存</p>
+            <h1 id="doneTitle">办完了。</h1>
+            <p class="lede" id="doneSub"></p>
+            <div class="done-card" id="doneCard"></div>
+            <div id="doneRemaining" class="windows"></div>
+          <div id="doneNext" class="done-next"></div>
+            <button class="text-btn" type="button" data-ask-ai="这宗办完还要注意什么？">问小票灵：办完还要注意什么</button>
+            <button class="btn primary" id="doneToday" type="button">回到今天</button>
+            <button class="btn ghost" id="doneExport" type="button">导出办理回执</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="settings" aria-label="设置">
+          <div class="page-head">
+            <button class="icon-btn" data-back="today" type="button" aria-label="返回今天">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div>
+              <p class="eyebrow">设置</p>
+              <h1>数据与隐私</h1>
+            </div>
+          </div>
+          <div class="settings-list">
+            <div id="assetOverview" class="asset-grid"></div>
+            <p class="setting-group-title">家庭与长辈</p>
+            <button class="setting-row" id="openAudit" type="button"><div><b>家庭损失体检</b><small>3 分钟，看看家里悄悄亏了多少</small></div><span>›</span></button>
+            <button class="setting-row" id="openFamily" type="button"><div><b>家庭与代办</b><small>按我 / 爸妈 / 伴侣查看和办理</small></div><span id="familyCount">0</span></button>
+            <button class="setting-row" id="readToday" type="button"><div><b>朗读今天</b><small>把今天页念给爸妈听</small></div><span>›</span></button>
+            <button class="setting-row" id="toggleElder" type="button"><div><b>长辈模式</b><small>大字、少干扰、每个按钮更大</small></div><span id="elderState">关</span></button>
+            <button class="setting-row" id="installApp" type="button"><div><b>安装到桌面</b><small>离线可用，像 App 一样打开</small></div><span>›</span></button>
+            <p class="setting-group-title">票据与数据</p>
+            <button class="setting-row" id="exportData" type="button"><div><b>导出备份</b><small>JSON，含票据与办事台，可换设备导入</small></div><span>›</span></button>
+            <button class="setting-row" id="exportCsv" type="button"><div><b>导出 CSV</b><small>表格里核对金额与期限</small></div><span>›</span></button>
+            <button class="setting-row" id="importData" type="button"><div><b>导入备份</b><small>从另一台设备恢复</small></div><span>›</span></button>
+            <button class="setting-row danger" id="clearData" type="button"><div><b>清空全部票据</b><small>不可恢复</small></div><span>›</span></button>
+            <p class="setting-group-title">规则与接入</p>
+            <button class="setting-row" id="openCancelGuide" type="button"><div><b>各平台取消指引</b><small>支付宝、微信、Apple 与常见会员</small></div><span>›</span></button>
+            <button class="setting-row" id="openRules" type="button"><div><b>规则库</b><small>依据、条款号与施行日期</small></div><span>›</span></button>
+            <button class="setting-row" id="openEvidence" type="button"><div><b>核验与边界</b><small>规则依据、测试基线、已知局限</small></div><span>›</span></button>
+            <button class="setting-row" id="openDevCall" type="button"><div><b>开发者调用</b><small>MCP 七工具、配置与能力边界</small></div><span>›</span></button>
+            <button class="setting-row" id="openAlipay" type="button"><div><b>支付宝配置</b><small>小程序 appId、订阅模板字段映射；本机保存不上传</small></div><span id="alipayState">未配</span></button>
+            <button class="setting-row" id="openAfterpay" type="button"><div><b>支付后入口</b><small>原型演示，未接入支付宝</small></div><span>›</span></button>
+            <button class="setting-row" id="openMiniapp" type="button"><div><b>小程序壳</b><small>设计演示，未接入支付宝小程序</small></div><span>›</span></button>
+            <button class="setting-row" id="openTestkit" type="button"><div><b>真实用户测试</b><small>5 个任务，记录完成率与卡点；只存编号，可导出</small></div><span>›</span></button>
+            <div class="privacy-note">
+              <b>隐私说明</b>
+              <p>图片只在你的浏览器里做 OCR；不会上传到票根服务器。你手动填写的字段保存在本机 localStorage。原图不长期保存，刷新后可重新选择。</p>
+              <p>规则已换成三包、消保法、民法典的真实条款；价保属平台承诺，以订单页为准。</p>
+            </div>
+            <div class="free-note">
+              <b>本工具永久免费</b>
+              <span>无会员 · 无充值 · 无扣费 · 无广告 · 无隐形消费；不代提交、不代收款。</span>
+            </div>
+            <div class="doc-links">
+              <a href="privacy.html">隐私政策</a>
+              <a href="terms.html">用户协议</a>
+              <a href="licenses.html">开源许可</a>
+            </div>
+          </div>
+        </section>
+        <section class="screen" data-screen="annual" aria-label="权利报告">
+          <div class="page-head">
+            <button class="icon-btn" data-back="today" type="button" aria-label="返回今天">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div>
+              <p class="eyebrow">周 · 月 · 年</p>
+              <h1>权利报告</h1>
+            </div>
+          </div>
+          <div id="annualBody"></div>
+        </section>
+        <section class="screen" data-screen="testkit" aria-label="真实用户测试">
+          <div class="page-head compact">
+            <button class="icon-btn" data-back="settings" type="button" aria-label="返回设置">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div>
+              <p class="eyebrow">测试台</p>
+              <h1>真实用户测试</h1>
+            </div>
+          </div>
+          <div id="testkitBody"></div>
+        </section>
+
+        <section class="screen" data-screen="rights" aria-label="权利库">
+          <div class="page-head compact">
+            <button class="icon-btn" data-back="cases" type="button" aria-label="返回案卷">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div>
+              <p class="eyebrow">可查依据</p>
+              <h1>权利库</h1>
+            </div>
+            <button class="icon-btn small ai-inline" type="button" data-ask-ai="这条规则还适用吗？" aria-label="问小票灵规则是否适用"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/></svg></button>
+          </div>
+          <p class="lede">先查还能不能办，再决定要不要立案。每条都带依据、生效时间与官方链接；查不到就不下结论。<a class="rights-public" href="rights.html" target="_blank" rel="noopener">公开版 ↗</a></p>
+          <div class="rights-search">
+            <input id="rightsSearch" type="search" autocomplete="off" placeholder="搜：退货 / 续费 / 定金 / 保修 / 犹豫期" aria-label="搜索权利库" />
+            <span id="rightsCount" aria-live="polite"></span>
+          </div>
+          <div class="rights-chips" id="rightsChips" role="tablist" aria-label="权利库分类"></div>
+          <div id="rightsBody"></div>
+        </section>
+
+        <section class="screen" data-screen="ai" aria-label="票根助手">
+          <div class="page-head compact">
+            <div>
+              <p class="eyebrow">票根助手</p>
+              <h1>说一句，办成一件事</h1>
+            </div>
+            <button class="icon-btn small" id="aiConfigBtn" type="button" aria-label="模型与隐私">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.09A1.7 1.7 0 0 0 8.95 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3v-4h.09A1.7 1.7 0 0 0 4.6 8.95a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 8.95 4.6 1.7 1.7 0 0 0 9.98 3.04V3h4v.09A1.7 1.7 0 0 0 15.05 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 8.95a1.7 1.7 0 0 0 1.56 1.03H21v4h-.09A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+            </button>
+          </div>
+          <div class="spirit-stage" id="spiritStage">
+            <div class="spirit-bubble" id="spiritBubble">
+              <p id="spiritText">嗨，我是小票灵。有要办的事，说一句就行。</p>
+              <button class="spirit-bubble-go" id="spiritGo" type="button" hidden>带我去</button>
+              <span class="spirit-bubble-tail" aria-hidden="true"></span>
+            </div>
+            <button class="spirit-mascot" id="spiritMascot" type="button" aria-label="点一下，让小票灵说点什么">
+              <svg viewBox="8 4 104 104" aria-hidden="true">
+                <defs>
+                  <linearGradient id="spPaper" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#FBFDFB"/><stop offset="1" stop-color="#EFF5F0"/>
+                  </linearGradient>
+                </defs>
+                <g class="spirit-body">
+                  <path d="M52 14H68A26 26 0 0 1 94 40V58A10 10 0 0 1 94 78V84A20 20 0 0 1 74 96H46A20 20 0 0 1 26 84V78A10 10 0 0 0 26 58V40A26 26 0 0 1 52 14Z" fill="url(#spPaper)" stroke="#DCE4DE" stroke-width="1.4" stroke-linejoin="round"/>
+                  <g class="spirit-face">
+                    <ellipse class="spirit-eye" cx="48" cy="49" rx="6.4" ry="7.2" fill="#16211B"/>
+                    <ellipse class="spirit-eye" cx="72" cy="49" rx="6.4" ry="7.2" fill="#16211B"/>
+                    <circle class="spirit-shine" cx="50.3" cy="46.1" r="2.1" fill="#FFFFFF"/>
+                    <circle class="spirit-shine" cx="74.3" cy="46.1" r="2.1" fill="#FFFFFF"/>
+                    <ellipse cx="35.6" cy="60.4" rx="5" ry="3" fill="#F0A58C" opacity=".45"/>
+                    <ellipse cx="84.4" cy="60.4" rx="5" ry="3" fill="#F0A58C" opacity=".45"/>
+                    <path class="spirit-mouth" d="M53.5 59.2c2.8 5.2 10.2 5.2 13 0" stroke="#16211B" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+                    <g class="spirit-eye-happy" fill="none" stroke="#16211B" stroke-width="2.3" stroke-linecap="round">
+                      <path d="M42.4 50.6c1.3-3.6 8.4-3.6 9.7 0"/>
+                      <path d="M66.8 50.6c1.3-3.6 8.4-3.6 9.7 0"/>
+                    </g>
+                  </g>
+                </g>
+                <g class="spirit-spark" fill="#3E9B63">
+                  <path d="M103 21l1.6 3.6 3.6 1.6-3.6 1.6L103 31.4l-1.6-3.6-3.6-1.6 3.6-1.6z" opacity=".8"/>
+                  <path d="M17 33l1.1 2.5 2.5 1.1-2.5 1.1L17 40.2l-1.1-2.5-2.5-1.1 2.5-1.1z" opacity=".45"/>
+                </g>
+              </svg>
+              <span class="spirit-dot" id="spiritDot" aria-hidden="true"></span>
+            </button>
+            <div class="spirit-meta"><b>小票灵</b><span>本机 · 不用注册</span></div>
+          </div>
+          <div class="ai-status" id="aiStatus" aria-live="polite"></div>
+          <div class="ai-log" id="aiLog" aria-live="polite"></div>
+          <div class="agent-chips" id="aiChips"></div>
+          <form class="agent-form ai-form" id="aiForm">
+            <input id="aiInput" type="text" autocomplete="off" placeholder="说一句要办的事…" aria-label="对助手说一句话" />
+            <button class="agent-mic" id="aiMic" type="button" aria-label="语音输入">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+            </button>
+            <button class="btn primary agent-send" type="submit" title="发送"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5.5 11.5 6.5-6.5 6.5 6.5"/></svg><span class="sr-only">发送</span></button>
+          </form>
+          <div class="ai-quick spirit-chips" aria-label="常用问题">
+            <button type="button" data-agent-chip="帮我排今天"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/></svg><span>排今天</span></button>
+            <button type="button" data-agent-chip="这周先办什么"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>查到期</span></button>
+            <button type="button" data-agent-chip="退款还没到"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16v9H4V9Z"/><path d="M8 9V6h8v3"/><path d="M9 14h6"/></svg><span>资金售后</span></button>
+            <button type="button" data-agent-chip="这个月花了多少"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V8M10 18V5M16 18v-7M22 18H2"/></svg><span>本月支出</span></button>
+            <button type="button" data-agent-chip="健康花了多少"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9Z"/></svg><span>健康支出</span></button>
+          </div>
+          <section class="ai-eco" aria-label="支付宝生态接入面">
+            <h2 class="ai-eco-title">支付宝里怎么用</h2>
+            <ul class="ai-eco-list">
+              <li><span class="ai-eco-dot wip" aria-hidden="true"></span><b>支付后直达</b><small>from / biz / order 参数契约已实现，需在支付宝后台配置入口</small><em class="ai-eco-tag wip">待配置</em></li>
+              <li><span class="ai-eco-dot on" aria-hidden="true"></span><b>账单导入</b><small>支付宝账单 CSV（UTF-8 / GBK）与截图都能读，本机解析</small><em class="ai-eco-tag ok">可用</em></li>
+              <li><span class="ai-eco-dot wip" aria-hidden="true"></span><b>到期提醒</b><small>订阅消息模板字段可映射，需要 appId 与模板 ID</small><em class="ai-eco-tag wip">待配置</em></li>
+              <li><span class="ai-eco-dot on" aria-hidden="true"></span><b>开放接口</b><small>只读 MCP 7 个工具已上线，写操作一律返回拒绝</small><em class="ai-eco-tag ok">可用</em></li>
+            </ul>
+            <a class="ai-eco-more" href="alipay.html">五个接入面逐项状态 ›</a>
+          </section>
+          <div class="ai-meta">
+            <button class="text-btn" id="aiDemoBtn" type="button">不用 Key，看 AI 怎么调工具</button>
+            <button class="text-btn" id="aiClearBtn" type="button">清空对话</button>
+            <button class="text-btn" id="aiSmartBtn" type="button" aria-pressed="false"><span id="aiModeLabel">智能模式：关</span></button>
+          </div>
+          <p class="agent-foot" id="aiFoot">本地规则 Agent · 不联网也能用 · 结论来自规则库与公开依据，不构成法律意见；不代提交、不承诺结果。</p>
+        </section>
+      </main>
+
+      <div class="buddy" id="buddy">
+        <div class="buddy-panel" id="buddyPanel" hidden>
+          <div class="buddy-head">
+            <span class="buddy-avatar" aria-hidden="true">
+              <svg viewBox="8 4 104 104" width="28" height="28" aria-hidden="true">
+                <path d="M52 14H68A26 26 0 0 1 94 40V58A10 10 0 0 1 94 78V84A20 20 0 0 1 74 96H46A20 20 0 0 1 26 84V78A10 10 0 0 0 26 58V40A26 26 0 0 1 52 14Z" fill="#FFFFFF" stroke="#DCE4DE" stroke-width="3" stroke-linejoin="round"/>
+                <g>
+                  <ellipse class="buddy-eye" cx="48" cy="49" rx="6.4" ry="7.2" fill="#16211B"/>
+                  <ellipse class="buddy-eye" cx="72" cy="49" rx="6.4" ry="7.2" fill="#16211B"/>
+                  <circle cx="50.3" cy="46.1" r="2.1" fill="#FFFFFF"/>
+                  <circle cx="74.3" cy="46.1" r="2.1" fill="#FFFFFF"/>
+                  <ellipse cx="35.6" cy="60.4" rx="5" ry="3" fill="#F0A58C" opacity=".45"/>
+                  <ellipse cx="84.4" cy="60.4" rx="5" ry="3" fill="#F0A58C" opacity=".45"/>
+                  <path d="M53.5 59.2c2.8 5.2 10.2 5.2 13 0" stroke="#16211B" stroke-width="4" fill="none" stroke-linecap="round"/>
+                </g>
+              </svg>
+            </span>
+            <div class="buddy-title"><b>小票灵</b><small id="buddyWhere">今天</small></div>
+            <button class="icon-btn small buddy-close" id="buddyClose" type="button" aria-label="收起小助手">×</button>
+          </div>
+          <div class="buddy-answer" id="buddyAnswer" aria-live="polite"></div>
+          <div class="buddy-chips" id="buddyChips"></div>
+          <form class="buddy-form" id="buddyForm">
+            <input id="buddyInput" type="text" autocomplete="off" placeholder="问小票灵…" aria-label="问小票灵" />
+            <button class="buddy-send" type="submit" aria-label="发送">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+            </button>
+          </form>
+          <div class="buddy-foot">
+            <button class="text-btn" id="buddyFull" type="button">展开完整助手 ›</button>
+            <span>本机数据 · 不代提交</span>
+          </div>
+        </div>
+        <div class="buddy-nudge" id="buddyNudge" hidden>
+          <button class="buddy-nudge-x" id="buddyNudgeClose" type="button" aria-label="收起提示">×</button>
+          <p id="buddyNudgeText"></p>
+          <button class="buddy-nudge-go" id="buddyNudgeGo" type="button">带我去</button>
+        </div>
+        <button class="buddy-fab" id="buddyBtn" type="button" aria-label="打开 AI 小助手" aria-expanded="false" aria-controls="buddyPanel">
+          <span class="buddy-fab-body">
+            <svg viewBox="8 4 104 104" width="32" height="32" aria-hidden="true">
+                <path d="M52 14H68A26 26 0 0 1 94 40V58A10 10 0 0 1 94 78V84A20 20 0 0 1 74 96H46A20 20 0 0 1 26 84V78A10 10 0 0 0 26 58V40A26 26 0 0 1 52 14Z" fill="#FFFFFF" stroke="#DCE4DE" stroke-width="3" stroke-linejoin="round"/>
+                <g>
+                  <ellipse class="buddy-eye" cx="48" cy="49" rx="6.4" ry="7.2" fill="#16211B"/>
+                  <ellipse class="buddy-eye" cx="72" cy="49" rx="6.4" ry="7.2" fill="#16211B"/>
+                  <circle cx="50.3" cy="46.1" r="2.1" fill="#FFFFFF"/>
+                  <circle cx="74.3" cy="46.1" r="2.1" fill="#FFFFFF"/>
+                  <ellipse cx="35.6" cy="60.4" rx="5" ry="3" fill="#F0A58C" opacity=".45"/>
+                  <ellipse cx="84.4" cy="60.4" rx="5" ry="3" fill="#F0A58C" opacity=".45"/>
+                  <path d="M53.5 59.2c2.8 5.2 10.2 5.2 13 0" stroke="#16211B" stroke-width="4" fill="none" stroke-linecap="round"/>
+                </g>
+              </svg>
+          </span>
+        </button>
+      </div>
+
+      <nav class="tabbar" aria-label="主导航">
+        <button class="tabbar-item on" data-nav="today" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>
+          <span>今天</span>
+        </button>
+        <button class="tabbar-item" data-nav="cases" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6V3Z"/><path d="M14 3v5h5"/><path d="M9 12h6M9 16h4"/></svg>
+          <span>案卷</span>
+        </button>
+        <button class="tabbar-item tab-ai" data-nav="ai" type="button" aria-label="票根助手">
+          <span class="tab-orb" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/></svg>
+          </span>
+          <span>助手</span>
+        </button>
+        <button class="tabbar-item" data-nav="assets" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16v12H4V8Z"/><path d="M8 8V5h8v3"/><path d="M4 12h16"/></svg>
+          <span>资产</span>
+        </button>
+        <button class="tabbar-item" data-nav="settings" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+          <span>我的</span>
+        </button>
+      </nav>
+
+      <div id="toast" role="status" aria-live="polite"></div>
+      <div class="sheet-overlay" id="sheetOverlay" hidden>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="sheet-head"><h2 id="sheetTitle">编辑</h2><button class="icon-btn small" id="sheetClose" type="button" aria-label="关闭">×</button></div>
+          <div id="sheetBody"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,115 @@
+/* 融合层：账单分流、反事实、长辈模式。只叠加，不改既有布局契约。 */
+
+.bill-summary{margin:0 0 12px;padding:14px 16px;border-radius:16px;background:#FFFFFF;box-shadow:0 12px 30px -24px #0B2A4A80}
+.bill-summary>b{display:block;font:600 15px/1.4 var(--num);letter-spacing:.01em}
+.bill-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.bill-chip{display:inline-flex;align-items:center;min-height:28px;padding:4px 10px;border-radius:999px;font-size:12.5px;line-height:1.2;background:#E8F1FB;color:#1B4F86}
+.bill-chip.attn{background:#FFF1E6;color:#8A4614}
+.bill-chip.calm{background:#EDF3EE;color:#2E5B41}
+.bill-row .status-pill.warn{background:#FFF1E6;color:#8A4614}
+.bill-row .status-pill.muted{background:#EEF2F6;color:#5B6B7C}
+
+.split-result{margin:0 0 14px;padding:14px 16px;border-radius:16px;background:#EDF5FF;color:#123C66}
+.split-result b{font-size:14px}
+.split-result p{margin:6px 0 2px;font-size:15px}
+.split-result small{color:#4A6580}
+
+.counterfactual{margin:14px 0 4px;border-radius:16px;background:#FFFFFF;box-shadow:0 12px 30px -24px #0B2A4A80;overflow:hidden}
+.counterfactual>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:600;min-height:44px;display:flex;align-items:center}
+.counterfactual>summary::-webkit-details-marker{display:none}
+.counterfactual>summary::after{content:'＋';margin-left:auto;color:var(--muted);font-weight:400}
+.counterfactual[open]>summary::after{content:'－'}
+.counterfactual .detail-list{margin:0;padding:0 16px 14px}
+
+/* 长辈模式：只放大正文与控件，不改变栅格 */
+html[data-elder="1"]{font-size:19px}
+html[data-elder="1"] body{line-height:1.8}
+html[data-elder="1"] .hint,html[data-elder="1"] small{font-size:15px}
+html[data-elder="1"] button{min-height:52px;padding:12px 20px;font-size:17px}
+html[data-elder="1"] .transaction-row{font-size:17px}
+.elder-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.elder-row button[aria-pressed="true"]{background:#0B5FBF;color:#fff;border-color:#0B5FBF}
+
+@media (prefers-reduced-motion:reduce){.bill-summary,.split-result,.counterfactual{transition:none}}
+
+/* 涂抹与回执 */
+.mask-stage{margin:12px 0;border-radius:14px;overflow:hidden;background:#0E1B2A}
+.mask-stage canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+.mask-preview{display:block;max-width:100%;margin-top:8px;border-radius:12px;border:1px solid var(--line)}
+.inbox-list li{align-items:flex-start}
+.inbox-list li>div{flex:1;min-width:0}
+.inbox-list small{display:block;color:var(--muted);margin-top:2px}
+.charge-timeline .status-pill.warn{background:#FFF1E6;color:#8A4614}
+
+/* 账单行：状态右对齐，不换行 */
+.bill-row{flex-wrap:nowrap;gap:12px}
+.bill-row>span:nth-child(2){min-width:0}
+.bill-row .status-pill{margin-left:auto;flex:none;white-space:nowrap}
+.bill-row b{overflow-wrap:anywhere}
+
+/* 规则库 */
+.rule-meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#FFFFFF;box-shadow:0 10px 26px -22px #0B2A4A70}
+.rule-meta b{font-size:14px}
+.rule-meta span{color:var(--muted);font-size:12.5px}
+.rule-entry summary span{color:var(--muted);font-size:13px;margin-left:auto}
+.rule-entry dl dd{overflow-wrap:anywhere}
+
+/* 保单/合同字段卡 */
+.policy-card{margin:12px 0;padding:14px 16px;border-radius:16px;background:#F4F8FF;color:#123C66}
+.policy-card>b{display:block;margin-bottom:8px}
+.policy-card dl{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:0 0 8px}
+.policy-card dl div{display:flex;gap:8px;justify-content:space-between;border-bottom:1px solid #DCE8F5;padding-bottom:4px}
+.policy-card dt{color:#4A6580;font-size:13px}
+.policy-card dd{margin:0;font-weight:600;font-size:14px}
+.policy-card small{color:#4A6580}
+@media (max-width:420px){.policy-card dl{grid-template-columns:1fr}}
+
+/* 账单资金预填与入口线索 */
+.prefill-note{margin-top:10px;padding:10px 12px;border-radius:12px;background:#EEF4FB;color:#1B3F63}
+.prefill-note b{display:block;margin-bottom:4px}
+.prefill-note p{margin:0 0 8px;font-size:13.5px;line-height:1.5}
+.entry-hint{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#FDF6EA;color:#6B4A12;font-size:13px;line-height:1.5}
+
+/* 复查提醒条 */
+.revisit-strip{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:14px 0;padding:14px 18px;border-radius:16px;background:#F3F8F4;border-left:4px solid #3E9B63}
+.revisit-strip b{display:block;margin-bottom:4px}
+.revisit-strip p{margin:0;font-size:14px;color:#3D5048}
+.revisit-strip .actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* 证据图放大 */
+.mask-thumb{display:block;padding:0;border:0;background:none;cursor:zoom-in;border-radius:12px}
+.mask-thumb:focus-visible{outline:3px solid #0866E8;outline-offset:3px}
+.zoom-stage img{display:block;width:100%;height:auto;border-radius:12px;background:#F2F6FA}
+
+/* 本地意图：理解 / 工具 / 下一步 */
+.local-intent{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#F2F6FA;border:1px solid #E1E9F1}
+.local-intent .intent-row{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:5px}
+.local-intent .intent-row:last-child{margin-bottom:0}
+.local-intent .intent-row p{font-size:13.5px;line-height:1.5}
+.intent-k{flex:0 0 44px;font-size:12px;letter-spacing:.06em;color:#5A6D7C}
+.local-intent b{font-size:15px}
+.local-intent small{color:#68798A;font-size:12.5px}
+.local-intent p{margin:0;font-size:14px;line-height:1.6}
+.intent-tool{padding:6px 12px;border-radius:999px;border:1px solid #C8D8E8;background:#fff;color:#15507F;font-size:13.5px;cursor:pointer}
+.intent-tool:hover{background:#EAF3FB}
+.intent-tool:focus-visible{outline:3px solid #0866E8;outline-offset:2px}
+
+/* 证据取证时间与内容指纹 */
+.evidence-stamp{display:inline-block;margin-top:4px;font-variant-numeric:tabular-nums;color:#6A7A86;font-size:12px}
+
+/* 分受众脱敏建议 */
+.mask-fieldset{margin-top:10px}
+.mask-fieldset .hint{display:block;margin-top:6px}
+.mask-advice{margin:10px 0 6px;padding:10px 12px;border-radius:10px;background:#EFF6EF;color:#245B3C;font-size:13.5px}
+.mask-advice.warn{background:#FDF3E6;color:#7A4A12}
+
+/* 打印页脚：屏幕上隐藏，打印时出现 */
+.print-footer{display:none}
+@media print{
+  body.printing-package{background:#fff}
+  body.printing-package *{visibility:hidden}
+  body.printing-package #package-preview,body.printing-package #package-preview *{visibility:visible}
+  body.printing-package #package-preview{position:absolute;left:0;top:0;width:100%;margin:0;padding:0}
+  body.printing-package #package-preview .receipt-preview{box-shadow:none;border:0}
+  body.printing-package .print-footer{display:flex;position:fixed;left:0;right:0;bottom:0;justify-content:space-between;gap:12px;padding:10mm 0 0;border-top:1px solid #C9D3DB;font-size:10.5px;color:#5C6A75}
+}

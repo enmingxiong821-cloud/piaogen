@@ -1,0 +1,50 @@
+/* 入口只露出当前任务，偏好与低频控制按用途分组。 */
+.view-menu{position:relative;margin:0;flex:none}
+.view-menu>summary,.assistant-utility>details>summary,.send-options>summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:var(--muted);list-style:none}
+.view-menu>summary::-webkit-details-marker,.assistant-utility>details>summary::-webkit-details-marker,.send-options>summary::-webkit-details-marker{display:none}
+.view-menu>summary::after,.assistant-utility>details>summary::after,.send-options>summary::after{content:'';width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);margin-inline-start:auto}
+:is(.view-menu,.assistant-utility>details,.send-options)[open]>summary::after{transform:rotate(225deg)}
+.view-menu>summary{padding-inline:10px;font-size:13px}
+.view-menu>div{position:absolute;top:100%;right:0;z-index:4;min-width:150px;padding:6px;background:var(--surface-overlay);border-radius:12px;box-shadow:0 8px 24px #18355226}
+.view-menu button{display:block;width:100%;text-align:left}
+.first-preferences{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;max-width:900px;margin:0 auto 16px;padding:10px 16px;background:var(--surface-active);border-radius:12px}
+.first-preferences[hidden]{display:none}
+.first-preferences p,.first-preferences .actions{margin:0}
+.first-preferences strong,.first-preferences small{display:block}
+.first-preferences small{margin-top:2px;color:var(--muted);font-size:13px}
+.first-preferences button{font-size:13px}
+.preferences-form fieldset{margin-bottom:4px}
+.preferences-form .choice-row{min-height:44px}
+.conversation .chat:not(:has(.answer.user,.answer.model)){margin:0;padding:0;border:0}
+.send-options{margin-top:2px}
+.send-options>summary{justify-content:flex-start;width:max-content;max-width:100%;font-size:13px;padding-inline:2px}
+.send-options .compose-options{padding-block:0 6px;flex-wrap:wrap}
+.conversation #chat-form .actions{margin-top:4px}
+.assistant-utility{display:grid;gap:2px;margin-top:16px;border-block-start:1px solid var(--line)}
+.assistant-utility>details{margin:0;min-width:0;border-block-end:1px solid var(--line)}
+.assistant-utility>details>summary{padding:8px 2px;justify-content:space-between;font-size:14px}
+.assistant-utility .assistant-toolbar,.assistant-utility .links,.assistant-utility .stage-actions{justify-content:flex-start}
+.assistant-utility .assistant-toolbar{margin-top:0}
+.assistant-utility .companion-extras{margin-top:4px}
+.assistant-utility .companion-extras>summary{padding-left:2px;text-align:left}
+.settings-layout>.task-surface{align-self:start}
+.settings-list button>span:first-child{min-width:0}
+.route-lead>div{min-width:0}
+.route-lead :is(h1,p){overflow-wrap:anywhere}
+.check-workbench .route-lead>button{flex:none}
+.route-view .actions{flex-wrap:wrap}
+.large-text :is(.route-view p,.route-view small,.route-view label,.route-view input,.route-view select,.route-view textarea,.route-view button,.conversation p,.conversation summary,.conversation label,.conversation button,.stage-copy #speech,.preferences-form,.settings-sheet .field,.settings-sheet p){font-size:clamp(16px,1.15rem,18px);line-height:1.5}
+.large-text :is(.check-facts,.detail-list dd,.settings-list small){font-size:1.1rem}
+@media(max-width:600px){
+ .first-preferences{padding:8px 0;gap:4px 8px;margin-bottom:12px;background:transparent;border-radius:0}
+ .first-preferences .actions{gap:4px;flex:none}
+ .first-preferences p{flex:1 1 100px}
+ .first-preferences strong{font-size:13px}
+ .first-preferences small{font-size:12px}
+ .first-preferences .actions button{padding-inline:8px;font-size:12px}
+ .first-preferences [data-preferences-skip]{background:transparent;border-color:transparent}
+ .route-lead h1{line-height:1.3}
+ .check-workbench .route-lead>button{font-size:12px;padding-inline:8px}
+ .large-text .context .tag{font-size:13px}
+ .assistant-utility .assistant-toolbar button,.assistant-utility .links button{min-height:44px}
+}

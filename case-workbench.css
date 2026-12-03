@@ -1,0 +1,27 @@
+/* 任务扩展沿用实底表单和导航玻璃，长内容按来源展开。 */
+.check-workbench{max-inline-size:68rem;margin-inline:auto}
+.check-workbench .field-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.check-workbench .field:has(textarea){grid-column:1/-1}
+.check-workbench textarea{min-block-size:7rem;resize:vertical}
+.check-workbench #check-result:not(:empty){margin-block-start:24px;padding-block-start:24px;border-block-start:1px solid var(--line)}
+.check-content{overflow-wrap:anywhere}
+.check-directory button{min-inline-size:64px}
+.check-directory .detail-list li>div{min-inline-size:0}
+.check-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.check-row h2{margin:4px 0;font-size:18px}
+.check-row small,.check-subtle{color:var(--muted)}
+.check-row p{margin:0}
+.check-workbench .check-list{list-style:none;padding:0;margin:12px 0 24px}
+.check-workbench .check-list>li{padding:12px 0 4px;border-block-end:1px solid var(--line)}
+.check-workbench summary,.check-assistant summary{cursor:pointer;min-block-size:44px;padding-block:12px}
+.check-workbench details p{margin:4px 0 12px}
+.check-assistant{margin-block:0 12px}
+.check-assistant .actions{margin-block:0 10px}
+.check-facts{margin:14px 0 20px}
+.check-facts>div{display:grid;grid-template-columns:minmax(7rem,1fr) minmax(0,3fr);gap:12px;padding:10px 0;border-block-end:1px solid var(--line)}
+.check-facts dd{white-space:pre-wrap}
+.check-points{padding-inline-start:1.4em;line-height:1.65}
+.check-risk-title{font-size:clamp(24px,4vw,34px)}
+.route-view[data-screen=today] .service-hero .actions{flex-wrap:wrap}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:600px){.check-workbench .field-grid{grid-template-columns:minmax(0,1fr)}.check-facts>div{grid-template-columns:minmax(0,1fr);gap:3px}.check-directory .detail-list li{flex-wrap:nowrap}.check-today .actions{gap:8px}}

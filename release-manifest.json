@@ -1,0 +1,319 @@
+{
+ "name": "票根 · 轻服务台（最终参赛版）",
+ "version": "final-2026-12-03",
+ "generated_at": "2026-12-03T18:02:28",
+ "entry": "index.html",
+ "files": [
+  {
+   "path": "index.html",
+   "bytes": 6718,
+   "sha256": "F452DB68B4A783A44D561E4AD98FAA04F8EAB04F89462953251942793A09E72E"
+  },
+  {
+   "path": "manifest.webmanifest",
+   "bytes": 443,
+   "sha256": "84593EE58B832F12AEC2C0D2AAF5F959A93270E268181FAC8A6FBC6E7D280862"
+  },
+  {
+   "path": "sw.js",
+   "bytes": 1742,
+   "sha256": "8D65A4BF0AD6ECD40175F90FBB3C80BA4774A10F86917C66EC94F68CCAC4E1E4"
+  },
+  {
+   "path": "icon.svg",
+   "bytes": 398,
+   "sha256": "5693CFD97B9BFC54D6FCCDF7B4D3DDA121ED4B242DB42F095A8850F6033C6CC1"
+  },
+  {
+   "path": "agent-manifest.json",
+   "bytes": 3303,
+   "sha256": "CF92F9736F14765F23024FADAB4681593F72426C7175C0936CE3AE6836FE4176"
+  },
+  {
+   "path": "styles.css",
+   "bytes": 12936,
+   "sha256": "90FD23E39158721E43053956D33E935E44143CBF239A79C9FC53734CADFE11D1"
+  },
+  {
+   "path": "pages.css",
+   "bytes": 13667,
+   "sha256": "96A8550ABDE2F56DF3A7A03BBD4584C625332F5B4C176E3AF669656A080A71DE"
+  },
+  {
+   "path": "companion-upgrade.css",
+   "bytes": 14413,
+   "sha256": "39FDA6F32A74C1C3DBB88E10F0ABDE45D183316B26BE4BF49F9E75ACDBBA7AE3"
+  },
+  {
+   "path": "layout-polish.css",
+   "bytes": 16443,
+   "sha256": "396361C658E58A806F8055AF8B0B93219D687D28F7F46E4A4B4F9178327EC9E7"
+  },
+  {
+   "path": "companion-window.css",
+   "bytes": 11317,
+   "sha256": "D602C5525061CD298523B78958233B3AF31352BD5BA9233D8D2F9727E3E1D291"
+  },
+  {
+   "path": "interaction-system.css",
+   "bytes": 7162,
+   "sha256": "977B1D5FC24A87A81835BB687EEA906AB1ED79D48CDDF24B548F45FC68447956"
+  },
+  {
+   "path": "case-workbench.css",
+   "bytes": 2012,
+   "sha256": "C1354A2524A42DDDBD67CAF7B46912C13E9DE30E0EDD5E21C26D22B331ECDE01"
+  },
+  {
+   "path": "preferences.css",
+   "bytes": 4077,
+   "sha256": "004C7614EB484D6380CAEA75750DCC56756F1EBC4FE8078D92580CE126D7288D"
+  },
+  {
+   "path": "fusion.css",
+   "bytes": 6921,
+   "sha256": "EF5BB0DCE53F7E7FF10B874658FFC452428954D5EB639C4D98096AE92388838B"
+  },
+  {
+   "path": "app.js",
+   "bytes": 67682,
+   "sha256": "53E660B3C5CE69C1280745D2DDE6FDB5CD44A6FA49C05822FEFDAFA7926AFE5F"
+  },
+  {
+   "path": "data.js",
+   "bytes": 7598,
+   "sha256": "EBBD2B93E33D07A4F05E5CA93E7E2D0FCEC876AB870D30C376BD5C618FDC48D8"
+  },
+  {
+   "path": "rules.js",
+   "bytes": 55955,
+   "sha256": "11A7D2BDA7985E71358A9197711D9EAE191A0629951FBE45882F320EB03B78C5"
+  },
+  {
+   "path": "realdata.js",
+   "bytes": 39632,
+   "sha256": "25B421124F5151A0237CD272D381C41184744458E237861625395AB23E3769D3"
+  },
+  {
+   "path": "pages.js",
+   "bytes": 55153,
+   "sha256": "928E87499E9B77D88077F36C6CCBAC24B213B98737D4EB37071B166DFB7B3FA9"
+  },
+  {
+   "path": "tools.js",
+   "bytes": 32840,
+   "sha256": "EDA90D87DA8EF2C30DC93FDF3BD81A48335D5865015C0D765174EB822C1F138F"
+  },
+  {
+   "path": "finance.js",
+   "bytes": 20062,
+   "sha256": "AAA25587C2FA4D42DB9029A62BC0ECA7935A8CF28D7292D0E34CD56B696C1DB6"
+  },
+  {
+   "path": "demo-state.js",
+   "bytes": 6471,
+   "sha256": "5471D0BE2628E6C7AD2CD5AE9CA00E982F6502BE2C7D0228FD45DE35E9190578"
+  },
+  {
+   "path": "api-client.js",
+   "bytes": 4125,
+   "sha256": "B21925404C86E8BF162C85FC7F6068C678B45CB8C7C440A03B6AA56E90CAE2B6"
+  },
+  {
+   "path": "memory.js",
+   "bytes": 2478,
+   "sha256": "48FA90BBD35B579837E4CA9EB6B06DD5A8DA583CB6670A91752643E116890629"
+  },
+  {
+   "path": "viewer.js",
+   "bytes": 15975,
+   "sha256": "4F3F17CD76845D345D034D20729354F9558B0D0418462AFB5FD0492DCB2F932D"
+  },
+  {
+   "path": "behavior.js",
+   "bytes": 5447,
+   "sha256": "EA4BEBF753A7C1E9ED9C86130CCDF4869089A566DCD5C915FD36C9F11BB53147"
+  },
+  {
+   "path": "interaction-system.js",
+   "bytes": 10823,
+   "sha256": "5238D248447C7B1705C225954D7A31E48C22A0FEB27E097D1A84854B13C0B638"
+  },
+  {
+   "path": "case-workbench.js",
+   "bytes": 21195,
+   "sha256": "E816E37F2541F7C0A0FD8EAFFAD6C794CB9D1EE1ABE3AFFFFA4A3C78AE539568"
+  },
+  {
+   "path": "case-checks.js",
+   "bytes": 7908,
+   "sha256": "CA80E5F2D5503BD169AD73ACE6711A110C123E484882B3332552D5A6A670E13D"
+  },
+  {
+   "path": "companion-window.js",
+   "bytes": 18899,
+   "sha256": "192BED2832D03657F9D514B50F3B047D2CCADBC4308F0C1D7439CEC74A3F09F5"
+  },
+  {
+   "path": "avatar-editor.js",
+   "bytes": 11355,
+   "sha256": "9AEFA5D011DF63E8B93E309A4EBB809743D614F2B804F497CBDA4FEDA8D75F3B"
+  },
+  {
+   "path": "preferences.js",
+   "bytes": 3353,
+   "sha256": "18CBC3230C27027735DC4C4A7B58F118DA7EDC96112E18823A07C2C41F25A3D5"
+  },
+  {
+   "path": "alipay-bridge.js",
+   "bytes": 4314,
+   "sha256": "271BACE77F20C25E0595988BC87DB87BD4438A8E9CAC63A3E1C90C03BC377AD7"
+  },
+  {
+   "path": "channel-data.js",
+   "bytes": 27387,
+   "sha256": "34427C2BEED4C4632FEDDFAFFCC3264CBFA3B86FC3239A7133C9533E1142884A"
+  },
+  {
+   "path": "ingest.js",
+   "bytes": 7245,
+   "sha256": "97393CBDD16A45F4C514BE72999DC22BE7808E3465B9712CBBB584E57136753D"
+  },
+  {
+   "path": "model/piaoling.glb",
+   "bytes": 2232120,
+   "sha256": "1D4EEC56DDEA2A73F3FCDD61A1E67DCDAFBCF4E5935B01FC63A49CF8A4BA61E0"
+  },
+  {
+   "path": "model/scene.json",
+   "bytes": 4994839,
+   "sha256": "1E7B535E0078E73FB25B80473BFBF7436B6048D707E1A3F83BD786399F1DA083"
+  },
+  {
+   "path": "model/model-report.json",
+   "bytes": 920,
+   "sha256": "8C733AB8C60553F9580BCB0FC0F279C12C531C092563BF2B543EF45723AEF637"
+  },
+  {
+   "path": "vendor/tesseract.min.js",
+   "bytes": 66695,
+   "sha256": "A8E29918D098B2B06E1012BDAEFFB4AEC0445C5D5654709023E0BD1F442A80E8"
+  },
+  {
+   "path": "vendor/worker.min.js",
+   "bytes": 123724,
+   "sha256": "ACA1229639FC9907D86F96E825955A2B7C5716D17F3BC3ACD71F9C7AB66181FC"
+  },
+  {
+   "path": "vendor/tesseract-core-lstm.wasm",
+   "bytes": 2859424,
+   "sha256": "5DB58EA4D1BD4256BE81E8AE3B4FA226C4625DFBA1850B1B3308DBF3700E9929"
+  },
+  {
+   "path": "vendor/tesseract-core-simd-lstm.wasm",
+   "bytes": 2859709,
+   "sha256": "66B601224A0C4A8977BC9D92DD39841189F9CA22CC4122FCD7208CDB0961EEEF"
+  },
+  {
+   "path": "vendor/tesseract-core-lstm.wasm.js",
+   "bytes": 3938276,
+   "sha256": "50EC33088C93E69135B09917072C1B2C8CB77EB256946F16723CF6A83C7F8E49"
+  },
+  {
+   "path": "vendor/tesseract-core-simd-lstm.wasm.js",
+   "bytes": 3938656,
+   "sha256": "18797EEF96BAB787636C40B53EFAA445CF5CA1C97ABD735C4FD8DC3D03652959"
+  },
+  {
+   "path": "vendor/lang-fast/chi_sim.traineddata.gz",
+   "bytes": 1726902,
+   "sha256": "3A8FA873833E14B940F02B7DA65D1300FC09CC57C99BFE1FC55C1BA108C482B5"
+  },
+  {
+   "path": "vendor/pdf.min.js",
+   "bytes": 320004,
+   "sha256": "5B5799E6F8C680663207AC5B42EE14EED2A406FA7AF48F50C154F0C0B1566946"
+  },
+  {
+   "path": "vendor/pdf.worker.min.js",
+   "bytes": 1087212,
+   "sha256": "FEABDF309770ED24BBA31A5467836CDC8CF639C705AF27D52B585B041BB8527B"
+  },
+  {
+   "path": "vendor/jszip.min.js",
+   "bytes": 97630,
+   "sha256": "ACC7E41455A80765B5FD9C7EE1B8078A6D160BBBCA455AEAE854DE65C947D59E"
+  },
+  {
+   "path": "mcp/server.js",
+   "bytes": 25328,
+   "sha256": "ACA22929D7B9A89BF3EA94EC1B3AF423D5C9FDFFEB0A094449AB1912F2396B37"
+  },
+  {
+   "path": "mcp/rights-engine.js",
+   "bytes": 16771,
+   "sha256": "EAAF16E4F629BB7086ED910F06B4D687C43710DC37FD40FC8ED2C711BE8D6F2B"
+  },
+  {
+   "path": "mcp/case-demo.json",
+   "bytes": 4470,
+   "sha256": "47A2D84B11144EFD0F01EF812799123842000C18B2F39B78B8438EE464014007"
+  },
+  {
+   "path": "mcp/finance-demo.json",
+   "bytes": 4943,
+   "sha256": "CEF5783DA81C56F237B71BE6277DEE7646361F923E8E4EC38BF344E7C4EFC53E"
+  },
+  {
+   "path": "mcp/rights-data.json",
+   "bytes": 17582,
+   "sha256": "5795B83C2D16868026DA105C050F795B07ED6F945A170B15B6841F3350AC5C30"
+  },
+  {
+   "path": "mcp/manifest.json",
+   "bytes": 5532,
+   "sha256": "539FC63639639D2B0C8ACC5ED8E143FDDA0CB250F7356D358DA6A917F44FF2E9"
+  },
+  {
+   "path": "mcp/README.md",
+   "bytes": 5547,
+   "sha256": "C877EAD934AADA1F84E06B04BE2C577BC8B2DD647E7FDADC35C1F2FA7D0A436C"
+  },
+  {
+   "path": "eval_compare.js",
+   "bytes": 17406,
+   "sha256": "7B820779B7BF9D8C694425FCBF42EF18F35CB80B0BA60BE40A1DF81118158DEE"
+  },
+  {
+   "path": "_eval/compare-2026-12-03.md",
+   "bytes": 3704,
+   "sha256": "5E0BB8862FA33F189EDD1B3CF0527CC1329A4DA6A1EE019AD665CA08C45DDA49"
+  },
+  {
+   "path": "README.md",
+   "bytes": 9940,
+   "sha256": "2D7027D98867518F8D5A1C86B80EF465B7154060C5AA14D295FA78CAC22A4756"
+  },
+  {
+   "path": "FUSION.md",
+   "bytes": 5306,
+   "sha256": "3641A1B699AD16BCF93474DEB2BC6E698C5D82485C3D5861C67E0DFF5C58DF46"
+  },
+  {
+   "path": "UV_PACK.md",
+   "bytes": 2972,
+   "sha256": "3E97992456101A9D5497A93124F1C97859773CFAE95B6F729CA5D8D6C66BFDD1"
+  },
+  {
+   "path": "FINAL.md",
+   "bytes": 5814,
+   "sha256": "F69D91B6A5CAA37799822FC362BBF80C0555381E62DC563FC7EA9FD42CC04AB7"
+  }
+ ],
+ "total_files": 61,
+ "total_bytes": 24898875,
+ "notes": [
+  "纯静态 SPA，无构建步骤、无网络依赖。",
+  "不含真实订单、截图、身份或密钥。"
+ ]
+}

@@ -70,6 +70,7 @@ const ONLINE_CHANNELS = {
 
 function categoryOf(text) {
   const value = String(text || "");
+  if (/保险|保单|医疗险|重疾|寿险|意外险|年金|蚂蚁保|投保|保费/.test(value)) return "insurance";
   let best = "other";
   let bestScore = 0;
   for (const [key, meta] of Object.entries(CATEGORY)) {
@@ -169,6 +170,9 @@ function buildWindows(input, today) {
   const catalog = catalogFor(`${ticket.product || ""} ${ticket.raw || ""}`);
 
   const depositCase = categoryKey === "renovation" || categoryKey === "prepaid" || ticket.deposit === true;
+  const insuranceLike = /保险|保单|医疗险|重疾|寿险|意外险|年金|蚂蚁保|投保|保费/.test(
+    `${ticket.product || ""} ${ticket.merchant || ""} ${ticket.raw || ""}`
+  );
   const groceryFood = categoryKey === "grocery" &&
     /食品|生鲜|水果|蔬菜|牛奶|酸奶|面包|饼干|零食|大米|面粉|食用油|猪肉|牛肉|鸡蛋|方便面|拉面|火腿|月饼|麦片|燕麦/.test(
       `${ticket.product || ""} ${ticket.raw || ""}`
@@ -193,7 +197,7 @@ function buildWindows(input, today) {
     });
   };
 
-  if (!depositCase) {
+  if (!depositCase && !insuranceLike) {
     if (online) {
       if (foodLike) {
         push({
@@ -298,6 +302,51 @@ function buildWindows(input, today) {
           note: `主要部件：${(catalog.mainParts || []).join("、")}`
         });
       }
+    }
+  }
+
+  /* 预付卡 / 装修 / 定金：没有统一法定倒计时，只给路径与依据，不当倒计时用 */
+  if (depositCase) {
+    if (categoryKey === "prepaid") {
+      push({
+        type: "prepaid", label: "预付卡退卡", applicability: "unknown",
+        basis: "《单用途商业预付卡管理办法（试行）》",
+        source: "退卡与有效期以合同及商家公示为准；记名卡不得设有效期，不记名卡有效期不得少于三年",
+        note: "留好合同、付款凭证与剩余余额/次数"
+      });
+    } else if (categoryKey === "renovation") {
+      push({
+        type: "renovation", label: "装修合同", applicability: "unknown",
+        source: "装修无统一法定冷静期，解除与退款以合同约定为准",
+        note: "留好合同、进度单与每次付款记录"
+      });
+    } else {
+      push({
+        type: "deposit", label: "定金", applicability: "unknown",
+        basis: "《民法典》第五百八十六条、第五百八十七条",
+        source: "定金效力以合同约定为准；定金数额不得超过主合同标的额的百分之二十",
+        note: "分清「定金」与「订金」，前者有罚则"
+      });
+    }
+  }
+
+  /* 保险犹豫期：从签收保单起算，天数以条款为准 */
+  if (insuranceLike) {
+    const recv = ticket.receivedDate ? startOfDay(ticket.receivedDate) : null;
+    if (recv) {
+      push({
+        type: "insurance", label: "保险犹豫期", start: recv, end: addDays(recv, 15),
+        basis: "人身保险犹豫期（长期人身险通常不少于 15 日）",
+        source: "自签收保单之日起算，具体天数以保单条款为准",
+        note: "犹豫期内退保通常只扣工本费；过了犹豫期按现金价值退，以条款为准"
+      });
+    } else {
+      push({
+        type: "insurance", label: "保险犹豫期", applicability: "unknown",
+        basis: "人身保险犹豫期（长期人身险通常不少于 15 日）",
+        source: "需要保单签收日；犹豫期一般自签收起算，天数以条款为准",
+        note: "补上签收日再算，不按投保日猜"
+      });
     }
   }
 

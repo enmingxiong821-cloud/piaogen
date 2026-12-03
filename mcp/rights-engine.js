@@ -30,7 +30,9 @@ function addDays(value, days) {
 function addYears(value, years) {
   const d = startOfDay(value);
   if (!d) return null;
-  d.setFullYear(d.getFullYear() + years);
+  /* 支持 0.5 年（摄像机、收录机、吸排油烟机整机），按 6 个月推进；整数年保持原语义。 */
+  const months = Math.round(Number(years || 0) * 12);
+  d.setMonth(d.getMonth() + months);
   return d;
 }
 function fmt(d) {

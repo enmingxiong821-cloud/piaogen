@@ -1,7 +1,7 @@
 {
  "name": "票根 · 轻服务台（最终参赛版）",
  "version": "final-2026-12-03",
- "generated_at": "2026-12-03T18:46:25",
+ "generated_at": "2026-12-03T19:01:28",
  "entry": "index.html",
  "files": [
   {
@@ -86,18 +86,18 @@
   },
   {
    "path": "rules.js",
-   "bytes": 55955,
-   "sha256": "11A7D2BDA7985E71358A9197711D9EAE191A0629951FBE45882F320EB03B78C5"
+   "bytes": 57035,
+   "sha256": "93353FB6D860C26E9760CCF83CBB62598E7C4127C6493D2A2F4C5137EF7F9C24"
   },
   {
    "path": "realdata.js",
-   "bytes": 39632,
-   "sha256": "25B421124F5151A0237CD272D381C41184744458E237861625395AB23E3769D3"
+   "bytes": 42292,
+   "sha256": "F25AD8C54D4D53D4367B6CBCF6F909DBDDE3E80A6AE8FB16DC087866C08006A1"
   },
   {
    "path": "pages.js",
-   "bytes": 55320,
-   "sha256": "48C92CFA4FD4AACEB7FE2F8020435E81519763EF8B2352D7D32EE1007ECA4925"
+   "bytes": 55675,
+   "sha256": "DE2648E271429BB3BDC7FFF37BD5F0DC395F1E6C94EF0C557D84934928F2DCCD"
   },
   {
    "path": "tools.js",
@@ -251,8 +251,8 @@
   },
   {
    "path": "mcp/rights-engine.js",
-   "bytes": 16771,
-   "sha256": "EAAF16E4F629BB7086ED910F06B4D687C43710DC37FD40FC8ED2C711BE8D6F2B"
+   "bytes": 17333,
+   "sha256": "7D830A5DA2510EE0D432B2130B4065CB2D98DB2D294E9CD4BB8C18C004599FB3"
   },
   {
    "path": "mcp/case-demo.json",
@@ -266,8 +266,8 @@
   },
   {
    "path": "mcp/rights-data.json",
-   "bytes": 17582,
-   "sha256": "5795B83C2D16868026DA105C050F795B07ED6F945A170B15B6841F3350AC5C30"
+   "bytes": 19257,
+   "sha256": "75ED571B19A1E518007F4346A42A20E03E2E3BE9D1B70F552B025684F6571543"
   },
   {
    "path": "mcp/manifest.json",
@@ -311,7 +311,7 @@
   }
  ],
  "total_files": 61,
- "total_bytes": 24899862,
+ "total_bytes": 24906194,
  "notes": [
   "纯静态 SPA，无构建步骤、无网络依赖。",
   "不含真实订单、截图、身份或密钥。"

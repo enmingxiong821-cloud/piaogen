@@ -1,9 +1,9 @@
 {
-  "version": "2026.11.21",
+  "version": "2026.12.03",
   "sanbao": {
     "source": "《部分商品修理更换退货责任规定》附件：实施三包的部分商品目录（第一批）",
     "sourceUrl": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/zlfzs/art/2023/art_b05a6da5edd74778bf7d899f0cbcc728.html",
-    "checkedAt": "2026-11-21",
+    "checkedAt": "2026-12-03",
     "note": "目录外商品不适用法定三包，但仍适用《消保法》第二十四条及商家/品牌承诺。整机/主要部件期限以目录为准；换货后三包期重新计算。",
     "items": [
       {
@@ -58,7 +58,7 @@
       },
       {
         "name": "摄像机",
-        "wholeYears": 0.5,
+        "wholeYears": 1,
         "mainYears": 1,
         "mainParts": [
           "磁鼓电机",
@@ -74,7 +74,7 @@
       },
       {
         "name": "收录机",
-        "wholeYears": 1,
+        "wholeYears": 0.5,
         "mainYears": 1,
         "mainParts": [
           "电机",
@@ -91,7 +91,7 @@
         "mainYears": null,
         "mainParts": [],
         "depreciationDaily": 0.0005,
-        "note": "37键（含）以上"
+        "note": "87键（含）以上"
       },
       {
         "name": "家用电冰箱",
@@ -213,14 +213,37 @@
       {
         "name": "摩托车",
         "wholeYears": 1,
-        "mainYears": null,
+        "mainYears": 1,
         "mainParts": [
           "发动机"
         ],
         "depreciationDaily": 0.002,
         "note": "三包有效期为1年或行驶里程6000km，达到其中一项者；含残疾人三轮摩托车，其他三轮摩托车除外。"
       }
-    ]
+    ],
+    "notInCatalogExamples": [
+      "空气炸锅",
+      "电烤箱",
+      "电磁炉",
+      "净水器",
+      "扫地机器人",
+      "投影仪",
+      "电饭煲",
+      "破壁机"
+    ],
+    "notInCatalogRule": "不在目录内：不适用法定三包；按《消保法》第二十四条主张质量不符，或按商家/品牌保修承诺执行。不得显示法定 7 日/15 日三包倒计时。",
+    "auditedAt": "2026-12-03",
+    "auditSources": [
+      {
+        "label": "实施三包的部分商品目录（第一批），国经贸〔1995〕458号",
+        "url": "https://www.yixing.gov.cn/doc/2016/09/13/530592.shtml"
+      },
+      {
+        "label": "平板电视纳入三包公告（2011-03-01 起）",
+        "url": "https://www.samr.gov.cn/cms_files/filemanager/1647978232/attach/20239/86559ae4be574381ba5073c4a3fcdd74.pdf"
+      }
+    ],
+    "auditNote": "2026-12-03 按目录原文逐条复核：修正摄像机整机 0.5→1、收录机整机 1→0.5、摩托车主要部件补 1 年；电子琴注明 87 键（含）以上。"
   },
   "priceRules": {
     "checkedAt": "2026-11-21",

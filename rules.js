@@ -56,7 +56,7 @@
     deposit20: { law: "《民法典》", article: "第五百八十六条", short: "定金合同自实际交付时成立；定金不得超过主合同标的额 20%，超过部分不产生定金效力", url: "https://www.gov.cn/xinwen/2020-06/01/content_5516649.htm" },
     depositDouble: { law: "《民法典》", article: "第五百八十七条", short: "收受定金一方不履行债务致合同目的不能实现，应双倍返还定金", url: "https://www.gov.cn/xinwen/2020-06/01/content_5516649.htm" },
     xiaobao10: { law: "《消费者权益保护法实施条例》", article: "第十条", short: "自动展期、自动续费应在接受服务前和续费日期前以显著方式提醒", url: "https://www.gov.cn/gongbao/2024/issue_11266/202404/content_6944108.html" },
-    platformPrice2026: { law: "《互联网平台价格行为规则》", article: "自动续期 / 自动扣款", short: "2026-04-10 起，每次扣款前应显著提醒扣款时间、金额、取消途径，允许随时取消；收费标准变化应一并通知", url: "https://www.ndrc.gov.cn/xxgk/zcfb/ghxwj/202512/t20251217_1402474_ext.html" },
+    platformPrice2026: { law: "《互联网平台价格行为规则》", article: "自动续期 / 自动扣款", short: "2026-04-10 起，每次扣款前应显著提醒扣款时间、金额、取消途径，允许随时取消；收费标准变化应一并通知", url: "http://legalinfo.moj.gov.cn/pub/sfbzhfx/zhfxfzzx/fzzxyw/202512/t20251222_529629.html" },
     xiaobao22: { law: "《消费者权益保护法实施条例》", article: "第二十二条", short: "收取预付款应订立书面合同；未按约定提供商品或服务，应按要求履行或退还预付款", url: "https://www.gov.cn/gongbao/2024/issue_11266/202404/content_6944108.html" },
     kuaidi28: { law: "《快递市场管理办法》", article: "第二十八条", short: "未经用户同意，不得代为确认收到快件，不得擅自将快件投递到智能快件箱、快递服务站等末端服务设施", url: "https://www.gov.cn/zhengce/202401/content_6924448.htm" },
     kuaidi54: { law: "《快递市场管理办法》", article: "第五十四条", short: "违反快递服务规定，由邮政管理部门责令改正并处罚款；具体处罚以原文与监管部门认定为准", url: "https://www.gov.cn/zhengce/202401/content_6924448.htm" },
@@ -68,7 +68,7 @@
     promise: { law: "商家承诺", article: "购买时页面或沟通记录", short: "经营者应按其承诺履行；承诺高于法定标准的，按承诺执行", url: "https://www.gov.cn/gongbao/2024/issue_11266/202404/content_6944108.html" }
   };
 
-  const RULES_META = { version: "2026.11.21-v9.2", checkedAt: "2026-11-21" };
+  const RULES_META = { version: "2026.12.03-r3", checkedAt: "2026-12-03" };
 
   const EFFECTIVE = {
     sanbao3: "1995-08-25", sanbao8: "1995-08-25", sanbao9: "1995-08-25",
@@ -174,7 +174,7 @@
     ["微波炉", /微波炉/],
     ["吸尘器", /吸尘器/],
     ["吸排油烟机", /油烟机|吸排/],
-    ["燃气热水器", /燃气热水器/],
+    ["燃气热水器", /燃气热水器|煤气热水器/],
     ["摩托车", /摩托车/],
     ["自行车", /自行车/],
     ["摄像机", /摄像机/],

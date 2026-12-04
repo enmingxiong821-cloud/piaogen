@@ -51,7 +51,7 @@ export function fundCases(){
   }));
 }
 export const owners={today:'today',audit:'today',import:'today',parsing:'today',triage:'today',result:'today',case:'cases',cases:'cases',toolbox:'today',assets:'assets',financeCase:'assets',action:'cases',done:'cases',settings:'settings',annual:'assets',testkit:'settings',rights:'today',ai:'ai'};
-export const money=()=>`<div class="money" aria-label="金额口径分别列示"><div><span>争议金额 · 示例</span><b>¥${esc(demo.case.amount)}</b></div><div><span>预计可追回 · 待核对</span><b>—</b></div><div><span>确认解决 · 示例记录</span><b>¥${demo.case.actual.toFixed(2)}</b></div></div>`;
+export const money=()=>{const c=demo.case,checks=[c.evidence.includes('付款凭证'),!!c.date,!!(c.promise&&c.promise.date),!!(c.quote&&c.quote.no)],n=checks.filter(Boolean).length,level=n>=4?'高':n>=2?'中':'低',tone=n>=4?'ok':n>=2?'warn':'danger';return `<div class="money-block"><div class="money" aria-label="金额口径分别列示"><div><span>争议金额 · 示例</span><b>¥${esc(c.amount)}</b></div><div><span>预计可追回 · 待核对</span><b>—</b></div><div><span>确认解决 · 示例记录</span><b>¥${c.actual.toFixed(2)}</b></div></div><p class="money-confidence"><span class="status-pill ${tone}">依据置信度 ${level}</span> 已齐 ${n}/4 项：付款凭证 / 交易日期 / 承诺日 / 工单号。依据越少，预计越只能停在待核对。</p><small class="money-rule">整笔类与差额类不叠加：同一笔只按较大者计一次；争议、预计、确认三口径不相加。</small></div>`;};
 export function field(name,label,value='',help='',type='text'){return `<div class="field"><label for="${name}">${label}</label><input id="${name}" name="${name}" type="${type}" value="${esc(value)}" aria-describedby="${name}-help"><small id="${name}-help">${help}</small></div>`;}
 export const go=(text,route,primary=false)=>`<button ${primary?'class="primary" ':''}data-route="${route}">${text}</button>`;
 export const note=text=>`<div class="notice">${text}</div>`;

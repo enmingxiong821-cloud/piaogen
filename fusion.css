@@ -163,3 +163,27 @@ html[data-elder="1"] .transaction-row{font-size:17px}
 .elder-row>span{flex:1;min-width:0}
 .elder-row>span small{display:block;margin-top:5px}
 .elder-row>button{flex:none;width:auto;min-width:72px}
+
+/* 金额口径：置信度与不叠加（吸收自快递损毁索赔官 / 业主明白账） */
+.money-block{display:grid;gap:10px}
+.money-confidence{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0}
+.money-rule{font-size:12px;color:var(--muted);line-height:1.6;display:block;margin-top:2px}
+.status-pill.ok{background:#E9F5EE;color:#1E6B45}
+.status-pill.danger{background:#FDEDEA;color:#8C2F1E}
+
+/* 续费双提醒 + 日历导出（吸收自扣费雷达 / 续费侦探） */
+.ics-link{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:#EEF2F6;color:#33414F;font-size:14px;font-weight:600;text-decoration:none}
+.ics-link:hover{background:#E3EAF1}
+.charge-timeline .status-pill{flex:none;white-space:nowrap}
+
+/* 发送前 60 秒核对（吸收自办事不跑空的出门装袋卡） */
+.checklist-60{display:grid;gap:8px;margin:0 0 16px}
+.check-60-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.check-60-head h3{margin:0;font-size:15px}
+.check-60{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#F7F8FA;cursor:pointer;min-height:44px}
+.check-60 input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:#1E6B45}
+.check-60 b{font-size:14px;display:block}
+.check-60 small{font-size:12.5px;color:var(--muted);line-height:1.5}
+.check-60:has(input:checked){background:#E9F5EE}
+#check60-count.ok{background:#E9F5EE;color:#1E6B45}
+@media(prefers-reduced-motion:no-preference){.check-60{transition:background .18s}}

@@ -31,3 +31,8 @@ html[data-dev="1"] .dev-only{display:block;grid-column:1/-1}
 .tool-chips button b{font-size:15px}
 .tool-chips button small{color:var(--muted);font-size:13px;line-height:1.45}
 .tool-chips button:focus-visible{outline:2px solid var(--blue-700);outline-offset:2px}
+
+/* 本机助手回答后的下一步按钮 */
+.chat-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.chat-chips button{background:var(--blue-50);border:0;border-radius:999px;padding:8px 14px;font-size:13px;color:var(--blue-700);cursor:pointer}
+.chat-chips button:focus-visible{outline:2px solid var(--blue-700);outline-offset:2px}

@@ -136,3 +136,30 @@ html[data-elder="1"] .transaction-row{font-size:17px}
   body.printing-package #package-preview .receipt-preview{box-shadow:none;border:0}
   body.printing-package .print-footer{display:flex;position:fixed;left:0;right:0;bottom:0;justify-content:space-between;gap:12px;padding:10mm 0 0;border-top:1px solid #C9D3DB;font-size:10.5px;color:#5C6A75}
 }
+
+/* 我的设置：本机状态条 + 等高不拉伸的卡片网格 */
+.local-strip{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px;margin:0 0 20px;background:#fff;border-radius:14px;box-shadow:0 1px 2px #0F2B3D14}
+.local-strip div{flex:1;min-width:240px}
+.local-strip b{display:block;font-size:14px;color:var(--text)}
+.local-strip p{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.6}
+.settings-layout{align-items:start;gap:20px}
+.settings-list li:last-child button{border-bottom:0}
+.settings-list button{padding:16px 0;gap:16px}
+.settings-list button>b,.settings-list button b{font-size:15px;font-weight:600}
+.settings-list button>span:last-child{flex:none;color:#94A3B8;font-size:18px;line-height:1}
+.settings-list button:hover b{color:var(--action)}
+.settings-note{margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.7}
+.settings-layout .task-surface{display:flex;flex-direction:column}
+.settings-layout .task-surface>.actions{margin-top:auto}
+.settings-layout .task-surface>.settings-note:last-child{margin:10px 0 0}
+/* 两列瀑布流：卡片按内容高度排，不互相拉伸 */
+.settings-layout{display:block}
+.settings-cols{column-count:2;column-gap:20px}
+.settings-cols>.task-surface{display:inline-flex;flex-direction:column;width:100%;margin:0 0 20px;break-inside:avoid}
+.settings-layout>.task-surface{margin:0}
+.settings-note:empty{display:none}
+@media(max-width:760px){.settings-cols{column-count:1}}
+/* 长辈模式一行：文字可换行，开关不挤压 */
+.elder-row>span{flex:1;min-width:0}
+.elder-row>span small{display:block;margin-top:5px}
+.elder-row>button{flex:none;width:auto;min-width:72px}

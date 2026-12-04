@@ -25,3 +25,10 @@
   #companion .conversation .chat .answer{animation:chat-enter 180ms ease-out}
 }
 @keyframes chat-enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* 紧凑输入框：一行起，最高约四行 */
+#companion .conversation #chat-form{padding:10px 12px;border-radius:18px}
+#companion .conversation #question{min-height:44px;max-height:132px;padding:6px 2px;font-size:16px;line-height:1.5;resize:none;overflow:auto}
+#companion .conversation .composer-row{display:flex;align-items:center;gap:8px;margin-top:2px}
+#companion .conversation .composer-memory{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:0 auto 0 0}
+#companion .conversation .composer-row button{min-height:44px;padding:0 18px}
+#companion .conversation #local-intent{margin-top:8px}

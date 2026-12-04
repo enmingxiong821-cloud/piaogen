@@ -30,15 +30,15 @@ const upcomingCharges=()=>{
   const now=new Date(),base=new Date(now.getFullYear(),now.getMonth(),now.getDate()),out=[];
   demo.subs.filter(s=>s.auto).forEach(s=>{
     const fee=Number(s.fee)||0;
-    if(s.cycle==='每年'){const d=new Date(base);d.setDate(d.getDate()+60);out.push({date:ymd(d),name:s.name,fee,days:60});return;}
-    for(let i=1;i<=3;i++){const d=new Date(base);d.setMonth(d.getMonth()+i);const days=Math.round((d-base)/86400000);if(days>90)continue;out.push({date:ymd(d),name:s.name,fee,days});}
+    if(s.cycle==='每年'){const d=new Date(base);d.setDate(d.getDate()+60);out.push({date:ymd(d),name:s.name,fee,days:60,yearly:fee});return;}
+    for(let i=1;i<=3;i++){const d=new Date(base);d.setMonth(d.getMonth()+i);const days=Math.round((d-base)/86400000);if(days>90)continue;out.push({date:ymd(d),name:s.name,fee,days,yearly:fee*12});}
   });
   out.sort((a,b)=>a.date.localeCompare(b.date));return out;
 };
 const subsIcs=()=>{const ev=upcomingCharges(),st=new Date().toISOString().replace(/[-:]/g,'').split('.')[0],L=['BEGIN:VCALENDAR','VERSION:2.0','CALSCALE:GREGORIAN'];ev.forEach((x,i)=>{const dt=x.date.replace(/-/g,'');L.push('BEGIN:VEVENT','UID:piaogen-r3-sub-'+i+'@local','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+dt,'DTEND;VALUE=DATE:'+dt,'SUMMARY:续费提醒（示例）：'+x.name,'DESCRIPTION:提前 2 天与 1 天各提醒一次；金额为示例估算，不是扣款承诺。','END:VEVENT');});L.push('END:VCALENDAR');return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(L.join(String.fromCharCode(13,10)));};
 const chargeTimeline=()=>{
   const out=upcomingCharges(),total=out.reduce((x,y)=>x+y.fee,0);
-  return surface('未来 90 天扣费时间轴',`<p class="hint">按当前会话内的订阅示例推算；不是银行或平台的真实扣款计划。</p><ul class="detail-list charge-timeline">${out.map(x=>`<li><div><b>${esc(x.name)}</b><p>${x.date} · ${x.days} 天后 · 提前 2 天与 1 天各提醒一次</p></div><span class="status-pill ${x.days<=7?'warn':''}">¥${x.fee.toFixed(2)}</span></li>`).join('')}</ul><div class="actions"><a class="ics-link" download="piaogen-r3-subs.ics" href="${subsIcs()}">导出续费日历</a></div><p class="hint">90 天内示例合计 ¥${total.toFixed(2)}；金额不并入争议金额，也不代表一定要取消。</p>`);
+  return surface('未来 90 天扣费时间轴',`<p class="hint">按当前会话内的订阅示例推算；不是银行或平台的真实扣款计划。</p><ul class="detail-list charge-timeline">${out.map(x=>`<li><div><b>${esc(x.name)}</b><p>${x.date} · ${x.days} 天后 · 一年约 ¥${x.yearly.toFixed(2)} · 提前 2 天与 1 天各提醒一次</p></div><span class="status-pill ${x.days<=7?'warn':''}">¥${x.fee.toFixed(2)}</span></li>`).join('')}</ul><div class="actions"><a class="ics-link" download="piaogen-r3-subs.ics" href="${subsIcs()}">导出续费日历</a></div><p class="hint">90 天内示例合计 ¥${total.toFixed(2)}；按当前价续一年合计约 ¥${demo.subs.filter(s=>s.auto).reduce((a,s)=>a+(Number(s.fee)||0)*(s.cycle==='每年'?1:12),0).toFixed(2)}；金额不并入争议金额，也不代表一定要取消。</p>`);
 };
 const INBOX=[
  ['扣费提醒','视频会员 3 天后自动续费 ¥25.00','3 天后','warn','不想续就到期前去视频会员的原渠道关掉自动续费。票根只记录这笔扣费，不代扣、不代关。','去核对续费','financeCase'],

@@ -104,4 +104,6 @@ python _design/ecosystem-r3/verify_model.py
 
 2026-12-03 R3 测试台补回：`?test=1&code=P1&go=1` 直达，五项记完成/卡住与用时，另记看得懂/有用/还会用 1–5 与卡点原话，导出 `piaogen-r3-uv` JSON；`uv_dryrun.py` 28/28，`uv_report.py` 兼容单轮导出。测试台隐藏悬浮小票灵。当前基线 1,881 项（逻辑/交互 976、3D 887、发布包 18）。
 
-R3 已在 GitHub Pages 与 CloudBase 上线（缓存 `piaogen-r3-v7`），仍未投递官方表单；投稿前需确认正文、素材、URL 与 ZIP。
+2026-12-04 真实模型证据补上：助手页接本机 `gemma3:12b`（OpenAI 兼容回环端点），连接测试 487 ms，事实整理 8.8 s / 356 字，保证性追问 4.5 s 并明确「不能保证」；录屏 30.5 s 与 9 张截图在 `视觉概念/投稿_R3/ai/`，说明见 `AI_EVIDENCE.md`。同轮修显示层：模型输出的 `**`、`*` 记号在气泡里按纯文本清洗，不再原样露出。`verify.py` 44/44、`uv_dryrun.py` 28/28。
+
+R3 已在 GitHub Pages 与 CloudBase 上线（缓存 `piaogen-r3-v8`），仍未投递官方表单；投稿前需确认正文、素材、URL 与 ZIP。

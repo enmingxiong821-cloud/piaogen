@@ -70,7 +70,8 @@ python build_final.py
 
 ## 6. 没做的事（如实写）
 
-- 两站已上线 R3（两站已上线 R3（GitHub Pages 与 CloudBase 149 文件，各 18/18））；托管 MCP 0.6.0 在线（`/health` 200，写操作返回 `public_read_only`），`piaogen-r3-v7` 缓存。
+- 两站已上线 R3（GitHub Pages 与 CloudBase 149 文件，各 18/18）；托管 MCP 0.6.0 在线（`/health` 200，写操作返回 `public_read_only`），`piaogen-r3-v8` 缓存。
+- 真实模型证据（2026-12-04）：本机 `gemma3:12b` 经回环 OpenAI 兼容端点接入助手页，连接 487 ms、事实整理 8.8 s、保证性追问 4.5 s 且明确「不能保证」；录屏 30.5 s 与截图见 `视觉概念/投稿_R3/ai/`，说明见 `AI_EVIDENCE.md`。
 - 未接入支付宝真实账户，未发布小程序，未上线托管 MCP。
 - 已跑规则 vs 模型同题对照（`node eval_compare.js`）；未做 5 位真人测试。
 - PDF 为扫描件且无文本层时，提示改用截图，不做内置 OCR 回退。

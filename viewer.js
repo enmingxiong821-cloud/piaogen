@@ -4,6 +4,19 @@ const SKIN_MESH=/(^|_)(head|neck|cheek|ear|nose|smile|hand|thumb|forearm|finger)
 const HAIR_MESH=/hair|bang|ahoge|lash|eyebrow/;
 const CLOTH_MESH=/body|hood|hoodie|collar|cuff|drawcord|cord_end|pocket|skirt|shoe|sole|strap|badge|ticket/;
 const STOCKING_MESH=/stocking/;
+// JSON 不带法线：用与构建脚本相同的面积加权累加 + 归一化重算，结果与 GLB 一致（±1e-4）。
+function computeNormals(verts, indices){
+ const n=new Float32Array(verts.length);
+ for(let t=0;t<indices.length;t+=3){
+  const a=indices[t]*3,b=indices[t+1]*3,c=indices[t+2]*3;
+  const ux=verts[b]-verts[a],uy=verts[b+1]-verts[a+1],uz=verts[b+2]-verts[a+2];
+  const vx=verts[c]-verts[a],vy=verts[c+1]-verts[a+1],vz=verts[c+2]-verts[a+2];
+  const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+  for(const i of [a,b,c]){n[i]+=nx;n[i+1]+=ny;n[i+2]+=nz;}
+ }
+ for(let i=0;i<n.length;i+=3){const l=Math.hypot(n[i],n[i+1],n[i+2])||1;n[i]/=l;n[i+1]/=l;n[i+2]/=l;}
+ return n;
+}
 const I=()=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
 function mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o;}
 function translate(x,y,z){const m=I();m[12]=x;m[13]=y;m[14]=z;return m;}
@@ -75,9 +88,11 @@ export class MascotViewer{
    this.meshes=[];
    for(const m of scene.meshes){
     const vertices=m.positions.length/3;
-    if(!Number.isInteger(vertices)||vertices>65535||m.normals.length!==m.positions.length||!m.indices.length||m.indices.length%3||m.indices.some(i=>!Number.isInteger(i)||i<0||i>=vertices)||[...m.positions,...m.normals,...m.center].some(v=>!Number.isFinite(v)))throw new Error('角色几何数据无效');
+    const verts=new Float32Array(m.positions);
+    const normals=m.normals?Float32Array.from(m.normals):computeNormals(verts,m.indices);
+    if(!Number.isInteger(vertices)||vertices>65535||normals.length!==m.positions.length||!m.indices.length||m.indices.length%3||m.indices.some(i=>!Number.isInteger(i)||i<0||i>=vertices)||[...m.positions,...normals,...m.center].some(v=>!Number.isFinite(v)))throw new Error('角色几何数据无效');
     const mesh={...m};this.meshes.push(mesh);
-    for(const [key,data]of [['position',new Float32Array(m.positions)],['normal',new Float32Array(m.normals)],['index',new Uint16Array(m.indices)]]){const b=gl.createBuffer();if(!b)throw new Error('角色显存分配失败');mesh[key]=b;gl.bindBuffer(key==='index'?gl.ELEMENT_ARRAY_BUFFER:gl.ARRAY_BUFFER,b);gl.bufferData(key==='index'?gl.ELEMENT_ARRAY_BUFFER:gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);}
+    for(const [key,data]of [['position',verts],['normal',normals],['index',new Uint16Array(m.indices)]]){const b=gl.createBuffer();if(!b)throw new Error('角色显存分配失败');mesh[key]=b;gl.bindBuffer(key==='index'?gl.ELEMENT_ARRAY_BUFFER:gl.ARRAY_BUFFER,b);gl.bufferData(key==='index'?gl.ELEMENT_ARRAY_BUFFER:gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);}
     mesh.count=m.indices.length;
    }
    gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);

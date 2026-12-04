@@ -36,9 +36,23 @@ html[data-elder="1"] .transaction-row{font-size:17px}
 .mask-stage{margin:12px 0;border-radius:14px;overflow:hidden;background:#0E1B2A}
 .mask-stage canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
 .mask-preview{display:block;max-width:100%;margin-top:8px;border-radius:12px;border:1px solid var(--line)}
-.inbox-list li{align-items:flex-start}
-.inbox-list li>div{flex:1;min-width:0}
-.inbox-list small{display:block;color:var(--muted);margin-top:2px}
+/* 收件箱：默认收起，点开看这一步怎么处理 */
+.inbox-note{margin:0 0 4px;font-size:13px;color:var(--muted);line-height:1.65}
+.inbox-list{list-style:none;margin:0;padding:0}
+.inbox-list>li+li{border-top:1px solid var(--line)}
+.inbox-item>summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 2px;cursor:pointer;list-style:none}
+.inbox-item>summary::-webkit-details-marker{display:none}
+.inbox-item>summary:focus-visible{outline:3px solid #1a6fe8;outline-offset:2px;border-radius:8px}
+.inbox-main{flex:1;min-width:0}
+.inbox-main b{display:block;font-size:14px;font-weight:600;line-height:1.45}
+.inbox-main small{display:block;margin-top:2px;font-size:13px;color:var(--muted);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inbox-item .status-pill{flex:0 0 auto}
+.inbox-item .status-pill.warn{background:#FFF1E6;color:#8A4614}
+.inbox-chevron{flex:0 0 auto;width:9px;height:9px;margin:0 4px 4px 2px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);transition:transform .18s ease}
+.inbox-item[open] .inbox-chevron{transform:rotate(225deg);margin-bottom:0;margin-top:4px}
+.inbox-body{padding:0 2px 12px}
+.inbox-body p{margin:0 0 10px;font-size:13.5px;line-height:1.7;color:var(--secondary,#4a5a52)}
+@media(prefers-reduced-motion:reduce){.inbox-chevron{transition:none}}
 .charge-timeline .status-pill.warn{background:#FFF1E6;color:#8A4614}
 
 /* 账单行：状态右对齐，不换行 */

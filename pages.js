@@ -38,14 +38,14 @@ const chargeTimeline=()=>{
   return surface('未来 90 天扣费时间轴',`<p class="hint">按当前会话内的订阅示例推算；不是银行或平台的真实扣款计划。</p><ul class="detail-list charge-timeline">${out.map(x=>`<li><div><b>${esc(x.name)}</b><p>${x.date} · ${x.days} 天后</p></div><span class="status-pill ${x.days<=7?'warn':''}">¥${x.fee.toFixed(2)}</span></li>`).join('')}</ul><p class="hint">90 天内示例合计 ¥${total.toFixed(2)}；金额不并入争议金额，也不代表一定要取消。</p>`);
 };
 const INBOX=[
- ['扣费提醒','视频会员将在 3 天后自动续费 ¥25.00','示例通知，不是银行或平台推送','financeCase'],
- ['承诺到期','商家承诺 2026-12-10 前退款，尚未到期','到期后再核对，不提前判定','case'],
- ['退款到账','有一笔 ¥39.00 待归属到售后单 A','归属后再计入确认金额','case'],
- ['保单签收','签收日期未知，不倒计时','补签收日再谈犹豫期','financeCase'],
- ['保修到期','护眼台灯保修条款缺失','先补条款，不虚构到期日','case'],
- ['平台回复','平台工单暂无新进展','保留工单号，约定复查时间','case'],
+ ['扣费提醒','视频会员 3 天后自动续费 ¥25.00','3 天后','warn','不想续就到期前去视频会员的原渠道关掉自动续费。票根只记录这笔扣费，不代扣、不代关。','去核对续费','financeCase'],
+ ['承诺到期','商家承诺 12 月 10 日前退款，今天还没到期','等待到期','','到这一天再看一次是否到账；没到账就走平台客服介入，不用提前催。','打开案卷','case'],
+ ['退款到账','有一笔 ¥39.00 还没对上哪一单','待归属','warn','先确认这笔钱来自哪一单；对上了再计入已到账，没对上不算解决。','去归属','case'],
+ ['保单签收','保单签收日期还没填','待补日期','warn','填上签收日期，才能算犹豫期还剩多久；不确定就留空，不猜日期。','补签收日','financeCase'],
+ ['保修到期','护眼台灯的保修条款还没补','待补条款','warn','补上购买凭证和保修条款，才知道保修到哪天；条款没到之前不写到期日。','补条款','case'],
+ ['平台回复','平台工单暂时没有新进展','等待回复','','工单号先留着，隔两天再看一次；有新回复再来更新进度。','查看工单','case'],
 ];
-const inboxBlock=()=>surface('收件箱 · 六类提醒',`<p class="hint">把一条通知变成下一步动作；全部是合成示例，不读取真实通知。</p><ul class="detail-list inbox-list">${INBOX.map(([t,d,n,r])=>`<li><div><b>${t}</b><p>${d}</p><small>${n}</small></div>${go('去处理',r)}</li>`).join('')}</ul>`);
+const inboxBlock=()=>surface('收件箱',`<p class="inbox-note">6 条提醒，按到期先后排。点开看怎么处理；全部是合成示例，不读取你的真实通知。</p><ul class="inbox-list">${INBOX.map(([t,d,pill,tone,body,act,r])=>`<li><details class="inbox-item"><summary><span class="inbox-main"><b>${t}</b><small>${d}</small></span><span class="status-pill ${tone}">${pill}</span><span class="inbox-chevron" aria-hidden="true"></span></summary><div class="inbox-body"><p>${body}</p>${go(act,r)}</div></details></li>`).join('')}</ul>`);
 const policyCard=()=>{const p=demo.policy;if(!p)return '';const rows=[['机构',p.merchant||'未识别'],['金额',p.amount?('¥'+p.amount):'未识别'],['犹豫期',p.coolingDays?(p.coolingDays+' 天（以合同为准）'):'未写'],['期限',p.term||'未识别'],['签署日',p.signedDate||'未识别'],['类型',p.policyType||'—'],['置信',p.confidence||'—']];return `<div class="policy-card" role="status"><b>保单/合同字段</b><dl>${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><small>只保留机构、金额、期限与签署日；证件号、手机号与原文不保存${p.piiSeen?'；原文检测到证件号或手机号，已丢弃':''}。</small></div>`;};
 const gapBlock=()=>{const c=demo.case,gaps=[['付款凭证',c.evidence.includes('付款凭证')],['交易日期',!!c.date],['商家承诺与日期',!!(c.promise&&c.promise.date)],['沟通工单号',!!(c.quote&&c.quote.no)]].filter(x=>!x[1]);return gaps.length?surface('证据缺口',`<ul class="detail-list gap-list">${gaps.map(([n])=>`<li><div><b>${n}</b><p>缺这项时，结论只能停在待核对。</p></div>${go('去补','import')}</li>`).join('')}</ul>`):surface('证据缺口',`<div class="empty-state"><h3>四项都齐了</h3><p>可以进入材料包；是否发送由你本人决定。</p></div>`);};
 const routes={

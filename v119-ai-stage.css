@@ -1,0 +1,481 @@
+/* ============================================================
+   v119-ai-stage.css · V16.27–V16.28 助手页重排：角色做主角，其他全部退后
+   V16.28：小票灵换单张票据剪影（两侧撕口 + 齿孔虚线 + 条码条）、脸部下移、
+           桌面生态清单与输入区同宽、标题齿轮降为安静图标、常用问题右端渐隐加宽
+   ------------------------------------------------------------
+   诊断（V16.26 实测）：
+   1) 一屏六层文字（eyebrow / h1 / 气泡 / 接入条 / meta / 脚注），没有单一焦点
+   2) 小票灵 118px 坐在巨大淡绿圆盘上，读起来像占位图标
+   3) 气泡与其他白卡同构，读不出「角色在说话」
+   4) 接入条整块绿底，和主色抢戏，文案两行
+   5) 五个胶囊 + 输入框 + 发送按钮同一套形状，重复到廉价
+   6) 底部两行小字把首屏拉到 800px
+
+   取向：不拟物、不加装饰，用「尺寸 / 留白 / 一个强调色」拉开层级。
+   只碰视觉层，不动任何 id 与业务逻辑。
+   ============================================================ */
+
+/* ---------- 1 舞台：去掉大圆盘，改成一束光 + 一条地面阴影 ---------- */
+[data-screen="ai"] .spirit-stage {
+  position: relative;
+  isolation: isolate;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border-radius: 0;
+  gap: 0;
+}
+
+/* 接触阴影挂在吉祥物自己身上，百分比尺寸随角色缩放 */
+[data-screen="ai"] .spirit-mascot { position: relative; }
+[data-screen="ai"] .spirit-mascot::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  width: 48%;
+  height: 7%;
+  margin-left: -24%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(39, 107, 70, .24), rgba(39, 107, 70, 0) 76%);
+  pointer-events: none;
+  z-index: 0;
+  animation: spiritGround 4.6s ease-in-out infinite;
+}
+[data-screen="ai"] .spirit-mascot > svg { position: relative; z-index: 1; }
+
+/* 角色本身给到应得的尺寸 */
+[data-screen="ai"] .spirit-mascot,
+[data-screen="ai"] .spirit-mascot svg {
+  width: 152px;
+  height: 152px;
+}
+[data-screen="ai"] .spirit-mascot { margin: 0 0 -4px; }
+/* 纸要离开桌面：一层真实阴影 + 一点白边高光 */
+[data-screen="ai"] .spirit-body {
+  filter: drop-shadow(0 8px 16px rgba(22, 33, 27, .10))
+          drop-shadow(0 1px 0 rgba(255, 255, 255, .9));
+}
+
+/* meta 行：只留一个字重差，不做胶囊 */
+[data-screen="ai"] .spirit-meta {
+  margin-top: 0;
+  gap: 6px;
+}
+[data-screen="ai"] .spirit-meta b { font-size: 13px; color: #276B46; }
+[data-screen="ai"] .spirit-meta span { font-size: 11.5px; color: #646D65; }
+
+/* ---------- 2 气泡：白纸一张，指向角色，不加齿边 ---------- */
+[data-screen="ai"] .spirit-bubble {
+  max-width: 300px;
+  margin-bottom: 12px;
+  padding: 13px 16px 12px;
+  border-radius: 18px 18px 18px 6px;
+  background: #FFFFFF;
+  box-shadow:
+    0 1px 0 rgba(22, 33, 27, .03),
+    0 16px 34px -22px rgba(22, 33, 27, .38);
+}
+[data-screen="ai"] .spirit-bubble p {
+  font-size: 14.5px;
+  line-height: 1.68;
+  letter-spacing: .004em;
+  color: #16211B;
+}
+/* 「带我去」从药丸改成文字链，气泡里只留一个动作 */
+[data-screen="ai"] .spirit-bubble-go {
+  margin-top: -4px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border-radius: 0;
+  background: none !important;
+  color: #276B46;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+[data-screen="ai"] .spirit-bubble-go::before { content: ""; }
+[data-screen="ai"] .spirit-bubble-go::after { content: " ›"; }
+
+/* ---------- 3 标题：收一档，把注意力让给角色 ---------- */
+[data-screen="ai"] .page-head h1 {
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -.024em;
+}
+[data-screen="ai"] .page-head { margin-bottom: 2px; }
+/* 标题右侧的齿轮是「模型与隐私」，与顶栏全局设置不是同一件事，但按同样重的底座会跟标题抢；
+   降成安静图标：无底、无描边，只在按下时给一层浅色。 */
+[data-screen="ai"] .page-head .icon-btn {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #646D65;
+  align-self: flex-start;
+}
+[data-screen="ai"] .page-head .icon-btn:active { background: #EFEDE4 !important; }
+/* eyebrow「票根助手」与 tabbar 的「助手」重复，删掉这一层，标题自己开口 */
+[data-screen="ai"] .page-head .eyebrow { display: none; }
+
+/* ---------- 4 接入条：一行读完，浅底无描边 ---------- */
+/* 状态不做成卡，做成一行 chrome：● 本机规则 · 未接入大模型   去接入 › */
+[data-screen="ai"] .ai-status {
+  margin: 8px 0 0;
+}
+[data-screen="ai"] .ai-status button {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 2px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+}
+[data-screen="ai"] .ai-status button:active { opacity: .7; }
+[data-screen="ai"] .ai-status-dot {
+  width: 8px; height: 8px; flex: none;
+  border-radius: 50%;
+  background: #3E9B63;
+  box-shadow: 0 0 0 3px rgba(62, 155, 99, .14);
+}
+[data-screen="ai"] .ai-status.off .ai-status-dot {
+  background: #A8792F;
+  box-shadow: 0 0 0 3px rgba(168, 121, 47, .14);
+}
+[data-screen="ai"] .ai-status-copy {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+[data-screen="ai"] .ai-status-copy b {
+  display: inline;
+  font-size: 12px;
+  font-weight: 700;
+  color: #16211B;
+  line-height: 1.3;
+}
+[data-screen="ai"] .ai-status-copy b::after {
+  content: "·";
+  margin-left: 7px;
+  color: #B4BCB5;
+  font-weight: 400;
+}
+[data-screen="ai"] .ai-status-copy small {
+  display: inline;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #646D65;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-screen="ai"] .ai-status-go {
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: #276B46;
+  white-space: nowrap;
+}
+
+/* ---------- 5 输入：全页唯一强 CTA ---------- */
+[data-screen="ai"] .ai-form.agent-form {
+  margin: 12px 0 0;
+  padding: 5px 5px 5px 18px;
+  gap: 2px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow:
+    0 1px 0 rgba(22, 33, 27, .04),
+    0 18px 38px -24px rgba(22, 33, 27, .40);
+}
+[data-screen="ai"] .ai-form #aiInput {
+  min-height: 48px;
+  font-size: 15px;
+  letter-spacing: .002em;
+}
+[data-screen="ai"] .ai-form #aiInput::placeholder { color: #8A948B; }
+[data-screen="ai"] .ai-form .agent-mic {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  color: #646D65;
+}
+[data-screen="ai"] .agent-send {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 18px -10px rgba(39, 107, 70, .60);
+}
+[data-screen="ai"] .agent-send svg { display: block; }
+[data-screen="ai"] .agent-send:active { transform: scale(.94); }
+
+/* ---------- 6 常用问题：纸标签，不是胶囊墙 ---------- */
+[data-screen="ai"] .ai-quick.spirit-chips {
+  gap: 10px;
+  margin: 12px -2px 0;
+  padding: 2px 2px 4px;
+  /* 右端渐隐加宽到 44px：横滑提示要读得出来，不能像被切掉 */
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 44px), transparent 100%);
+          mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 44px), transparent 100%);
+}
+/* v115 里有一条 `.ai-quick button{border-radius:var(--r-pill)!important}`，
+   要压过它必须同样 !important，否则永远是药丸。
+   造型：白纸标签（圆角 12 + 一层极浅投影），不再用左边条，避免五个竖杠排成"选中态"。 */
+[data-screen="ai"] .ai-quick.spirit-chips button {
+  min-height: 44px;
+  padding: 0 13px 0 11px;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 1px 0 rgba(22, 33, 27, .03), 0 10px 22px -20px rgba(22, 33, 27, .34) !important;
+  color: #16211B !important;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .005em;
+}
+[data-screen="ai"] .ai-quick.spirit-chips button:active {
+  background: #F3F7F3;
+  transform: scale(.97);
+}
+[data-screen="ai"] .ai-quick.spirit-chips button svg { color: #3E9B63; }
+
+/* ---------- 7 底部：三个入口一行，说明压到两行以内 ---------- */
+[data-screen="ai"] .ai-meta {
+  margin-top: 6px;
+  gap: 4px 18px;
+  justify-content: flex-start;
+}
+[data-screen="ai"] .ai-meta .text-btn {
+  min-height: 40px;
+  font-size: 12px;
+  color: #646D65;
+}
+[data-screen="ai"] .agent-foot {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #7A837B;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------- 8 有对话时：角色退到一边，把台子让给内容 ---------- */
+[data-screen="ai"] .spirit-mascot,
+[data-screen="ai"] .spirit-mascot svg {
+  transition: width 340ms cubic-bezier(.32, .72, 0, 1),
+              height 340ms cubic-bezier(.32, .72, 0, 1);
+}
+[data-screen="ai"].has-log .spirit-stage {
+  padding: 0;
+  margin-bottom: 0;
+}
+[data-screen="ai"].has-log .spirit-mascot { margin: -6px 0 -10px; }
+[data-screen="ai"].has-log .spirit-mascot,
+[data-screen="ai"].has-log .spirit-mascot svg {
+  width: 92px;
+  height: 92px;
+}
+[data-screen="ai"].has-log .spirit-bubble,
+[data-screen="ai"].has-log .spirit-meta,
+[data-screen="ai"].has-log .ai-status { display: none; }
+[data-screen="ai"].has-log .ai-log { margin-top: 2px; }
+/* 开始对话后标题收一档，把高度让给内容 */
+[data-screen="ai"] .page-head h1 { transition: font-size 300ms cubic-bezier(.32, .72, 0, 1); }
+[data-screen="ai"].has-log .page-head h1 { font-size: 21px; }
+[data-screen="ai"].has-log .page-head { margin-bottom: 0; }
+
+/* 对话气泡：与「纸」同一套语言，用户侧实色、助手侧白纸 */
+[data-screen="ai"] .agent-bubble {
+  border: 0;
+  border-radius: 16px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  line-height: 1.72;
+  background: #FFFFFF;
+  box-shadow: 0 1px 0 rgba(22, 33, 27, .03), 0 12px 26px -20px rgba(22, 33, 27, .34);
+}
+[data-screen="ai"] .agent-msg.user .agent-bubble {
+  background: #E8F1E9;
+  box-shadow: none;
+  color: #16211B;
+}
+
+/* 脚注与 dock 之间留出空间，避免最后一行被压住 */
+.screen[data-screen="ai"].on { padding-bottom: 132px; }
+
+/* 对话里的追问 chip 与空态标签同一套形状 */
+[data-screen="ai"] .agent-chip {
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 1px 0 rgba(22, 33, 27, .03), 0 10px 22px -20px rgba(22, 33, 27, .34) !important;
+  color: #16211B !important;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 0 13px;
+}
+[data-screen="ai"] .agent-chip:active { transform: scale(.97); }
+
+/* 「这一步是怎么来的」：虚线框换成浅底块 */
+[data-screen="ai"] .agent-trace {
+  border: 0;
+  border-radius: 12px;
+  background: #F4F7F3;
+  padding: 9px 11px;
+}
+[data-screen="ai"] .agent-trace dt { color: #6E7A70; }
+[data-screen="ai"] .agent-trace dd { color: #3A463C; }
+
+/* 回答里的动作按钮：与输入区同一套绿，不描边 */
+[data-screen="ai"] .agent-action {
+  border: 0;
+  border-radius: 999px;
+  background: #E8F1E9;
+  color: #276B46;
+  font-weight: 700;
+  padding: 0 14px;
+}
+
+/* ---------- 9 关键帧：地面阴影跟随呼吸 ---------- */
+@keyframes spiritGround {
+  0%, 100% { transform: scaleX(1); opacity: .85; }
+  50%      { transform: scaleX(.90); opacity: .55; }
+}
+
+/* ---------- 10 桌面：放大角色，左侧留白，不做居中卡片 ---------- */
+@media (min-width: 900px) {
+  /* 桌面：角色在左、话在右，一个真正的双栏舞台，而不是居中堆栈 */
+  [data-screen="ai"] .spirit-stage {
+    grid-template-columns: 196px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    justify-items: start;
+    column-gap: 4px;
+    padding: 8px 0 4px;
+  }
+  [data-screen="ai"] .spirit-mascot { grid-column: 1; grid-row: 1 / span 2; margin: 0; justify-self: center; }
+  [data-screen="ai"] .spirit-bubble { grid-column: 2; grid-row: 1; justify-self: start; margin-left: 12px; }
+  [data-screen="ai"] .spirit-meta { grid-column: 2; grid-row: 2; margin: 2px 0 0 16px; }
+  /* 尾巴改成朝左，指向角色 */
+  [data-screen="ai"] .spirit-bubble-tail {
+    left: -6px;
+    right: auto;
+    top: 30px;
+    bottom: auto;
+    margin-left: 0;
+  }
+  [data-screen="ai"].has-log .spirit-stage {
+    grid-template-columns: 116px minmax(0, 1fr);
+    padding: 2px 0;
+  }
+  [data-screen="ai"] .spirit-mascot,
+  [data-screen="ai"] .spirit-mascot svg { width: 178px; height: 178px; }
+  [data-screen="ai"] .spirit-stage::after { width: 176px; margin-left: -88px; bottom: 40px; }
+  [data-screen="ai"] .spirit-bubble { max-width: 380px; }
+  [data-screen="ai"] .spirit-bubble p { font-size: 15.5px; }
+  [data-screen="ai"] .page-head h1 { font-size: 30px; }
+  [data-screen="ai"].has-log .spirit-mascot,
+  [data-screen="ai"].has-log .spirit-mascot svg { width: 104px; height: 104px; }
+  /* 桌面下生态清单跟输入区同宽，不然状态标签被甩到 1100px 外 */
+  [data-screen="ai"] .ai-eco { max-width: 660px; }
+}
+
+/* ---------- 11 窄屏 ---------- */
+@media (max-width: 389px) {
+  [data-screen="ai"] .spirit-mascot,
+  [data-screen="ai"] .spirit-mascot svg { width: 138px; height: 138px; }
+  [data-screen="ai"] .spirit-bubble { max-width: 276px; }
+  [data-screen="ai"] .spirit-bubble p { font-size: 14px; }
+  [data-screen="ai"] .agent-send { width: 46px; height: 46px; min-width: 46px; }
+}
+
+
+/* ---------- 13 支付宝生态：一屏之外的一张小卡 ---------- */
+.ai-eco {
+  margin: 16px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid #E9E5D9;
+}
+.ai-eco-title {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: #646D65;
+}
+.ai-eco-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.ai-eco-list li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "dot name tag"
+    ".   desc .";
+  column-gap: 8px;
+  row-gap: 2px;
+  padding: 9px 0;
+  border-bottom: 1px solid #EFECE2;
+}
+.ai-eco-list li > .ai-eco-dot { grid-area: dot; }
+.ai-eco-list li > b { grid-area: name; }
+.ai-eco-list li > small { grid-area: desc; }
+.ai-eco-list li > .ai-eco-tag { grid-area: tag; align-self: center; }
+.ai-eco-list li:last-child { border-bottom: 0; }
+.ai-eco-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #C7CFC8;
+  align-self: center;
+}
+.ai-eco-dot.on { background: #3E9B63; box-shadow: 0 0 0 2.5px rgba(62, 155, 99, .13); }
+.ai-eco-dot.wip { background: #A8792F; box-shadow: 0 0 0 2.5px rgba(168, 121, 47, .13); }
+.ai-eco-list b { font-size: 13px; font-weight: 700; color: #16211B; }
+.ai-eco-list small {
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #5B665E;
+}
+.ai-eco-tag {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.ai-eco-tag.ok  { background: rgba(62, 155, 99, .12); color: #276B46; }
+.ai-eco-tag.wip { background: rgba(168, 121, 47, .13); color: #7A5620; }
+.ai-eco-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #276B46;
+  text-decoration: none;
+}
+.ai-eco-more:active { opacity: .65; }
+
+/* ---------- 12 降级 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-screen="ai"] .spirit-mascot::before { animation: none !important; }
+  [data-screen="ai"] .spirit-mascot,
+  [data-screen="ai"] .spirit-mascot svg { transition: none !important; }
+}

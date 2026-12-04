@@ -12,3 +12,7 @@ button.primary:hover{background:var(--button-hover)}.route-view{background:rgba(
 .uv-rates label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
 .uv-rates select{min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--white);color:var(--ink-900)}
 #uv-note{width:100%;min-height:64px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--white);color:var(--ink-900);font:inherit}
+
+/* 路由/首屏把 h1 程序化聚焦只为读屏定位；tabindex=-1 不在 Tab 序列里，不画焦点框。
+   真实可操作元素仍由全局 :focus-visible 出环（verify.py 的 Tab 断言不受影响）。 */
+h1[tabindex="-1"]:focus{outline:none}

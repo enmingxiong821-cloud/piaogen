@@ -1,0 +1,437 @@
+/* ============================================================
+   v118-spirit.css · V16.25 小票灵：助手页主视觉 + 悬浮球 + 气泡
+   设计取向：有生命感的小票据，不是图标。
+   - 呼吸式浮沉（4.6s）+ 4.2s 自然眨眼 + 说话时张嘴 + 挥手
+   - 气泡先出现、吉祥物再回应，顺序读得出来
+   - 所有动效只碰 transform / opacity / 颜色；reduced-motion 全关
+   配色沿用 V16：鲜绿 #3E9B63 / 深绿 #276B46 / 陶土腮红 #B4552F 低透明度
+   ============================================================ */
+
+/* ---------- 助手页：舞台 ---------- */
+.spirit-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 2px 0;
+  margin: 0 0 2px;
+  gap: 0;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(62, 155, 99, .10), rgba(62, 155, 99, 0) 62%),
+    radial-gradient(60% 40% at 50% 100%, rgba(180, 85, 47, .05), rgba(180, 85, 47, 0) 70%);
+  border-radius: 28px;
+}
+
+/* 助手页标题收一档：主视觉是小票灵，不跟它抢第一眼 */
+[data-screen="ai"] .page-head h1 {
+  font-size: 30px;
+  line-height: 1.18;
+  letter-spacing: -.02em;
+}
+[data-screen="ai"] .page-head { margin-bottom: 4px; }
+
+/* 接入状态：在舞台之后，一行就读完，不压主视觉 */
+[data-screen="ai"] .ai-status { margin: 2px 0 6px; }
+
+/* 说话气泡：白卡 + 向下小尖，尾指向吉祥物 */
+.spirit-bubble {
+  position: relative;
+  max-width: 292px;
+  text-align: left;
+  padding: 10px 14px 10px;
+  border-radius: 18px 18px 18px 6px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(22, 33, 27, .05), 0 10px 26px -14px rgba(22, 33, 27, .28);
+  animation: spiritBubbleIn 320ms cubic-bezier(.32, .72, 0, 1) both;
+}
+.spirit-bubble p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text, #16211B);
+  letter-spacing: .005em;
+}
+.spirit-bubble.bump { animation: spiritBubbleBump 420ms cubic-bezier(.34, 1.56, .64, 1); }
+.spirit-bubble-tail {
+  position: absolute;
+  left: 50%;
+  margin-left: -6px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  background: #FFFFFF;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+.spirit-bubble-go {
+  margin-top: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(62, 155, 99, .12);
+  color: #276B46;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.spirit-bubble-go:active { background: rgba(62, 155, 99, .2); }
+
+/* ---------- 吉祥物本体 ---------- */
+.spirit-mascot {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  transform-origin: 50% 88%;
+  animation: spiritBob 4.6s ease-in-out infinite;
+}
+.spirit-mascot svg { width: 118px; height: 118px; display: block; overflow: visible; }
+.spirit-mascot:active { animation: spiritSquash 260ms ease-out; }
+.spirit-mascot:hover .spirit-body { transform: translateY(-2px); }
+.spirit-body { transition: transform 260ms cubic-bezier(.32, .72, 0, 1); }
+
+/* 眨眼：眼睛纵向压扁，4.2s 一次，快闭快开 */
+.spirit-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spiritBlink 4.2s infinite;
+}
+
+/* 说话：嘴巴以自身中心纵向张开（不设 fill-box 会绕 SVG 原点缩放，嘴被甩出画面） */
+.spirit-mouth { transform-box: fill-box; transform-origin: center; }
+/* 说话：嘴巴换成小 O，再回来 */
+.spirit-mascot.talking .spirit-mouth { animation: spiritTalk 320ms ease-in-out 3; }
+.spirit-mascot.happy .spirit-mouth { d: path("M51.5 58c3.4 6.6 13.6 6.6 17 0"); }
+.spirit-mascot.happy .spirit-body { transform: translateY(-3px) rotate(-1.2deg); }
+
+/* 小手是剪影的一部分（不做成贴上去的两个胶囊），挥手改成整只左晃两下 */
+.spirit-mascot.wave .spirit-body {
+  transform-box: fill-box;
+  transform-origin: 50% 94%;
+  animation: spiritWave 640ms ease-in-out 2;
+}
+
+/* 笑眼：点它时 ^ ^ 取代圆眼，120ms 交叉 */
+.spirit-eye-happy { opacity: 0; transition: opacity 140ms ease; }
+.spirit-mascot.happy .spirit-eye { opacity: 0; transition: opacity 140ms ease; }
+.spirit-mascot.happy .spirit-eye-happy { opacity: 1; }
+
+/* 悬停：整只抬起一点，读得出可点 */
+.spirit-mascot svg { transition: transform 260ms cubic-bezier(.32, .72, 0, 1); }
+.spirit-mascot:hover svg { transform: scale(1.035); }
+.spirit-mascot:hover .spirit-spark { animation-duration: 1.6s; }
+
+/* 思考态：头轻晃 + 眼珠左右找，嘴变小小一个圈 */
+.spirit-mascot.thinking .spirit-body { animation: spiritThink 1.5s ease-in-out infinite; }
+.spirit-mascot.thinking .spirit-face { animation: spiritLook 1.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.spirit-mascot.thinking .spirit-mouth { d: path("M57.5 62.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0"); }
+.spirit-mascot.thinking .spirit-eye-happy { opacity: 0; }
+
+/* 出场：第一次进助手页时弹一下 */
+.spirit-mascot.greet svg { animation: spiritGreet 760ms cubic-bezier(.34, 1.4, .64, 1) 1; }
+@keyframes spiritGreet {
+  0%   { transform: scale(.9) rotate(-5deg); }
+  55%  { transform: scale(1.07) rotate(3deg); }
+  100% { transform: none; }
+}
+
+/* 闪光点：呼吸 */
+.spirit-spark { transform-box: fill-box; transform-origin: center; animation: spiritSpark 3.2s ease-in-out infinite; }
+
+/* 有新消息时的小圆点 */
+.spirit-dot {
+  display: none;
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #B4552F;
+  box-shadow: 0 0 0 3px #F7F6F1;
+  opacity: 0;
+  transform: scale(.4);
+  transition: opacity 200ms ease, transform 200ms cubic-bezier(.34, 1.56, .64, 1);
+}
+.spirit-dot.on { opacity: 1; transform: scale(1); }
+
+.spirit-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: -6px;
+}
+.spirit-meta b { font-size: 13px; font-weight: 700; color: #276B46; }
+.spirit-meta span { font-size: 11.5px; color: var(--text-3, #646D65); }
+
+/* ---------- 常用问题：紧凑胶囊 ---------- */
+.ai-quick.spirit-chips {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+.ai-quick.spirit-chips::-webkit-scrollbar { display: none; }
+.ai-quick.spirit-chips {
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%);
+          mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%);
+}
+.ai-quick.spirit-chips button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 14px;
+  background: #FFFFFF;
+  color: var(--text, #16211B);
+  font-size: 12.5px;
+  font-weight: 650;
+  box-shadow: 0 1px 2px rgba(22, 33, 27, .05), 0 6px 18px -12px rgba(22, 33, 27, .22);
+}
+
+.ai-quick.spirit-chips button svg { color: #3E9B63; flex: none; }
+.ai-quick.spirit-chips button:active { transform: scale(.96); background: #F3F7F3; }
+
+/* ---------- 接入横幅：去描边，改柔光带 ---------- */
+.ai-status .ai-status-band,
+.ai-status > button {
+  border: 0 !important;
+  background: linear-gradient(120deg, rgba(62, 155, 99, .10), rgba(62, 155, 99, .04)) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 2px rgba(22, 33, 27, .04);
+}
+
+/* ---------- 输入区：一整条胶囊 ---------- */
+.ai-form.agent-form {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 5px 5px 16px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(22, 33, 27, .06), 0 10px 28px -18px rgba(22, 33, 27, .30);
+}
+.ai-form #aiInput {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 14px;
+}
+.ai-form #aiInput:focus { box-shadow: none !important; }
+.ai-form .agent-mic {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--text-3, #646D65);
+}
+.ai-form .agent-mic:active { background: rgba(22, 33, 27, .06) !important; }
+.ai-form .agent-send {
+  min-width: 64px;
+  min-height: 42px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  padding: 0 16px;
+}
+
+/* 首条欢迎语：助手页交给小票灵开口，文字版只留兜底样式 */
+[data-screen="ai"] .agent-msg:has(.agent-hello) { display: none; }
+.agent-msg .agent-hello {
+  margin: 0;
+  padding: 0;
+  border: 0 !important;
+  background: transparent !important;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--text-3, #646D65);
+}
+
+/* 底部快捷问句不要压在 dock 下面 */
+[data-screen="ai"] { padding-bottom: 104px; }
+[data-screen="ai"] .ai-log { margin-top: 2px; }
+[data-screen="ai"] .agent-chips { margin-bottom: 8px; }
+
+/* meta 行收敛 */
+.ai-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; }
+.ai-meta .text-btn { font-size: 12px; color: var(--text-3, #646D65); }
+.agent-foot { font-size: 11.5px; line-height: 1.6; color: var(--text-3, #646D65); }
+
+/* ---------- 悬浮球：换成同一只小票灵 ---------- */
+.buddy-fab {
+  border-radius: 50% !important;
+  background: #FFFFFF !important;
+  padding: 0 !important;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 4px rgba(22, 33, 27, .08), 0 14px 32px -12px rgba(22, 33, 27, .32) !important;
+}
+.buddy-fab:hover { box-shadow: 0 3px 6px rgba(22, 33, 27, .1), 0 18px 40px -12px rgba(22, 33, 27, .36) !important; }
+.buddy-fab-body { animation: spiritBob 4.6s ease-in-out infinite; }
+.buddy-fab .buddy-eye { animation: spiritBlink 4.2s infinite; }
+.buddy-fab::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(62, 155, 99, .22);
+  animation: buddyRing 3.4s ease-out infinite;
+  pointer-events: none;
+}
+
+/* 待办提示：白卡 + 尖角，不压脸 */
+.buddy-nudge {
+  border-radius: 16px 16px 6px 16px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 2px 4px rgba(22, 33, 27, .06), 0 12px 28px -14px rgba(22, 33, 27, .28) !important;
+}
+.buddy-nudge p { font-size: 12.5px !important; line-height: 1.55 !important; color: #16211B !important; }
+.buddy-nudge-go {
+  min-height: 36px !important;
+  border-radius: 999px !important;
+  background: #3E9B63 !important;
+  color: #FFFFFF !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+.buddy-nudge-go:active { transform: scale(.96); }
+
+/* 面板：实底，别让页面数字透上来 */
+.buddy-panel {
+  border-radius: 22px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 10px 44px -14px rgba(22, 33, 27, .30), 0 2px 6px rgba(22, 33, 27, .06) !important;
+}
+.buddy-panel .buddy-answer { background: transparent; }
+.buddy-head { background: #F4F7F3 !important; border-bottom: 1px solid #E9EFE9 !important; }
+.buddy-head { align-items: center; gap: 10px; }
+.buddy-avatar {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 13px !important;
+  background: linear-gradient(160deg, #FFFFFF, #EFF5F0) !important;
+  box-shadow: 0 1px 2px rgba(22, 33, 27, .06);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.buddy-avatar svg { animation: spiritBob 5s ease-in-out infinite; display: block; }
+.buddy-fab-body svg { display: block; }
+.buddy-fab .buddy-eye { animation: spiritBlink 4.2s infinite; transform-box: fill-box; transform-origin: center; }
+.buddy-title b { font-size: 13.5px; letter-spacing: .01em; }
+.buddy-title small { font-size: 11px; color: var(--text-3, #646D65); }
+.buddy-close { width: 34px !important; height: 34px !important; border-radius: 50% !important; }
+
+/* 面板里的快捷问句 */
+.buddy-chips button {
+  border-radius: 999px !important;
+  background: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 1px 2px rgba(22, 33, 27, .05), 0 4px 12px -10px rgba(22, 33, 27, .22);
+  font-size: 12px !important;
+  min-height: 36px;
+}
+.buddy-chips button:active { transform: scale(.96); }
+
+/* 回答气泡：留给眼睛的呼吸空间 */
+.buddy-answer { font-size: 13px; line-height: 1.65; }
+
+/* ---------- 关键帧 ---------- */
+@keyframes spiritBob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-4px) rotate(-.8deg); }
+}
+@keyframes spiritBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95%, 97%      { transform: scaleY(.08); }
+}
+@keyframes spiritTalk {
+  0%, 100% { transform: scaleY(1); }
+  50%      { transform: scaleY(2.2) translateY(-1px); }
+}
+@keyframes spiritWave {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(-4.5deg); }
+  65%      { transform: rotate(3deg); }
+}
+@keyframes spiritThink {
+  0%, 100% { transform: rotate(-2deg) translateY(0); }
+  50%      { transform: rotate(2deg) translateY(-2px); }
+}
+@keyframes spiritLook {
+  0%, 100% { transform: translateX(-.9px); }
+  50%      { transform: translateX(.9px); }
+}
+@keyframes spiritSpark {
+  0%, 100% { opacity: .9; transform: scale(1); }
+  50%      { opacity: .45; transform: scale(.86) rotate(8deg); }
+}
+@keyframes spiritSquash {
+  0%   { transform: scale(1, 1); }
+  40%  { transform: scale(1.06, .94); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes spiritBubbleIn {
+  from { opacity: 0; transform: translateY(8px) scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes spiritBubbleBump {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 389px) {
+  .spirit-mascot, .spirit-mascot svg { width: 116px; height: 116px; }
+  .spirit-bubble { max-width: 276px; }
+
+}
+
+/* ---------- 桌面：主视觉给到应得的大小 ---------- */
+@media (min-width: 900px) {
+  .spirit-stage { padding-top: 14px; }
+  .spirit-mascot, .spirit-mascot svg { width: 140px; height: 140px; }
+  .spirit-bubble { max-width: 360px; }
+  .spirit-bubble p { font-size: 14.5px; }
+  .spirit-meta b { font-size: 14px; }
+  .spirit-meta span { font-size: 12px; }
+}
+
+/* ---------- 降级 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .spirit-mascot,
+  .spirit-mascot svg,
+  .spirit-eye,
+  .spirit-spark,
+  .buddy-fab-body,
+  .buddy-fab .buddy-eye,
+  .buddy-avatar svg,
+  .spirit-bubble,
+  .spirit-bubble.bump,
+  .spirit-mascot.talking .spirit-mouth,
+  .spirit-mascot.wave .spirit-arm-r,
+  .spirit-mascot.thinking .spirit-body,
+  .spirit-mascot.thinking .spirit-face,
+  .spirit-mascot.greet svg {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+  .buddy-fab::after { animation: none !important; }
+}

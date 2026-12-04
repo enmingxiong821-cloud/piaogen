@@ -218,6 +218,7 @@
 .cw-launcher .cw-launch.cw-dragging{cursor:grabbing}
 .cw-launch .cw-mesh-preview,.cw-launch>img{display:block;width:100%;height:100%;object-fit:contain;border-radius:0;pointer-events:none}
 .cw-root[data-current-route="ai"][data-mode="inline"] .cw-launcher{display:none}
+/* 拥挤（会压字）时整只藏起，入口走底部导航；否则缩小到 70% 反而在右缘露半个身子。 */
 .cw-root.cw-crowded:not(.cw-user-placed)[data-mode="inline"] .cw-launcher,
 .cw-root.cw-editing:not(.cw-user-placed) .cw-launcher,.cw-root.cw-editing .task-companion-tip{visibility:hidden;pointer-events:none}
 .cw-root[data-current-route="ai"] .cw-window:not([hidden]){display:flex}

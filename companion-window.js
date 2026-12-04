@@ -95,8 +95,9 @@ export function initCompanionWindow({ onOpen = () => {}, onLayout = () => {} } =
     frame = 0;
     if (disposed) return;
     const b = bounds();
-    const launcherWidth = launcher.offsetWidth || 64;
-    const launcherHeight = launcher.offsetHeight || 108;
+    // 隐藏态（助手页 inline）量不到尺寸，回退值必须与 CSS 一致，否则会按 64 宽度夹到屏幕外。
+    const launcherWidth = launcher.offsetWidth || 120;
+    const launcherHeight = launcher.offsetHeight || 180;
     const preferred = launcherPosition || { x: b.right - launcherWidth - 16, y: b.bottom - launcherHeight - 16 };
     launcherPosition = place(launcher, preferred, launcherWidth, launcherHeight, launcherPlaced ? bounds(false) : b, launcherPlaced ? 0 : 12);
     root.classList.toggle('cw-user-placed', launcherPlaced);
@@ -105,13 +106,9 @@ export function initCompanionWindow({ onOpen = () => {}, onLayout = () => {} } =
       // 只避让可操作元素；拖动中尊重用户位置，滚动/视口变化后重新寻找空位。
       const obstacles = [...document.querySelectorAll('#workspace button,#workspace input,#workspace textarea,#workspace select,#workspace h1,#workspace h2,#workspace p,#workspace label,#workspace .notice')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());
       const score = point => obstacles.reduce((n,r)=>n+Math.max(0,Math.min(point.x+launcherWidth+6,r.right)-Math.max(point.x-6,r.left))*Math.max(0,Math.min(point.y+launcherHeight+6,r.bottom)-Math.max(point.y-6,r.top)),0);
-      if (score(launcherPosition)>0) {
-        const candidates=[launcherPosition];
-        for(let y=b.top+24;y<=b.bottom-launcherHeight-12;y+=56)for(const x of [b.right-launcherWidth-12,b.left+12])candidates.push({x,y});
-        candidates.sort((a,c)=>score(a)-score(c)||Math.abs(a.y-preferred.y)-Math.abs(c.y-preferred.y));
-        launcherPosition=place(launcher,candidates[0],launcherWidth,launcherHeight,b);
-        root.classList.toggle('cw-crowded',score(launcherPosition)>0);
-      }
+      // 位置固定右下角（常见助手入口位），只标记是否压住内容，不再满屏找空位：
+      // 换边会跑到左侧栏或顶栏上，看起来像贴纸。
+      root.classList.toggle('cw-crowded',score(launcherPosition)>0);
     }
     if (isOpen()) {
       const full = mode === 'full';

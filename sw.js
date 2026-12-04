@@ -1,5 +1,5 @@
 /* 票根 R3 Service Worker：网络优先，失败回缓存；不缓存跨域请求，不缓存带查询参数的 API。 */
-const CACHE = 'piaogen-r3-v11';
+const CACHE = 'piaogen-r3-v12';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg',
   './styles.css', './pages.css', './companion-upgrade.css', './layout-polish.css',
   './companion-window.css', './interaction-system.css', './case-workbench.css', './preferences.css',

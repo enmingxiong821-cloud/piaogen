@@ -1,9 +1,9 @@
 {
-  "nodes": 152,
-  "vertices": 61052,
-  "triangles": 121500,
-  "glbBytes": 2329200,
-  "sceneBytes": 5207261,
+  "nodes": 143,
+  "vertices": 59100,
+  "triangles": 117628,
+  "glbBytes": 2251192,
+  "sceneBytes": 5051201,
   "bounds": [
     [
       -0.449,

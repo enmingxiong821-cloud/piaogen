@@ -1,4 +1,9 @@
 /* Original meshes, no runtime dependency. JSON and GLB share geometry/materials. */
+// 材质分组：次表面近似只给皮肤，哑光绒毛只给布料；头发保持高粗糙度哑光。
+const SKIN_MESH=/(^|_)(head|neck|cheek|ear|nose|smile|hand|thumb|forearm|finger)/;
+const HAIR_MESH=/hair|bang|ahoge|lash|eyebrow/;
+const CLOTH_MESH=/body|hood|hoodie|collar|cuff|drawcord|cord_end|pocket|skirt|shoe|sole|strap|badge|ticket/;
+const STOCKING_MESH=/stocking/;
 const I=()=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
 function mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o;}
 function translate(x,y,z){const m=I();m[12]=x;m[13]=y;m[14]=z;return m;}
@@ -37,27 +42,33 @@ export class MascotViewer{
   this.gl=gl;
   try{
    const vs=`attribute vec3 p;attribute vec3 n;uniform mat4 world;uniform mat4 vp;uniform mat3 normalWorld;varying vec3 normal;varying vec3 pos;varying vec3 localPos;void main(){vec4 w=world*vec4(p,1.);normal=normalize(normalWorld*n);pos=w.xyz;localPos=p;gl_Position=vp*w;}`;
+   // 三点棚光 + 次表面近似：主光左上、冷辅光右侧、后上轮廓光。
+   // sss 柔化明暗交界（皮肤透光感），sheen 给布料边缘一层哑光绒毛感；两者都由网格名在 JS 侧赋值。
    const fs=`precision mediump float;
-    uniform vec3 color;uniform float roughness;uniform float specular;uniform float opacity;uniform float ground;
+    uniform vec3 color;uniform float roughness;uniform float specular;uniform float opacity;uniform float ground;uniform float sss;uniform float sheen;
     varying vec3 normal;varying vec3 pos;varying vec3 localPos;
     void main(){
      if(ground>.5){float r=length(localPos.xz/vec2(.92,.56));float a=(1.-smoothstep(.1,1.,r));gl_FragColor=vec4(color,opacity*a*a);return;}
-     vec3 N=normalize(normal),L=normalize(vec3(-2.8,4.,5.)-pos),V=normalize(vec3(0.,0.,4.4)-pos);
-     float key=max(dot(N,L),0.);
-     float fill=max(dot(N,normalize(vec3(3.,1.,3.))),0.);
+     vec3 N=normalize(normal),V=normalize(vec3(0.,0.,4.4)-pos);
+     vec3 KEY=normalize(vec3(-2.4,3.6,4.6)),FILL=normalize(vec3(3.2,1.4,3.4)),BACK=normalize(vec3(-1.4,2.2,-4.2));
+     float wrap=sss*.55;
+     float key=max((dot(N,KEY)+wrap)/(1.+wrap),0.);key=key*key*(3.-2.*key);
+     float fill=max(dot(N,FILL),0.);
      float hemi=.5+.5*N.y;
-     float power=mix(120.,10.,roughness);
-     float shine=pow(max(dot(N,normalize(L+V)),0.),power)*specular*(1.-roughness*.68);
-     float rim=pow(1.-max(dot(N,V),0.),4.);
-     vec3 light=vec3(.69,.715,.74)+vec3(.25,.235,.21)*key+vec3(.055,.065,.08)*fill+vec3(.025)*hemi;
-     vec3 c=color*light+vec3(shine)+vec3(.025,.038,.05)*rim;
+     float power=mix(140.,12.,roughness);
+     float shine=pow(max(dot(N,normalize(KEY+V)),0.),power)*specular*(1.-roughness*.7);
+     float edge=1.-max(dot(N,V),0.);
+     float rim=pow(edge,3.5)*(.25+.75*max(dot(N,BACK),0.));
+     float fuzz=pow(edge,2.)*sheen;
+     vec3 light=vec3(.62,.655,.70)+vec3(.30,.285,.255)*key+vec3(.07,.085,.105)*fill+vec3(.03,.035,.05)*hemi;
+     vec3 c=color*light+vec3(shine)+vec3(.075,.085,.11)*rim+fuzz*vec3(.32,.33,.35);
      gl_FragColor=vec4(min(c,vec3(1.)),opacity);
     }`;
    const compile=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){gl.deleteShader(s);throw new Error('角色着色器初始化失败');}return s;};
    this.program=gl.createProgram();const shaders=[];
    try{shaders.push(compile(gl.VERTEX_SHADER,vs));shaders.push(compile(gl.FRAGMENT_SHADER,fs));for(const shader of shaders)gl.attachShader(this.program,shader);gl.linkProgram(this.program);if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw new Error('角色渲染程序初始化失败');}finally{for(const shader of shaders)gl.deleteShader(shader);}
    this.loc={p:gl.getAttribLocation(this.program,'p'),n:gl.getAttribLocation(this.program,'n')};
-   for(const name of ['world','vp','normalWorld','color','roughness','specular','opacity','ground'])this.loc[name]=gl.getUniformLocation(this.program,name);
+   for(const name of ['world','vp','normalWorld','color','roughness','specular','opacity','ground','sss','sheen'])this.loc[name]=gl.getUniformLocation(this.program,name);
    this.loading=new AbortController();const timer=setTimeout(()=>this.loading.abort(),10000);let scene;
    try{const r=await fetch('./model/scene.json',{signal:this.loading.signal});if(!r.ok)throw new Error('模型文件未载入');scene=await r.json();}finally{clearTimeout(timer);}
    if(this.disposed)throw new Error('角色查看器已释放');
@@ -149,6 +160,9 @@ export class MascotViewer{
    // Accent retains the garment's relative value; face, hair and skin are immutable.
    const tint=hex&&/^#[0-9a-f]{6}$/i.test(hex)?hex.slice(1).match(/../g).map((v,i)=>parseInt(v,16)/255*(m.tint==='accent'?(.68+.32*m.color[i]):1)):m.color;
    gl.uniform3fv(this.loc.color,tint);gl.uniform1f(this.loc.roughness,m.roughness??.8);gl.uniform1f(this.loc.specular,m.specular??.1);gl.uniform1f(this.loc.opacity,m.opacity??1);gl.uniform1f(this.loc.ground,isGround?1:0);
+   const hair=HAIR_MESH.test(m.name),skin=!hair&&SKIN_MESH.test(m.name),cloth=!hair&&CLOTH_MESH.test(m.name);
+   gl.uniform1f(this.loc.sss,isGround?0:(skin?.85:hair?.12:.05));
+   gl.uniform1f(this.loc.sheen,isGround?0:(cloth?.45:(STOCKING_MESH.test(m.name)?.28:0)));
    gl.depthMask(!isGround);
    gl.bindBuffer(gl.ARRAY_BUFFER,m.position);gl.enableVertexAttribArray(this.loc.p);gl.vertexAttribPointer(this.loc.p,3,gl.FLOAT,false,0,0);
    gl.bindBuffer(gl.ARRAY_BUFFER,m.normal);gl.enableVertexAttribArray(this.loc.n);gl.vertexAttribPointer(this.loc.n,3,gl.FLOAT,false,0,0);

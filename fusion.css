@@ -37,6 +37,15 @@ html[data-elder="1"] .transaction-row{font-size:17px}
 .mask-stage canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
 .mask-preview{display:block;max-width:100%;margin-top:8px;border-radius:12px;border:1px solid var(--line)}
 /* 收件箱：默认收起，点开看这一步怎么处理 */
+/* 收件箱整块可折叠：收起只留标题、条数与箭头 */
+.inbox-panel>summary{display:flex;align-items:center;gap:12px;min-height:32px;cursor:pointer;list-style:none}
+.inbox-panel>summary::-webkit-details-marker{display:none}
+.inbox-panel>summary:focus-visible{outline:3px solid var(--action);outline-offset:4px;border-radius:10px}
+.inbox-panel>summary h2{margin:0;font-size:19px;line-height:1.4}
+.inbox-panel>summary .inbox-chevron{margin:0 4px 4px auto}
+.inbox-panel[open]>summary .inbox-chevron{transform:rotate(225deg);margin-bottom:0;margin-top:4px}
+.inbox-panel .inbox-note{margin:10px 0 0}
+.inbox-panel .inbox-list{margin-top:8px}
 .inbox-note{margin:0 0 4px;font-size:13px;color:var(--muted);line-height:1.65}
 .inbox-list{list-style:none;margin:0;padding:0}
 .inbox-list>li+li{border-top:1px solid var(--line)}
@@ -47,7 +56,7 @@ html[data-elder="1"] .transaction-row{font-size:17px}
 .inbox-main b{display:block;font-size:14px;font-weight:600;line-height:1.45}
 .inbox-main small{display:block;margin-top:2px;font-size:13px;color:var(--muted);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .inbox-item .status-pill{flex:0 0 auto}
-.inbox-item .status-pill.warn{background:#FFF1E6;color:#8A4614}
+.inbox-item .status-pill.warn,.inbox-panel .status-pill.warn{background:#FFF1E6;color:#8A4614}
 .inbox-chevron{flex:0 0 auto;width:9px;height:9px;margin:0 4px 4px 2px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);transition:transform .18s ease}
 .inbox-item[open] .inbox-chevron{transform:rotate(225deg);margin-bottom:0;margin-top:4px}
 .inbox-body{padding:0 2px 12px}

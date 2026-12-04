@@ -254,6 +254,8 @@ if('serviceWorker' in navigator&&!/[?&]nosw=1/.test(location.search)){window.add
 document.documentElement.dataset.elder=demo.elder?'1':'0';
 const bootQs=new URLSearchParams(location.search);
 const testMode=bootQs.get('test')==='1';
+// 设计与评测入口只在显式开启时出现；用户页面不展示内部目录。
+document.documentElement.dataset.dev=(testMode||bootQs.get('dev')==='1')?'1':'';
 const entry=parseEntry(location.search);
 if(testMode){const code=(bootQs.get('code')||'').trim().slice(0,12);const go=bootQs.get('go')==='1';demo.uv={id:code||demo.uv?.id||'',start:go?Date.now():(demo.uv?.start||null),tasks:demo.uv?.tasks||{},ratings:demo.uv?.ratings||{},note:demo.uv?.note||''};navigate('testkit',{back:true});if(go)toast('测试台已就绪：计时中，按顺序点完成或卡住。');}
 else if(entry){applyEntry(entry,demo);navigate(demo.entry.target||'case',{back:true});toast('已按支付宝入口参数建立示例案卷；参数待本人核对，不是验真。');}

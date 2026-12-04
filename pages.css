@@ -16,3 +16,11 @@ button.primary:hover{background:var(--button-hover)}.route-view{background:rgba(
 /* 路由/首屏把 h1 程序化聚焦只为读屏定位；tabindex=-1 不在 Tab 序列里，不画焦点框。
    真实可操作元素仍由全局 :focus-visible 出环（verify.py 的 Tab 断言不受影响）。 */
 h1[tabindex="-1"]:focus{outline:none}
+
+/* 开发/评测入口默认隐藏，?dev=1 或 ?test=1 才显示 */
+.dev-only{display:none}
+html[data-dev="1"] .dev-only{display:block;grid-column:1/-1}
+
+/* 「关于与合规」底部开放能力行，视觉上是一条文字链接而不是卡片 */
+.public-more button{background:none;border:0;padding:0;color:var(--blue-700);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.public-more button:focus-visible{outline:2px solid var(--blue-700);outline-offset:3px;border-radius:4px}

@@ -27,7 +27,7 @@ const counterfactual=()=>`<details class="counterfactual"><summary>如果…会�
 /* 本地日期格式化：不能用 toISOString，东八区会整体前移一天 */
 const ymd=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const upcomingCharges=()=>{
-  const base=new Date('2026-12-03T00:00:00'),out=[];
+  const now=new Date(),base=new Date(now.getFullYear(),now.getMonth(),now.getDate()),out=[];
   demo.subs.filter(s=>s.auto).forEach(s=>{
     const fee=Number(s.fee)||0;
     if(s.cycle==='每年'){const d=new Date(base);d.setDate(d.getDate()+60);out.push({date:ymd(d),name:s.name,fee,days:60});return;}

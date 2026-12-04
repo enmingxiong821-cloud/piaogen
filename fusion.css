@@ -187,3 +187,4 @@ html[data-elder="1"] .transaction-row{font-size:17px}
 .check-60:has(input:checked){background:#E9F5EE}
 #check60-count.ok{background:#E9F5EE;color:#1E6B45}
 @media(prefers-reduced-motion:no-preference){.check-60{transition:background .18s}}
+.money-confidence .status-pill.warn{background:#FFF1E6;color:#8A4614}
